@@ -451,7 +451,7 @@ private fun HotspotGuideSection(
             )
             Icon(
                 imageVector = if (expanded) {
-                    Icons.AutoMirrored.Filled.KeyboardArrowDown
+                    Icons.Filled.KeyboardArrowDown
                 } else {
                     Icons.AutoMirrored.Filled.KeyboardArrowRight
                 },
