@@ -183,7 +183,7 @@ internal class ReconnectWatchdog(
             // recovery re-dials its transports on this same signal
             return
         }
-        if (connectCommands.pending(device.identity) != null) {
+        if (connectCommands.pending(device) != null) {
             return
         }
         cancelPendingReconnect()
