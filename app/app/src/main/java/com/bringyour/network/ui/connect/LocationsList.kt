@@ -27,7 +27,11 @@ import com.bringyour.network.ui.components.rememberRoundedCountryFlag
 import com.bringyour.network.ui.indexedLazyListKey
 import com.bringyour.network.ui.stats.NetworkPeerUi
 import com.bringyour.network.ui.stats.networkPeersSection
+import com.bringyour.network.ui.theme.AppTheme
+import com.bringyour.network.ui.theme.BlueMedium
+import com.bringyour.network.ui.theme.Green
 import com.bringyour.network.ui.theme.Red400
+import com.bringyour.network.ui.theme.Yellow
 import com.bringyour.sdk.Sdk
 
 /** What a location row's context menu offers (adaptive app quality, Context_Menus). */
@@ -60,6 +64,26 @@ fun locationMenuActions(selected: Boolean, connectRequested: Boolean): List<Loca
         listOf(LocationMenuAction.Connect)
     }
 
+/** The tier's badge color: the network's own band, 0 best (custom build). */
+fun locationTierColor(tier: Int): Color = when {
+    tier <= 0 -> Green
+    tier == 1 -> BlueMedium
+    tier == 2 -> Yellow
+    else -> Red400
+}
+
+/**
+ * A measured location's badge label: the tier word with the best measured
+ * speed riding along — «عالی · ۲۴ Mbps» — as the network's own speed tests
+ * scored the location's providers (custom build). Pure, for tests.
+ */
+fun locationTierLabel(tier: Int, bestMbps: Double?, word: (String) -> String): String? {
+    val key = locationTierLabelKey(tier)
+    val label = word(key)
+    val speed = LocationQualityTester.speedLabel(bestMbps)
+    return if (speed != null) "$label · $speed" else label
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocationsList(
@@ -82,12 +106,40 @@ fun LocationsList(
     // connect screen's Disconnect: the menu of the row it is on offers it
     connectRequested: Boolean = false,
     onDisconnect: () -> Unit = {},
+    // the measured quality of the rows (custom build), keyed as the list's
+    // view model keys them
+    locationQualities: Map<String, LocationQualityState> = mapOf(),
+    qualityKeyOf: (ConnectLocation) -> String = { "" },
+    // opens a country's city-and-IP picker (custom build)
+    onPickCity: (ConnectLocation) -> Unit = {},
 ) {
 
     // a row's context menu (Context_Menus): Connect, as its click, or
     // Disconnect on the location the connection is on
     val connectLabel = stringResource(id = R.string.connect)
     val disconnectLabel = stringResource(id = R.string.disconnect)
+    val pickCityLabel = stringResource(id = R.string.city_picker_open)
+    // the tier words of the measured badges, resolved once for the list
+    val resolvedTierWords = mapOf(
+        "excellent" to stringResource(id = R.string.quality_excellent),
+        "good" to stringResource(id = R.string.quality_good),
+        "fair" to stringResource(id = R.string.quality_fair),
+        "congested" to stringResource(id = R.string.quality_congested),
+    )
+    val unknownQualityLabel = stringResource(id = R.string.quality_unknown)
+
+    // one row's badge parts off its measured state: the label and its color
+    fun badgeParts(state: LocationQualityState): Pair<String?, Color> = when (state) {
+        is LocationQualityState.Measured -> {
+            locationTierLabel(
+                tier = state.quality.bestTier,
+                bestMbps = state.quality.bestMbps,
+                word = { key -> resolvedTierWords[key] ?: key },
+            ) to locationTierColor(state.quality.bestTier)
+        }
+        is LocationQualityState.Failed -> unknownQualityLabel to AppTheme.textMuted
+        else -> null to Color.Unspecified
+    }
     val locationMenu: (Boolean, () -> Unit) -> List<ContextMenuItem> = { selected, connect ->
         locationMenuActions(selected = selected, connectRequested = connectRequested).map { action ->
             when (action) {
@@ -242,6 +294,8 @@ fun LocationsList(
                         }
                     ) { _, location ->
                         val selected = selectedLocation?.connectLocationId == location.connectLocationId
+                        val qualityState = locationQualities[qualityKeyOf(location)]
+                        val (qualityLabel, qualityColor) = qualityState?.let { badgeParts(it) } ?: (null to Color.Unspecified)
                         ProviderRow(
             modifier = Modifier.animateItem(),
                             location = locationDisplayName(location),
@@ -257,6 +311,11 @@ fun LocationsList(
                             onFocusChanged = onFocusChanged,
                             isStable = location.stable,
                             isStrongPrivacy = location.strongPrivacy,
+                            qualityLabel = qualityLabel,
+                            qualityColor = qualityColor,
+                            qualityTesting = qualityState is LocationQualityState.Testing,
+                            onPickCity = { onPickCity(location) },
+                            pickCityLabel = pickCityLabel,
                         )
                     }
                 }
@@ -318,6 +377,8 @@ fun LocationsList(
                         }
                     ) { _, location ->
                         val selected = selectedLocation?.connectLocationId == location.connectLocationId
+                        val qualityState = locationQualities[qualityKeyOf(location)]
+                        val (qualityLabel, qualityColor) = qualityState?.let { badgeParts(it) } ?: (null to Color.Unspecified)
                         ProviderRow(
             modifier = Modifier.animateItem(),
                             location = location.name,
@@ -333,6 +394,9 @@ fun LocationsList(
                             onFocusChanged = onFocusChanged,
                             isStable = location.stable,
                             isStrongPrivacy = location.strongPrivacy,
+                            qualityLabel = qualityLabel,
+                            qualityColor = qualityColor,
+                            qualityTesting = qualityState is LocationQualityState.Testing,
                         )
                     }
                 }

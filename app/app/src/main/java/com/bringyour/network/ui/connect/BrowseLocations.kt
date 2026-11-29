@@ -1,6 +1,7 @@
 package com.bringyour.network.ui.connect
 
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -84,6 +86,16 @@ fun BrowseLocations(
     // it is on (LocationsList)
     connectRequested: Boolean = false,
     disconnect: () -> Unit = {},
+    // the measured quality of the rows (custom build), with the sweep that
+    // measures them and the picker a country row opens
+    locationQualities: Map<String, LocationQualityState> = mapOf(),
+    qualityKeyOf: (ConnectLocation) -> String = { "" },
+    onPickCity: (ConnectLocation) -> Unit = {},
+    onTestAllQualities: () -> Unit = {},
+    qualitySweepRunning: Boolean = false,
+    qualitySweepDone: Int = 0,
+    qualitySweepTotal: Int = 0,
+    networkRttMillis: Long? = null,
 ) {
 
     val scope = rememberCoroutineScope()
@@ -142,8 +154,9 @@ fun BrowseLocations(
         }
 
         // how many locations the network carries right now -- every country,
-        // region and city of the list, no searching needed to see them -- and
-        // the button that asks the network for them again
+        // region and city of the list, no searching needed to see them -- the
+        // button that asks the network for them again, and the one that
+        // measures every country's real quality (custom build)
         val locationCount = connectCountries.size + regions.size + cities.size
         if (locationCount > 0) {
             Row(
@@ -153,14 +166,31 @@ fun BrowseLocations(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    pluralStringResource(
-                        id = R.plurals.locations_count,
-                        count = locationCount,
-                        locationCount,
-                    ),
+                    text = when {
+                        qualitySweepRunning -> stringResource(
+                            id = R.string.quality_sweep_progress,
+                            qualitySweepDone,
+                            qualitySweepTotal,
+                        )
+                        networkRttMillis != null -> stringResource(
+                            id = R.string.locations_count_with_rtt,
+                            locationCount,
+                            networkRttMillis,
+                        )
+                        else -> pluralStringResource(
+                            id = R.plurals.locations_count,
+                            count = locationCount,
+                            locationCount,
+                        )
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = AppTheme.textMuted,
                     modifier = Modifier.weight(1f),
+                )
+
+                LocationsQualityTestButton(
+                    running = qualitySweepRunning,
+                    onTest = { onTestAllQualities() },
                 )
 
                 LocationsRefreshButton(
@@ -205,8 +235,52 @@ fun BrowseLocations(
                 onConnectPeer = onConnectPeer,
                 connectRequested = connectRequested,
                 onDisconnect = disconnect,
+                locationQualities = locationQualities,
+                qualityKeyOf = qualityKeyOf,
+                onPickCity = onPickCity,
             )
         }
+    }
+}
+
+/**
+ * The button that measures every country's real quality (custom build): the
+ * speedometer glyph turns pink and pulses while the sweep is away, and lands
+ * with the app's bounce on a tap.
+ */
+@Composable
+private fun LocationsQualityTestButton(
+    running: Boolean,
+    onTest: () -> Unit,
+) {
+    val pulse = rememberInfiniteTransition(label = "qualityTestPulse")
+    val tintAlpha by pulse.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 700),
+            RepeatMode.Reverse,
+        ),
+        label = "qualityTestTint",
+    )
+
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .bouncyClick { onTest() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Speed,
+            contentDescription = stringResource(id = R.string.quality_test_all),
+            tint = if (running) {
+                Pink.copy(alpha = tintAlpha)
+            } else {
+                AppTheme.textMuted
+            },
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 

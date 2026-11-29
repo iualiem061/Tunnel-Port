@@ -145,6 +145,39 @@ The changes below were applied on top of upstream `main` (2026-11-24).
     Persian forms of every plural the base file declares (39 + the new
     locations count), and the two English style names in the picker read
     Persian: مورفینگ and کپسول.
+21. **Real measured location quality (v2026.11.30-1)** — beside the
+    locations count a **test-latency** button (the speedometer glyph)
+    sweeps every country of the list and asks the network itself which
+    of its providers are best right now — find-providers2 with the
+    speed rank, the same continuous speed-test data the network routes
+    a speed window by, which is the strongest quality signal it carries.
+    Each measured row then shows a badge in the tier's color with the
+    tier word and the best measured speed («عالی · ۲۴ Mbps»), pulsing
+    pink while its check is away, and the count line reads the network's
+    real answer time in milliseconds («۱۰۸ لوکیشن · تاخیر شبکه ۸۵
+    میلی‌ثانیه») — the round trip this device pays to reach the
+    network's servers, timed while the check ran. The sweep runs a
+    bounded six requests at a time and its progress counts up in the
+    count line («بررسی ۱۲ از ۶۴…»).
+22. **The city-and-IP picker (v2026.11.30-1)** — every country row now
+    carries a city glyph that opens its picker sheet: the country's
+    cities with their provider counts, a **check-the-best-IP** button
+    that asks the network to rank that country's exit IPs by its own
+    speed tests, and a **smart pick** button that takes the check's best
+    IP and connects to it in one tap. A tapped city unfolds its exit
+    IPs — each row with its measured speed, its address family (IPv4 /
+    IPv6 / both) and its short network id, the country's best wearing
+    the medal — and one more tap connects to exactly that exit IP, the
+    same fixed client-id connection "stay on this exit" uses, so the
+    picked IP is honored rather than re-discovered. A whole-country row
+    connects to the full scope as the list row's own click always did,
+    and when a city holds no admitted provider the network's answer
+    still groups what it found, so nothing reads empty without a reason.
+23. **The build's hidden signature (v2026.11.30-1)** — the build carries
+    «ادیت شده توسط aliem» as a hidden layer: seven taps on the version
+    number in Settings reveal it once, a hidden string resource and a
+    hidden `.aliem` asset file carry it inside the package, and the
+    manifest carries it as metadata nothing in the app displays.
 
 ## Build
 

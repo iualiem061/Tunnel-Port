@@ -1814,6 +1814,28 @@
         <item quantity="one">%1$d location</item>
         <item quantity="other">%1$d locations</item>
     </plurals>
+    <!-- City IP picker + measured quality (custom build) -->
+    <string name="city_picker_open">Choose a city IP</string>
+    <string name="city_picker_note">Every country carries several servers and exit IPs. Check which one is best right now, then pick it yourself — or let the smart pick decide.</string>
+    <string name="city_picker_smart">Smart pick</string>
+    <string name="city_picker_check_best">Check the best IP</string>
+    <string name="city_picker_checking">Checking the network\'s servers…</string>
+    <string name="city_picker_failed">Couldn\'t check right now. Try again.</string>
+    <string name="city_picker_connect_country">Connect to the whole country</string>
+    <string name="city_picker_ip_row">IP %1$d</string>
+    <string name="city_picker_best">Best</string>
+    <string name="city_other">Other</string>
+    <string name="network_rtt">Network delay: %1$d ms</string>
+    <string name="quality_excellent">Excellent</string>
+    <string name="quality_good">Good</string>
+    <string name="quality_fair">Fair</string>
+    <string name="quality_congested">Busy</string>
+    <string name="quality_unknown">Unknown</string>
+    <string name="quality_test_all">Test latency</string>
+    <string name="quality_sweep_progress">Testing %1$d of %2$d…</string>
+    <string name="locations_count_with_rtt">%1$d locations · network delay %2$d ms</string>
+    <!-- Hidden build signature (custom build) -->
+    <string name="hidden_signature">Edited by aliem</string>
     <string name="ip_check">IP check</string>
     <string name="ip_check_connection_state">Connection state</string>
     <string name="ip_check_public_ip">Public IP</string>

@@ -1,7 +1,9 @@
 package com.bringyour.network.ui.connect
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
@@ -24,6 +26,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -68,6 +72,97 @@ class LocationsListViewModel @Inject constructor(
 
     val refreshLocations: () -> Unit = {
         locationsVc?.filterLocations(currentSearchQuery)
+    }
+
+    // the measured quality of the list's locations (custom build): the
+    // network's own speed-test ranking of each scope, keyed for the rows
+    val locationQualities = mutableStateMapOf<String, LocationQualityState>()
+
+    var qualitySweepRunning by mutableStateOf(false)
+        private set
+
+    var qualitySweepDone by mutableIntStateOf(0)
+        private set
+
+    var qualitySweepTotal by mutableIntStateOf(0)
+        private set
+
+    // the network's real answer time, read while a check ran: the round
+    // trip this device pays to reach the network's servers
+    var networkRttMillis by mutableStateOf<Long?>(null)
+        private set
+
+    private var qualitySweepJob: kotlinx.coroutines.Job? = null
+    private val qualitySemaphore = Semaphore(LocationQualityTester.SWEEP_CONCURRENCY)
+
+    /** A stable key for one row of the list: its location id, else type and name. */
+    fun locationQualityKey(location: ConnectLocation): String =
+        location.connectLocationId?.locationId?.idStr
+            ?: "${location.locationType}:${location.name}"
+
+    /** Asks the network which providers of [location] are the best right now. */
+    suspend fun findProvidersFor(
+        location: ConnectLocation,
+        count: Int,
+    ): Result<Pair<List<ProviderQuality>, Long>> =
+        LocationQualityTester.findProviders(
+            device = deviceManager.device,
+            location = location,
+            count = count,
+            requireModernProvider = deviceManager.performanceProfile?.postQuantumEncryption ?: false,
+        )
+
+    /** Measures one location and lands its badge. */
+    fun testLocationQuality(
+        location: ConnectLocation,
+        count: Int = LocationQualityTester.SWEEP_SAMPLE_COUNT,
+    ) {
+        val key = locationQualityKey(location)
+        locationQualities[key] = LocationQualityState.Testing
+        viewModelScope.launch {
+            recordQuality(key, findProvidersFor(location, count))
+        }
+    }
+
+    /** Measures every country of the list, a bounded few at a time. */
+    fun testAllLocationQualities() {
+        if (qualitySweepRunning) return
+        val countries = connectCountries.toList()
+        if (countries.isEmpty()) return
+        qualitySweepJob?.cancel()
+        Snapshot.withMutableSnapshot {
+            locationQualities.clear()
+            qualitySweepRunning = true
+            qualitySweepDone = 0
+            qualitySweepTotal = countries.size
+        }
+        qualitySweepJob = viewModelScope.launch {
+            countries.forEach { country ->
+                launch {
+                    qualitySemaphore.withPermit {
+                        val key = locationQualityKey(country)
+                        locationQualities[key] = LocationQualityState.Testing
+                        recordQuality(key, findProvidersFor(country, LocationQualityTester.SWEEP_SAMPLE_COUNT))
+                        qualitySweepDone += 1
+                    }
+                }
+            }
+            qualitySweepRunning = false
+        }
+    }
+
+    // one measured answer lands: the badge state and, with it, the network's
+    // own round-trip time when the call was the first to answer
+    private fun recordQuality(key: String, result: Result<Pair<List<ProviderQuality>, Long>>) {
+        val measured = result.getOrNull()
+        Snapshot.withMutableSnapshot {
+            if (measured != null) {
+                networkRttMillis = measured.second
+                locationQualities[key] = LocationQualityState.Measured(LocationQuality.of(measured.first))
+            } else {
+                locationQualities[key] = LocationQualityState.Failed
+            }
+        }
     }
 
     // while the home screen shows, fetch the locations again so the selected
@@ -184,12 +279,20 @@ class LocationsListViewModel @Inject constructor(
 
     private fun clearLocations() {
         _filterLocationsState.value = FilterLocationsState.Loading
+        qualitySweepJob?.cancel()
+        qualitySweepJob = null
         Snapshot.withMutableSnapshot {
             bestSearchMatches.clear()
             connectCountries.clear()
             devices.clear()
             cities.clear()
             regions.clear()
+            // a device change ends the sweep and drops its badges
+            locationQualities.clear()
+            qualitySweepRunning = false
+            qualitySweepDone = 0
+            qualitySweepTotal = 0
+            networkRttMillis = null
         }
     }
 

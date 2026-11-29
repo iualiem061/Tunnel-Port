@@ -60,6 +60,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.bringyour.network.ui.theme.Pink
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -1322,6 +1323,11 @@ private fun SettingsScreen(
              * above and below its text replaces 4 dp of each spacer around it
              */
             val releaseNotesLabel = stringResource(id = R.string.release_notes)
+            // the build's hidden signature (custom build): seven taps on the
+            // version itself and it shows once — a quiet line only someone
+            // looking for it will ever find
+            var versionTaps by remember { mutableStateOf(0) }
+            var signatureShown by remember { mutableStateOf(false) }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1348,8 +1354,28 @@ private fun SettingsScreen(
                     Text(
                         displayVersion(version),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = AppTheme.textPrimary
+                        color = AppTheme.textPrimary,
+                        modifier = Modifier.clickable(
+                            role = Role.Text,
+                        ) {
+                            versionTaps += 1
+                            if (versionTaps >= 7 && !signatureShown) {
+                                signatureShown = true
+                            }
+                        }
                     )
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = signatureShown,
+                        enter = androidx.compose.animation.fadeIn() +
+                                androidx.compose.animation.expandVertically(),
+                    ) {
+                        Text(
+                            stringResource(id = R.string.hidden_signature),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Pink,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                 }
                 if (onOpenReleaseNotes != null) {
                     Icon(

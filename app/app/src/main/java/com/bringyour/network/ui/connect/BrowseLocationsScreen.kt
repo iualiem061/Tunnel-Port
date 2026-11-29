@@ -15,8 +15,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -47,6 +49,10 @@ fun BrowseLocationsScreen(
     val lazyListState = rememberLocationListState(listPosition)
     val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
+
+    // the country whose city-and-IP picker is open (custom build); a null
+    // closes the sheet
+    var pickerCountry by remember { mutableStateOf<com.bringyour.sdk.ConnectLocation?>(null) }
 
     Scaffold(
         topBar = {
@@ -115,7 +121,45 @@ fun BrowseLocationsScreen(
                     connectViewModel.disconnect()
                     navController.popBackStack()
                 },
+                locationQualities = locationsListViewModel.locationQualities,
+                qualityKeyOf = { location -> locationsListViewModel.locationQualityKey(location) },
+                onPickCity = { country -> pickerCountry = country },
+                onTestAllQualities = { locationsListViewModel.testAllLocationQualities() },
+                qualitySweepRunning = locationsListViewModel.qualitySweepRunning,
+                qualitySweepDone = locationsListViewModel.qualitySweepDone,
+                qualitySweepTotal = locationsListViewModel.qualitySweepTotal,
+                networkRttMillis = locationsListViewModel.networkRttMillis,
             )
         }
+    }
+
+    // the country's city-and-IP picker: check which IP is best, pick one by
+    // hand, or let the smart pick take the best (custom build)
+    pickerCountry?.let { country ->
+        CityPickerSheet(
+            country = country,
+            cities = locationsListViewModel.cities.filter {
+                it.countryCode.equals(country.countryCode, ignoreCase = true)
+            },
+            networkRttMillis = locationsListViewModel.networkRttMillis,
+            findProviders = { location, count ->
+                locationsListViewModel.findProvidersFor(location, count)
+            },
+            onConnectScope = { location ->
+                connectViewModel.connect(location)
+                scope.launch {
+                    connectActionsSheetState.partialExpand()
+                }
+                navController.popBackStack()
+            },
+            onConnectPinned = { pinned ->
+                connectViewModel.connect(pinned)
+                scope.launch {
+                    connectActionsSheetState.partialExpand()
+                }
+                navController.popBackStack()
+            },
+            onDismiss = { pickerCountry = null },
+        )
     }
 }

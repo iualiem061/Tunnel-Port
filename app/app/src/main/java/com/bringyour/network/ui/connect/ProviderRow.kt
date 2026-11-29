@@ -1,5 +1,10 @@
 package com.bringyour.network.ui.connect
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -13,8 +18,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -42,12 +50,14 @@ import com.bringyour.network.ui.components.CircleImage
 import com.bringyour.network.ui.components.ContextMenuBox
 import com.bringyour.network.ui.components.ContextMenuItem
 import com.bringyour.network.ui.components.RoundedFlag
+import com.bringyour.network.ui.components.bouncyClick
 import com.bringyour.network.ui.components.focusRing
 import com.bringyour.network.ui.components.pressScale
 
 import com.bringyour.network.ui.theme.BlueDark
 import com.bringyour.network.ui.theme.BlueMedium
 import com.bringyour.network.ui.theme.Green
+import com.bringyour.network.ui.theme.Pink
 import com.bringyour.network.ui.theme.Red400
 
 import com.bringyour.network.ui.theme.Yellow
@@ -73,6 +83,16 @@ fun ProviderRow(
     contextMenuItems: List<ContextMenuItem> = listOf(),
     // where the row's entrance and placement animations ride in on
     modifier: Modifier = Modifier,
+    // the measured quality of the location, as the badge reads it (custom
+    // build): a tier word in its color, riding beside the check icon
+    qualityLabel: String? = null,
+    qualityColor: Color = Color.Unspecified,
+    // true while the location's check is away: the badge pulses
+    qualityTesting: Boolean = false,
+    // opens the country's city-and-IP picker (custom build); the row's own
+    // click keeps connecting to the whole scope
+    onPickCity: (() -> Unit)? = null,
+    pickCityLabel: String = "",
 ) {
 
     var isFocused by remember { mutableStateOf(false) }
@@ -193,6 +213,35 @@ fun ProviderRow(
 
                 }
 
+                if (qualityLabel != null || qualityTesting) {
+                    LocationQualityBadge(
+                        label = qualityLabel,
+                        color = qualityColor,
+                        testing = qualityTesting,
+                    )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+
+                if (onPickCity != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(50))
+                            .bouncyClick { onPickCity() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.LocationCity,
+                            contentDescription = pickCityLabel.ifBlank { null },
+                            tint = BlueMedium,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(4.dp))
+                }
+
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null,
@@ -201,6 +250,63 @@ fun ProviderRow(
 
             }
 
+        }
+    }
+}
+
+/**
+ * The measured-quality pill of a location row (custom build): the tier word
+ * the network's own speed-test rank put the location in — a colored dot and
+ * the word on the tier's color — pulsing while the check is away.
+ */
+@Composable
+fun LocationQualityBadge(
+    label: String?,
+    color: Color,
+    testing: Boolean = false,
+) {
+    val dotColor = if (testing) Pink else color
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(dotColor.copy(alpha = 0.14f))
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (testing) {
+                val pulse = rememberInfiniteTransition(label = "qualityBadgePulse")
+                val dotAlpha by pulse.animateFloat(
+                    initialValue = 0.35f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 650),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                    label = "qualityBadgeDotAlpha",
+                )
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Pink.copy(alpha = dotAlpha))
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(color)
+                )
+            }
+            if (label != null) {
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = dotColor,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

@@ -1304,6 +1304,28 @@
         <item quantity="one">%1$d لوکیشن</item>
         <item quantity="other">%1$d لوکیشن</item>
     </plurals>
+    <!-- انتخاب آی‌پی شهر + کیفیت سنجیده‌شده (نسخه سفارشی) -->
+    <string name="city_picker_open">انتخاب آی‌پی شهر</string>
+    <string name="city_picker_note">هر کشور چند سرور و آی‌پی خروج دارد. اول بررسی کن کدام الان بهتر است، بعد خودت انتخاب کن — یا انتخاب هوشمند را بگذار تصمیم بگیرد.</string>
+    <string name="city_picker_smart">انتخاب هوشمند</string>
+    <string name="city_picker_check_best">بررسی بهترین آی‌پی</string>
+    <string name="city_picker_checking">در حال بررسی سرورهای شبکه…</string>
+    <string name="city_picker_failed">بررسی الان ممکن نشد. دوباره امتحان کن.</string>
+    <string name="city_picker_connect_country">اتصال به کل کشور</string>
+    <string name="city_picker_ip_row">آی‌پی %1$d</string>
+    <string name="city_picker_best">بهترین</string>
+    <string name="city_other">سایر</string>
+    <string name="network_rtt">تاخیر شبکه: %1$d میلی‌ثانیه</string>
+    <string name="quality_excellent">عالی</string>
+    <string name="quality_good">خوب</string>
+    <string name="quality_fair">متوسط</string>
+    <string name="quality_congested">شلوغ</string>
+    <string name="quality_unknown">نامشخص</string>
+    <string name="quality_test_all">بررسی تاخیر</string>
+    <string name="quality_sweep_progress">بررسی %1$d از %2$d…</string>
+    <string name="locations_count_with_rtt">%1$d لوکیشن · تاخیر شبکه %2$d میلی‌ثانیه</string>
+    <!-- امضای پنهان نسخه (نسخه سفارشی) -->
+    <string name="hidden_signature">ادیت شده توسط aliem</string>
     <string name="ip_check">بررسی IP</string>
     <string name="ip_check_connection_state">وضعیت اتصال</string>
     <string name="ip_check_public_ip">IP عمومی</string>
