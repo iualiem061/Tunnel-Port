@@ -1,7 +1,12 @@
-# Custom build notes
+# Custom build notes — TunPort VPN (TPORT)
 
-This fork of the URnetwork Android app is a customized community build.
-The changes below were applied on top of upstream `main` (2026-11-24).
+This is **TunPort VPN**, a fully rebranded custom build (official brand
+**TUNPORT**, display name *TunPort VPN*, conceptual name *Tunnel Port*,
+slogan *Your Private Gateway*, short identifier **TPORT**, technical id
+`tunport`). It is a distinct app from the upstream build it derives from:
+its own package name (`com.tunport.vpn`), its own name, icon and brand, and
+its own versioning. The changes below were applied on top of upstream
+`main` (2026-11-24).
 
 ## What changed
 
@@ -56,7 +61,7 @@ The changes below were applied on top of upstream `main` (2026-11-24).
    (arm64-v8a, armeabi-v7a) beside the universal one.
 9. **No client-side paywalls** — every location in the network's provider
    list is selectable (the app has no plan gate), and the only account
-   limits left are the ones the URnetwork **servers** enforce (bandwidth
+   limits left are the ones the TunPort **servers** enforce (bandwidth
    balance, device count), which the app cannot and does not try to
    bypass.
 10. **Right-to-left layout (v2026.11.26-4)** — when the running locale is
@@ -235,6 +240,44 @@ The changes below were applied on top of upstream `main` (2026-11-24).
     themselves; battery; be careful in crowds). The toggle survives
     restarts — the application start brings the server back when it was
     left on.
+
+31. **Rebrand to TunPort (v2026.11.30-3)** — the brand is renamed everywhere
+    it appears, and the build is its own app: package and applicationId
+    `com.bringyour.network` -> `com.tunport.vpn` (namespace, all source
+    sets, manifest, shortcuts, provider authorities), app name **TunPort
+    VPN** in every locale, `TunPort` replacing the old brand in all 22
+    locales' strings, `Theme.TunPort` / `TunPortTheme`, the VpnService
+    session string, the notification channel (it reads the app name), the
+    Quick Settings tile and status-bar icons (the tunnel-portal mark), a new
+    launcher icon set (adaptive vector + monochrome + legacy bitmaps + TV
+    banner + play-store art: a green tunnel portal with a white arrow
+    through its opening), the sign-in screen's **brand lockup** (mark,
+    TUNNEL PORT overline, TunPort VPN, "Your Private Gateway") replacing
+    the upstream onboarding carousel and its artwork, and **TPORT** leading
+    the version row. What deliberately keeps the old names: the Go SDK's
+    own java package `com.bringyour.sdk` (an external AAR built from the
+    pinned sdk repo), the `ur://` deep links and `ur.io` / `bringyour.com`
+    network endpoints (they are the live network this client speaks to),
+    and the "Uses the UR Protocol" line (a factual credit).
+32. **Direct connect (v2026.11.30-3)** — a connect the user starts runs the
+    sdk's connect command within milliseconds of the tap: the start gate no
+    longer fetches the account balance first (it answered the admissibility
+    question at once and never refuses; there is no upgrade flow to route
+    to anyway). A manually picked location, a manually pinned IP from the
+    city picker, the smart pick, the big button, the tile, the shortcuts
+    and the widgets all connect directly with the least delay this
+    client can give.
+33. **No sudden disconnects (v2026.11.30-3)** — a reconnect watchdog keeps
+    a connection the user asked for alive: when the sdk's connect window
+    gives out (its outcome deadlines pass with no provider) the connect is
+    re-issued by itself on the app's serial connect queue, to the saved
+    location (a manually chosen location and IP above all) or the best
+    available provider, backing off 3, 6, 12, 30 and then 60 seconds while
+    the network keeps failing, starting over the moment the window is
+    healthy again, and standing down completely whenever the user
+    disconnects. Together with the existing battery-optimization exemption
+    toggle (Settings) and the sdk's own transport recovery, a tunnel that
+    dies no longer waits for a manual retry.
 
 ## Build
 

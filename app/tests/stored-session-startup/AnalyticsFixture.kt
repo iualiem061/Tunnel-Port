@@ -1,6 +1,6 @@
 @file:Suppress("UNUSED_PARAMETER")
 
-package com.bringyour.network.analytics
+package com.tunport.vpn.analytics
 
 /** Inert product-event installation; no event is queued or sent by the boundary tests. */
 internal object ClientEvents {

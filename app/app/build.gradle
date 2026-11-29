@@ -157,13 +157,13 @@ android {
         }
     }
 
-    namespace = 'com.bringyour.network'
+    namespace = 'com.tunport.vpn'
     compileSdk = 36
 //    buildToolsVersion '35.0.1'
     ndkVersion = '29.0.14206865'
 
     defaultConfig {
-        applicationId "com.bringyour.network"
+        applicationId "com.tunport.vpn"
         // testing 7 has been particularly challenging because of device availability
         // 7.1 (25) works but 7.0 (24) has issues
         // moving the min to 8 (26) for now
@@ -178,7 +178,7 @@ android {
 
         // starts the app with the SDK's extender network client off, except for
         // acceptance and the startup-memory diagnostic (androidTest manifest)
-        testInstrumentationRunner 'com.bringyour.network.ExtenderNetworkClientOffRunner'
+        testInstrumentationRunner 'com.tunport.vpn.ExtenderNetworkClientOffRunner'
 
         // A per-run marker lets the acceptance test prove that the APK it is
         // driving came from this invocation, rather than a stale install.
@@ -283,7 +283,7 @@ android {
         github {
             isDefault = true
             dimension = 'version'
-            applicationId 'com.bringyour.network'
+            applicationId 'com.tunport.vpn'
 //            versionNameSuffix '-github'
 
             buildConfigField "String", "BRINGYOUR_BUNDLE_HOST_NAME", '"bringyour.com"'
@@ -338,7 +338,7 @@ android {
         }
         play {
             dimension = 'version'
-            applicationId 'com.bringyour.network'
+            applicationId 'com.tunport.vpn'
             versionNameSuffix '-play'
 
             buildConfigField "String", "BRINGYOUR_BUNDLE_HOST_NAME", '"bringyour.com"'
@@ -373,7 +373,7 @@ android {
         }
         solana_dapp {
             dimension = 'version'
-            applicationId 'com.bringyour.network'
+            applicationId 'com.tunport.vpn'
             versionNameSuffix '-solana_dapp'
 
             buildConfigField "String", "BRINGYOUR_BUNDLE_HOST_NAME", '"bringyour.com"'
@@ -416,7 +416,7 @@ android {
         }
         ethos_dapp {
             dimension = 'version'
-            applicationId 'com.bringyour.network'
+            applicationId 'com.tunport.vpn'
             versionNameSuffix '-ethos_dapp'
 
             buildConfigField "String", "BRINGYOUR_BUNDLE_HOST_NAME", '"bringyour.com"'
@@ -604,7 +604,7 @@ android {
         //   ./gradlew :app:pixelFoldApi36GithubDebugAndroidTest \
         //       -Pandroid.experimental.androidTest.enableEmulatorControl=true \
         //       -Pandroid.experimental.testOptions.managedDevices.setupTimeoutMinutes=30 \
-        //       -Pandroid.testInstrumentationRunnerArguments.class=com.bringyour.network.ui.connect.ConnectTabletopTest
+        //       -Pandroid.testInstrumentationRunnerArguments.class=com.tunport.vpn.ui.connect.ConnectTabletopTest
         // API 36 with Google APIs is the system image the urnetwork AVDs use
         managedDevices {
             localDevices {
@@ -672,7 +672,7 @@ configurations {
     testPlayDebugImplementation
 }
 
-// local URnetwork SDK
+// local TunPort SDK
 dependencies {
     compileOnly fileTree(dir: "${bringyourHomeDir}/sdk/build/android", include: ['*-sources.jar'])
     implementation fileTree(dir: "${bringyourHomeDir}/sdk/build/android", include: ['*.aar', '*.jar'])

@@ -8,21 +8,21 @@
          runner stays declared second: the acceptance harness launches it by
          name and keeps the live startup. The opt-in component is third. -->
     <instrumentation
-        android:name="com.bringyour.network.ExtenderNetworkClientOffRunner"
-        android:targetPackage="com.bringyour.network" />
+        android:name="com.tunport.vpn.ExtenderNetworkClientOffRunner"
+        android:targetPackage="com.tunport.vpn" />
     <instrumentation
         android:name="androidx.test.runner.AndroidJUnitRunner"
-        android:targetPackage="com.bringyour.network"
+        android:targetPackage="com.tunport.vpn"
         android:functionalTest="false"
         android:handleProfiling="false" />
     <instrumentation
-        android:name="com.bringyour.network.acceptance.PhysicalCredentialDiagnosticRunner"
-        android:targetPackage="com.bringyour.network"
+        android:name="com.tunport.vpn.acceptance.PhysicalCredentialDiagnosticRunner"
+        android:targetPackage="com.tunport.vpn"
         android:functionalTest="false"
         android:handleProfiling="false" />
     <instrumentation
-        android:name="com.bringyour.network.acceptance.HostedH1PhysicalRunner"
-        android:targetPackage="com.bringyour.network"
+        android:name="com.tunport.vpn.acceptance.HostedH1PhysicalRunner"
+        android:targetPackage="com.tunport.vpn"
         android:functionalTest="false"
         android:handleProfiling="false" />
 
@@ -33,7 +33,7 @@
           other apps on the device.
         -->
         <activity
-            android:name="com.bringyour.network.acceptance.EgressProbeActivity"
+            android:name="com.tunport.vpn.acceptance.EgressProbeActivity"
             android:exported="true"
             android:process=":egress_probe"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />

@@ -12,9 +12,9 @@
         android:shortcutShortLabel="@string/connect"
         android:shortcutLongLabel="@string/shortcut_connect_long">
         <intent
-            android:action="com.bringyour.network.action.QUICK_CONNECT"
-            android:targetPackage="com.bringyour.network"
-            android:targetClass="com.bringyour.network.QuickConnectActivity" />
+            android:action="com.tunport.vpn.action.QUICK_CONNECT"
+            android:targetPackage="com.tunport.vpn"
+            android:targetClass="com.tunport.vpn.QuickConnectActivity" />
     </shortcut>
     <shortcut
         android:shortcutId="quick_disconnect"
@@ -23,8 +23,8 @@
         android:shortcutShortLabel="@string/disconnect"
         android:shortcutLongLabel="@string/shortcut_disconnect_long">
         <intent
-            android:action="com.bringyour.network.action.QUICK_DISCONNECT"
-            android:targetPackage="com.bringyour.network"
-            android:targetClass="com.bringyour.network.QuickConnectActivity" />
+            android:action="com.tunport.vpn.action.QUICK_DISCONNECT"
+            android:targetPackage="com.tunport.vpn"
+            android:targetClass="com.tunport.vpn.QuickConnectActivity" />
     </shortcut>
 </shortcuts>

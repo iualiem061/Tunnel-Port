@@ -93,7 +93,7 @@ func main() {
 	if err := os.MkdirAll(output, 0700); err != nil {
 		panic(err)
 	}
-	base := filepath.Join(root, "app/app/src/main/java/com/bringyour/network")
+	base := filepath.Join(root, "app/app/src/main/java/com/tunport/vpn")
 	fixtures := filepath.Join(root, "app/tests/stored-session-startup")
 	if *sourcePath == "" {
 		*sourcePath = filepath.Join(base, "MainApplication.kt")
@@ -170,8 +170,8 @@ func main() {
 		generatedPath,
 		filepath.Join(fixtures, "AnalyticsFixture.kt"),
 		filepath.Join(fixtures, "StoredSessionStartupBoundaryTest.kt"),
-		filepath.Join(root, "app/app/src/test/java/com/bringyour/network/ConnectSignOutFenceWiringTest.kt"),
-		filepath.Join(root, "app/app/src/test/java/com/bringyour/network/QuickConnectSignOutWiringTest.kt"),
+		filepath.Join(root, "app/app/src/test/java/com/tunport/vpn/ConnectSignOutFenceWiringTest.kt"),
+		filepath.Join(root, "app/app/src/test/java/com/tunport/vpn/QuickConnectSignOutWiringTest.kt"),
 	}
 	classes := filepath.Join(output, "classes")
 	classpath := strings.Join(runtimeJars, string(os.PathListSeparator))

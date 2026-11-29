@@ -1,0 +1,171 @@
+package com.tunport.vpn.ui.stats
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.navigation.NavController
+import com.tunport.vpn.R
+import com.tunport.vpn.ui.Route
+import com.tunport.vpn.ui.components.ProvideModeRow
+import com.tunport.vpn.ui.shared.models.ProvideControlMode
+import com.tunport.vpn.ui.theme.Red
+import com.tunport.vpn.ui.theme.MutedCoral
+import com.tunport.vpn.ui.theme.AppTheme
+
+/**
+ * Provider statistics: local and blocked traffic relayed for remote
+ * clients, and how often the network offered this device to clients. Tap to
+ * open the provider contract details.
+ */
+@Composable
+fun ProviderStatsSection(
+    navController: NavController,
+    throughputViewModel: ThroughputViewModel = hiltViewModel(),
+    providerStatusViewModel: ProviderStatusViewModel = hiltViewModel(),
+) {
+
+    // the provider status polls under the same gate as the provider plots,
+    // and only while this screen is visible
+    LaunchedEffect(throughputViewModel.providerStatsEnabled) {
+        providerStatusViewModel.setProvidingEnabled(throughputViewModel.providerStatsEnabled)
+    }
+    LifecycleStartEffect(providerStatusViewModel) {
+        providerStatusViewModel.setVisible(true)
+        onStopOrDispose {
+            providerStatusViewModel.setVisible(false)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = throughputViewModel.providerStatsEnabled) {
+                navController.navigate(Route.ContractStats(provider = true))
+            }
+    ) {
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                stringResource(id = R.string.provider_statistics),
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppTheme.textMuted
+            )
+            if (throughputViewModel.providerStatsEnabled) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = AppTheme.textFaint,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // the current provide mode, rendered like the settings picker; tapping
+        // the row opens settings to change it. The child tap wins over the
+        // section's tap.
+        ProvideModeRow(
+            mode = throughputViewModel.provideControlMode,
+            dotColor = throughputViewModel.provideIndicatorColor,
+            ringColor = throughputViewModel.provideIndicatorRingColor,
+            onClick = { navController.navigate(Route.Settings) }
+        )
+
+        // why an enabled provider may get no traffic: this device's own state
+        // first, then the server's reason. "Change" opens the same settings
+        // as the provide mode row; it never changes the mode itself
+        if (throughputViewModel.provideControlMode != ProvideControlMode.NEVER) {
+            val providerStatus = providerStatusViewModel.status
+            providerStatusLine(
+                idleReason = throughputViewModel.providerIdleReason,
+                serverReason = providerStatus.reason,
+                serverReasonText = providerStatus.reasonText,
+            )?.let { line ->
+                ProviderStatusLineRow(
+                    line = line,
+                    onChange = { navController.navigate(Route.Settings) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (throughputViewModel.providerStatsEnabled) {
+
+            TransferChart(
+                points = throughputViewModel.providerPoints,
+                route = ThroughputRoute.LOCAL,
+                title = stringResource(id = R.string.local),
+                windowSeconds = throughputViewModel.windowSeconds,
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            /**
+             * The relayed traffic of the window by the transport this
+             * device used to carry it, under the provider plot. Tap to
+             * open the provider transport settings. The child tap wins over
+             * the section's tap.
+             */
+            TransportDistributionBar(
+                distribution = throughputViewModel.providerTransportDistribution,
+                onClick = {
+                    navController.navigate(Route.TransportSettings(provider = true))
+                }
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            TransferChart(
+                points = throughputViewModel.providerPoints,
+                route = ThroughputRoute.BLOCK,
+                title = stringResource(id = R.string.blocked),
+                windowSeconds = throughputViewModel.windowSeconds,
+                byteColor = Red,
+                packetColor = MutedCoral,
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            ProviderDemandChart(
+                status = providerStatusViewModel.status,
+                onRetry = providerStatusViewModel::refresh,
+            )
+
+        } else {
+
+            Text(
+                stringResource(id = R.string.providing_disabled),
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppTheme.textFaint,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
+        }
+
+    }
+}

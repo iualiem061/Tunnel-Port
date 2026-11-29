@@ -22,9 +22,9 @@ sign-in bridge), sn `WHITEPAPER.md` §8.4/§11.4 (head miners, fleet binding).
 
 Make the app points-first and separate from the subnet, remove USDC payouts,
 and let a network settle its earnings as SN25α through the UR protocol with a
-claim that never passes through URnetwork.
+claim that never passes through TunPort.
 
-1. **Points are the headline, always.** Points are URnetwork's own earnings
+1. **Points are the headline, always.** Points are TunPort's own earnings
    system and never go away. The Earnings tab (renamed from Wallets) leads with
    points earned, the breakdown, and a history of points per finalized epoch.
    That is the whole screen for a network without a wallet.
@@ -41,9 +41,9 @@ claim that never passes through URnetwork.
    Solana USDC payout wallet again (see the note under "Audit: what left the
    apps"); removed 2026-11-13 because USDC payouts ended 2026-11-12.
 5. **Claims are direct.** The claim is the user's own transaction from the SDK
-   on their device to the settlement vault contract. No URnetwork API is in the
-   claim path, no relayer submits on a user's behalf, and no URnetwork key ever
-   signs an alpha transaction. URnetwork's only role is upstream: it publishes
+   on their device to the settlement vault contract. No TunPort API is in the
+   claim path, no relayer submits on a user's behalf, and no TunPort key ever
+   signs an alpha transaction. TunPort's only role is upstream: it publishes
    the payout artifact whose leaves name each coldkey, and the chain commits its
    root and content hash.
 6. **The claim code and the gas key live in the SDK, not the app.** Every app
@@ -82,7 +82,7 @@ claim that never passes through URnetwork.
   (no go-ethereum), an SDK-generated gas key, and wallet/claim methods on Api and
   Device. sn keeps its own copies for now and can re-import later.
 - **Q4 "Unclaimed" is read from the chain by the SDK** (vault entitlements and
-  `leafClaimed` flags), never from a URnetwork mirror.
+  `leafClaimed` flags), never from a TunPort mirror.
 - **Q5 No USDC history in the app.** Points history only.
 - **Q6 One email per finalized epoch**, to networks that earned points in the
   window or hold a leaf in the epoch.
@@ -140,7 +140,7 @@ One column, in this order. The points block is the headline in both states.
 | Block | No wallet | Wallet connected |
 |---|---|---|
 | Points earned | total + breakdown: Providing (the server's `payout` event), Referral, Reliability, Multiplier (points-only) | same |
-| Protocol note | "SN25α are your earnings on the UR protocol. The UR protocol is an open source protocol from URnetwork. Connect a Bittensor wallet to settle them as SN25α through the UR protocol." + "Learn how it works at ur.xyz" | same note; the wallet block below shows the connected key |
+| Protocol note | "SN25α are your earnings on the UR protocol. The UR protocol is an open source protocol from TunPort. Connect a Bittensor wallet to settle them as SN25α through the UR protocol." + "Learn how it works at ur.xyz" | same note; the wallet block below shows the connected key |
 | Top 200 | gold tile when eligible and unbound → ur.io/app/account/top200; status row when bound (UID · hotkey · rank, demotion warning near the floor); nothing otherwise | same |
 | Unclaimed | absent | "3.2410 SN25α · 2 epochs · claims open" + Claim button |
 | Bittensor wallet | "Connect Bittensor wallet" (+ "Enter address manually") and the not-retroactive sentence | short ss58 + Change; "Connected to the UR protocol. Claims land here. Alpha accrues from the next epoch after connecting." |
@@ -204,7 +204,7 @@ What the SDK does behind `SnClaims` / `SnClaim` (`sdk/sn_claims.go`):
    `eth_sendRawTransaction`, receipt awaited, reported through the callback.
 
 Hosts that sign with an external wallet (the web claim route with an injected
-EVM wallet) use `SnClaimTransactions` / wasm `URnetworkSnClaimTransactionsFor`
+EVM wallet) use `SnClaimTransactions` / wasm `TunPortSnClaimTransactionsFor`
 to get the unsigned transactions and send them themselves.
 
 ## Settlement v2 (Android, 2026-10-11)
@@ -405,9 +405,9 @@ DeviceLocal: wallet, gas key, chain settings, vault reads and claim sends run in
 the calling process, no tunnel needed; only `SignSnFleetBinding` and
 `GetSnClientKey` forward over DeviceLocalRpc.
 
-wasm: `URnetworkDefaultSnChainSettings`, `URnetworkValidateSs58`,
-`URnetworkSnClaimsFor`, `URnetworkSnClaimTransactionsFor`,
-`URnetworkSnGasBalanceFor`, `URnetworkFormatAlpha` (PascalCase objects). C ABI:
+wasm: `TunPortDefaultSnChainSettings`, `TunPortValidateSs58`,
+`TunPortSnClaimsFor`, `TunPortSnClaimTransactionsFor`,
+`TunPortSnGasBalanceFor`, `TunPortFormatAlpha` (PascalCase objects). C ABI:
 `urnet_device_{local,remote}_{get_sn_wallet, connect_sn_wallet, get_sn_gas_key,
 sn_gas_balance, sn_claims, sn_claim, get_sn_chain_settings,
 sync_sn_chain_settings, …}`, `urnet_api_{account_epochs, sn_get_wallet,
@@ -554,7 +554,7 @@ error (no store key). Not exercised live (no signed-in session or chain here).
   (the gateway `rpc_urls` are LAN-only; absent → SDK default RPC).
 - Fill `controller.snBannedColdkeys` when the operator ban list exists.
 - The ur.io bridge must accept and echo `purpose=connect`.
-- Windows: rebuild the DLL on the VM from `sdk/cgo/build/URnetworkSdkWindows.zip`
+- Windows: rebuild the DLL on the VM from `sdk/cgo/build/TunPortSdkWindows.zip`
   (the local zip was zig cross-built) and compile the app there.
 - Apple: regenerate the catalog (`gen:apple`) once the store owner confirms
   the catalog has no drift; until then new keys show English.
@@ -573,7 +573,7 @@ error (no store key). Not exercised live (no signed-in session or chain here).
 - `ClaimOpenBlock` is always 0; the "claims open 48 hours after finalization"
   copy is informational until the vault exposes the open block.
 - The head `floor` is the server's 200th-score estimate, not a chain value.
-- The wallet challenge message is the login one ("Sign in to URnetwork"); the
+- The wallet challenge message is the login one ("Sign in to TunPort"); the
   server does not key on `purpose`.
 - DB-backed server model tests (`sn_earnings_model`, wallet set/get) were not
   run locally; run them where a Postgres test env exists.

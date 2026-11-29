@@ -42,7 +42,7 @@ for mode in ownership-lost removal-unverified prior-crash complete; do
     }
     android_acceptance_uninstall_package() {
       [ "$1:$2:$3" = "never-run-timeout:never-contact-adb:$serial" ] || fail "cleanup selected a live device tool"
-      case "$4" in com.bringyour.network|com.bringyour.network.test) ;; *) fail "cleanup changed package scope" ;; esac
+      case "$4" in com.tunport.vpn|com.tunport.vpn.test) ;; *) fail "cleanup changed package scope" ;; esac
       package_calls=$((package_calls + 1))
       printf 'bounded uninstall fixture\n' >"$5"
       [ "$mode" = complete ]

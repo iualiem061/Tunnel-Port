@@ -285,7 +285,7 @@ Pixel Launcher) with an instant account and a real tunnel:
 - the tile in the shade with the connector icon, "Connected" while the
   tunnel was up (the active tile is now rendered once per process start and
   on add, since it showed the manifest defaults until first bound);
-- the launcher long-press menu with "Connect to URnetwork" and "Disconnect"
+- the launcher long-press menu with "Connect to TunPort" and "Disconnect"
   (the launcher shows the long label where it fits, else the short one);
 - the three widgets pinned through the launcher's "Add to home screen"
   confirmation, rendering their disconnected states, the sample entry, and

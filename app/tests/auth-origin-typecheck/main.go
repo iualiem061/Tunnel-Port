@@ -138,14 +138,14 @@ func main() {
 	for _, p := range rjars {
 		inputs[p] = hash(p)
 	}
-	base := filepath.Join(root, "app/app/src/main/java/com/bringyour/network")
+	base := filepath.Join(root, "app/app/src/main/java/com/tunport/vpn")
 	files := []string{"MainApplication.kt", "DeviceManager.kt", "LoginStartupState.kt", "LoginRequest.kt", "ui/LoginNavHost.kt", "ui/login/LoginUtils.kt", "ui/login/LoginPassword.kt", "ui/login/LoginCreateNetwork.kt", "ui/login/LoginVerify.kt", "ui/login/CreateNetworkInstant.kt", "ui/login/CreateNetworkInstantViewModel.kt", "ui/login/AuthCodeLoginSheet.kt", "ui/login/SeedphraseLoginSheet.kt", "ui/login/BittensorLogin.kt", "ui/login/SwitchAccountScreen.kt"}
 	var sources []string
 	for _, f := range files {
 		sources = append(sources, filepath.Join(base, f))
 	}
 	for _, f := range []string{"LoginActivity.kt", "ui/login/LoginViewModel.kt", "ui/login/LoginInitial.kt"} {
-		sources = append(sources, filepath.Join(root, "app/app/src", *flavor, "java/com/bringyour/network", f))
+		sources = append(sources, filepath.Join(root, "app/app/src", *flavor, "java/com/tunport/vpn", f))
 	}
 	supportPath := filepath.Join(root, "app/tests/auth-origin-typecheck/support.txt")
 	supportData, e := os.ReadFile(supportPath)

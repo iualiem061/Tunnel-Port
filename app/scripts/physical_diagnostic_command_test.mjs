@@ -55,7 +55,7 @@ function fixture(t) {
 }
 
 test("app command acknowledgment contract includes the exact nonempty argument in both running and complete phases", () => {
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
   // Anchor this fixture to the producer, not just the host's expected-value
   // implementation: if Kotlin's wire contract changes, update both sides.
   assert.match(source, /val argument = parts\.getOrElse\(2\) \{ "" \}/);
@@ -103,7 +103,7 @@ function assertAtomicDiagnosticCollector(source) {
 }
 
 test("physical evidence is wired to explicit US, live routes, and the opt-in atomic SDK collector", () => {
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
   assert.doesNotMatch(source, /connectBestAvailable\(/);
   assert.match(source, /physicalUsCountryIndex\(locations\.map/);
   assert.match(source, /device\.connectedProviderLocations/);
@@ -120,14 +120,14 @@ test("physical evidence is wired to explicit US, live routes, and the opt-in ato
 });
 
 test("diagnostic collector root regression: identity decoration preserves the batch rejected by the old direct-append predicate", () => {
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
   const sampler = assertAtomicDiagnosticCollector(source);
   assert.doesNotMatch(sampler, /diagnostics\.append\(device\.transferDiagnosticSnapshotJson\(\)\)/,
     "the historical predicate rejects the current identity-bound batch, despite one unchanged SDK read");
 });
 
 test("diagnostic collector custody rejects resampling, payload changes, lost identity and premature success", () => {
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
   const sampler = assertAtomicDiagnosticCollector(source);
   const mutations = [
     ["for (record in parts) {", "for (record in parts) {\n device.transferDiagnosticSnapshotJson()", /one SDK diagnostic batch read/],
@@ -456,10 +456,10 @@ test("ioloop-clock retains exact same-process nanoseconds and actual labeled ack
 });
 
 test("native-loop diagnostic is opt-in at the actual JNI call and fenced after retained done posts", () => {
-  const service = readFileSync(new URL("../app/src/main/java/com/bringyour/network/MainService.kt", import.meta.url), "utf8");
-  const app = readFileSync(new URL("../app/src/main/java/com/bringyour/network/MainApplication.kt", import.meta.url), "utf8");
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
-  const cold = readFileSync(new URL("../app/src/acceptanceShared/java/com/bringyour/network/acceptance/PhysicalIoLoopDiagnostic.kt", import.meta.url), "utf8");
+  const service = readFileSync(new URL("../app/src/main/java/com/tunport/vpn/MainService.kt", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../app/src/main/java/com/tunport/vpn/MainApplication.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const cold = readFileSync(new URL("../app/src/acceptanceShared/java/com/tunport/vpn/acceptance/PhysicalIoLoopDiagnostic.kt", import.meta.url), "utf8");
   assert.match(app, /var ioLoopDiagnostics: com\.bringyour\.sdk\.IoLoopDiagnosticSession\? = null/);
   assert.match(service, /diagnostic\.newIoLoop\(deviceLocal, pfd\.detachFd\(\), doneCallback\)/);
   assert.match(service, /Sdk\.newIoLoop\(deviceLocal, pfd\.detachFd\(\), doneCallback\)/, "public default branch remains real");

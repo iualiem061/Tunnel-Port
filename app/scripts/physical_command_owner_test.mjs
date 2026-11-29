@@ -4,7 +4,7 @@ import test from "node:test";
 
 // Pure JVM behavior tests are insufficient if instrumentation bypasses the owner.
 test("physical typed failure is held until exact finish and rethrown after owned teardown", () => {
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
   const owned = source.slice(source.indexOf("    private fun runOwnedDeviceSession("), source.indexOf("    private class MemoryTeardownState"));
   assert.match(owned, /val commandOwner = PhysicalCommandOwner\(\)/);
   assert.match(owned, /finished = commandOwner\.run\(/);

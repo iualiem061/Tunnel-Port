@@ -79,7 +79,7 @@ run_case() (
     "$@"
   }
   fake_completion_adb() {
-    [ "$*" = '-s emulator-5554 exec-out run-as com.bringyour.network cat files/acceptance/result' ] || \
+    [ "$*" = '-s emulator-5554 exec-out run-as com.tunport.vpn cat files/acceptance/result' ] || \
       fail "completion read changed its exact selected device/path"
     printf 'read\n' >>"$case_dir/reads.txt"
     local read_number

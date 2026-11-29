@@ -1,4 +1,4 @@
-package com.bringyour.network
+package com.tunport.vpn
 
 import com.bringyour.sdk.NetworkSpace
 

@@ -98,13 +98,13 @@
         android:resizeableActivity="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.BringYour"
+        android:theme="@style/Theme.TunPort"
         tools:targetApi="34">
 
         <!-- the custom build's signature layer: not shown anywhere in the app,
              carried with the package itself -->
         <meta-data
-            android:name="com.bringyour.network.BUILD_SIGNATURE"
+            android:name="com.tunport.vpn.BUILD_SIGNATURE"
             android:value="edited by aliem" />
 
         <!-- the in-app language picker (AppCompatDelegate) keeps the choice
@@ -197,9 +197,9 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
-                <action android:name="com.bringyour.network.action.QUICK_CONNECT" />
-                <action android:name="com.bringyour.network.action.QUICK_DISCONNECT" />
-                <action android:name="com.bringyour.network.action.QUICK_TOGGLE" />
+                <action android:name="com.tunport.vpn.action.QUICK_CONNECT" />
+                <action android:name="com.tunport.vpn.action.QUICK_DISCONNECT" />
+                <action android:name="com.tunport.vpn.action.QUICK_TOGGLE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

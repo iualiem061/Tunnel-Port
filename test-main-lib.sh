@@ -48,7 +48,7 @@ android_acceptance_verify_p2p_instrumentation() {
     { sub(/\r$/, "") }
     /FAILURES!!!|INSTRUMENTATION_FAILED|FATAL EXCEPTION|Process crashed|shortMsg=|AssertionError/ { invalid = 1 }
     /^INSTRUMENTATION_STATUS: class=/ {
-      if ($0 != "INSTRUMENTATION_STATUS: class=com.bringyour.network.acceptance.PhysicalLowbarSessionTest") invalid = 1
+      if ($0 != "INSTRUMENTATION_STATUS: class=com.tunport.vpn.acceptance.PhysicalLowbarSessionTest") invalid = 1
       classes++
     }
     /^INSTRUMENTATION_STATUS: test=/ {
@@ -1034,7 +1034,7 @@ verify_android_acceptance_egress_probe() {
   local analyzer="$1" test_apk="$2" bytecode
 
   if ! bytecode="$(timeout 60 "$analyzer" dex code \
-    --class com.bringyour.network.acceptance.EgressProbeActivity "$test_apk")"; then
+    --class com.tunport.vpn.acceptance.EgressProbeActivity "$test_apk")"; then
     echo "could not inspect the standalone Android egress probe" >&2
     return 1
   fi
@@ -1055,7 +1055,7 @@ verify_android_acceptance_legacy_application_linkage() {
   unavailable_type="Landroid/os/PowerManager\$OnThermalStatusChangedListener;"
 
   if ! bytecode="$(timeout 60 "$analyzer" dex code \
-    --class com.bringyour.network.MainApplication "$app_apk")"; then
+    --class com.tunport.vpn.MainApplication "$app_apk")"; then
     echo "could not inspect Android application linkage" >&2
     return 1
   fi
@@ -2973,7 +2973,7 @@ pull_android_acceptance_active_clients() {
   local temporary="$run_dir/active-client-ids" file_status client_id index=0
 
   if android_acceptance_private_file_status \
-    "$adb" "$serial" com.bringyour.network files/acceptance/active-client-ids; then
+    "$adb" "$serial" com.tunport.vpn files/acceptance/active-client-ids; then
     file_status=0
   else
     file_status=$?
@@ -2984,7 +2984,7 @@ pull_android_acceptance_active_clients() {
     *) rm -f "$temporary"; return 1 ;;
   esac
 
-  if ! timeout 30 "$adb" -s "$serial" exec-out run-as com.bringyour.network \
+  if ! timeout 30 "$adb" -s "$serial" exec-out run-as com.tunport.vpn \
     cat files/acceptance/active-client-ids >"$temporary" 2>/dev/null; then
     rm -f "$temporary"
     return 1

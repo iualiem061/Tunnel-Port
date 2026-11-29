@@ -225,7 +225,7 @@ done
   pull_android_acceptance_private_client_id() { ledger_reads=$((ledger_reads + 1)); }
   timeout() { shift; "$@"; }
   fake_cleanup_adb() {
-    [ "$*" = '-s emulator-5556 shell run-as com.bringyour.network rm -f files/acceptance/physical-active-client-id files/acceptance/active-client-ids' ] || fail "cleanup targeted unapproved files"
+    [ "$*" = '-s emulator-5556 shell run-as com.tunport.vpn rm -f files/acceptance/physical-active-client-id files/acceptance/active-client-ids' ] || fail "cleanup targeted unapproved files"
     marker_deletes=$((marker_deletes + 1))
   }
   if retain_physical_cleanup_ownership emulator-5556 provider "$fixture" 2; then fail "lost device identity supplied cleanup client IDs"; fi
@@ -265,12 +265,12 @@ done
 
 success_transcript() {
   printf '%s\n' \
-    'INSTRUMENTATION_STATUS: class=com.bringyour.network.acceptance.PhysicalLowbarSessionTest' \
+    'INSTRUMENTATION_STATUS: class=com.tunport.vpn.acceptance.PhysicalLowbarSessionTest' \
     'INSTRUMENTATION_STATUS: current=1' \
     'INSTRUMENTATION_STATUS: numtests=1' \
     'INSTRUMENTATION_STATUS: test=physicalLowbarSession' \
     'INSTRUMENTATION_STATUS_CODE: 1' \
-    'INSTRUMENTATION_STATUS: class=com.bringyour.network.acceptance.PhysicalLowbarSessionTest' \
+    'INSTRUMENTATION_STATUS: class=com.tunport.vpn.acceptance.PhysicalLowbarSessionTest' \
     'INSTRUMENTATION_STATUS: current=1' \
     'INSTRUMENTATION_STATUS: numtests=1' \
     'INSTRUMENTATION_STATUS: test=physicalLowbarSession' \
@@ -396,7 +396,7 @@ for mode in recovered persistent unrelated-error invalid-status invalid-png owne
           if [ "$mode" = invalid-png ]; then printf 'not a png\n'; else printf '\211PNG\015\012\032\012fixture\n'; fi ;;
         'shell dumpsys activity activities') printf 'activity fixture\n' ;;
         'shell ps -A') printf 'process fixture\n' ;;
-        'exec-out run-as com.bringyour.network cat files/acceptance/physical-status')
+        'exec-out run-as com.tunport.vpn cat files/acceptance/physical-status')
           if [ "$mode" = invalid-status ] || [ "$mode" = invalid-status-after-transport-warning ]; then
             printf '{'
           elif [ "$mode" = startup ]; then
@@ -404,10 +404,10 @@ for mode in recovered persistent unrelated-error invalid-status invalid-png owne
           else
             printf '{"phase":"provider-proof","state":"complete","commandId":"provider-proof","extra":{}}\n'
           fi ;;
-        'exec-out run-as com.bringyour.network cat files/acceptance/physical-memory.ndjson')
+        'exec-out run-as com.tunport.vpn cat files/acceptance/physical-memory.ndjson')
           [ "$mode" != startup ] || fail "startup failure requested a sampler that never started"
           printf '{"type":"sample","timeUnixMs":1790229593000,"phase":"probe"}\n' ;;
-        'exec-out run-as com.bringyour.network cat files/acceptance/physical-diagnostics.ndjson')
+        'exec-out run-as com.tunport.vpn cat files/acceptance/physical-diagnostics.ndjson')
           [ "$mode" != startup ] || fail "startup failure requested diagnostics that never started"
           if [ "$mode" = diagnostics-error ]; then
             printf 'diagnostic read failed\n' >&2
@@ -420,8 +420,8 @@ for mode in recovered persistent unrelated-error invalid-status invalid-png owne
             return 1
           fi
           printf '{"part":"state","unix_millis":1790229593000,"p2p":{"FastReadMessageCount":6}}\n' ;;
-        'exec-out run-as com.bringyour.network cat files/acceptance/physical-startup-goroutines.txt') return 1 ;;
-        'exec-out run-as com.bringyour.network tar -C files/logs -cf - .')
+        'exec-out run-as com.tunport.vpn cat files/acceptance/physical-startup-goroutines.txt') return 1 ;;
+        'exec-out run-as com.tunport.vpn tar -C files/logs -cf - .')
           if [ "$mode" = glog-timeout-recovered ] && [ "$attempt" = 1 ]; then
             printf 'partial archive'
             return 124
@@ -581,7 +581,7 @@ for mode in natural artifact-error lost-stream transport-255-lost-client genuine
     }
     timeout() { shift; "$@"; }
     fake_adb() {
-      [ "$*" = "-s $target shell am force-stop com.bringyour.network" ] || fail "unexpected teardown device action"
+      [ "$*" = "-s $target shell am force-stop com.tunport.vpn" ] || fail "unexpected teardown device action"
       [ "$ticks" -ge 150 ] || fail "app was force-stopped before its natural-exit deadline"
       forced=$((forced + 1))
       [ "$mode" = stuck-host ] || alive=0

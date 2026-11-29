@@ -1388,7 +1388,7 @@ test("instrumentation launch reaches AM and every app status path", async (t) =>
   const owner = JSON.parse(readFileSync(f.options.owner, "utf8"));
   assert.equal(owner.launchId, f.options["launch-id"]);
   assert.equal(owner.buildId, f.options["build-id"]);
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
   assert.match(source, /private val acceptanceLaunchId = InstrumentationRegistry\.getArguments\(\)\.getString\("acceptanceLaunchId"\)/);
   assert.ok(source.includes('require(Regex("^[a-f0-9]{32}$").matches(it))'));
   const status = source.slice(source.indexOf("    private fun status("), source.indexOf("    private fun failureStatus("));
@@ -1406,7 +1406,7 @@ test("instrumentation launch reaches AM and every app status path", async (t) =>
 
 test("acceptance flushes native logs after UI cleanup and before instrumentation termination", () => {
   for (const name of ["PhysicalLowbarSessionTest", "MainAcceptanceTest", "InsufficientBalanceSessionTest"]) {
-    const source = readFileSync(new URL(`../app/src/androidTest/java/com/bringyour/network/acceptance/${name}.kt`, import.meta.url), "utf8");
+    const source = readFileSync(new URL(`../app/src/androidTest/java/com/tunport/vpn/acceptance/${name}.kt`, import.meta.url), "utf8");
     assert.match(source, /@get:Rule\(order = 0\)\s+val logFlush = AcceptanceLogFlushRule\(Sdk::flushGlog\)/,
       `${name} must flush the existing SDK sink before JUnit can complete`);
     assert.match(source, /@get:Rule\(order = 1\)\s+val compose = createEmptyComposeRule\(\)/,
@@ -1415,7 +1415,7 @@ test("acceptance flushes native logs after UI cleanup and before instrumentation
 });
 
 test("physical failure attribution is captured before owned teardown and published without rereading login state", () => {
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
   const owned = source.slice(source.indexOf("    private fun runOwnedDeviceSession("),
     source.indexOf("    private class MemoryTeardownState"));
   const caught = owned.indexOf("} catch (error: Throwable) {");
@@ -1444,7 +1444,7 @@ test("physical failure attribution is captured before owned teardown and publish
 });
 
 test("physical egress and startup errors are attributed only at their actual throw boundaries", () => {
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
   const probe = source.slice(source.indexOf("    private fun peerEgressProbe(): String"),
     source.indexOf("    private fun peerEgressProbeWithTrafficProof("));
   assert.match(probe, /EgressProbeRequest\.queryPublicIp/);
@@ -1459,11 +1459,11 @@ test("physical egress and startup errors are attributed only at their actual thr
 });
 
 test("egress worker stacks are default off and wired only to the nonqualifying diagnostic owner", () => {
-  const base = "../app/src/androidTest/java/com/bringyour/network/acceptance/";
+  const base = "../app/src/androidTest/java/com/tunport/vpn/acceptance/";
   const source = readFileSync(new URL(`${base}PhysicalLowbarSessionTest.kt`, import.meta.url), "utf8");
   const request = readFileSync(new URL(`${base}EgressProbeRequest.kt`, import.meta.url), "utf8");
   const activity = readFileSync(new URL(`${base}EgressProbeActivity.java`, import.meta.url), "utf8");
-  const client = readFileSync(new URL("../app/src/acceptanceShared/java/com/bringyour/network/acceptance/EgressProbeClient.java", import.meta.url), "utf8");
+  const client = readFileSync(new URL("../app/src/acceptanceShared/java/com/tunport/vpn/acceptance/EgressProbeClient.java", import.meta.url), "utf8");
   const probe = source.slice(source.indexOf("    private fun peerEgressProbe(): String"),
     source.indexOf("    private fun peerEgressProbeWithTrafficProof("));
   assert.match(probe, /EgressProbeRequest\.queryPublicIp\(\s*instrumentation,\s*EGRESS_TIMEOUT_MILLIS,\s*diagnosticWorkerStacks = ioLoopDiagnostics != null,/);
@@ -1483,7 +1483,7 @@ test("egress worker stacks are default off and wired only to the nonqualifying d
 });
 
 test("public startup rejects intent-only readiness before egress", () => {
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
   const body = source.slice(source.indexOf("    private fun connectPublic("),
     source.indexOf("    private fun startProvider("));
   assert.doesNotMatch(body, /waitFor\(PhysicalWaitStage\.PUBLIC_VPN_CONNECTION, CONNECT_TIMEOUT_MILLIS\)\s*\{\s*connectVc\.connected && device\.connectEnabled && device\.tunnelStarted\s*\}/,
@@ -1500,7 +1500,7 @@ test("public startup rejects intent-only readiness before egress", () => {
 });
 
 test("public startup brackets provider evidence with the current connection generation", () => {
-  const source = readFileSync(new URL("../app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt", import.meta.url), "utf8");
   const body = source.slice(source.indexOf("    private fun connectPublic("),
     source.indexOf("    private fun startProvider("));
   assert.match(body, /connectVc\.connect\(checkNotNull\(selected\)\)\s+expectedConnectionGeneration = checkNotNull\(device\.windowStatus\)\.connectionGeneration/);

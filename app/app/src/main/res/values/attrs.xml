@@ -1,5 +1,5 @@
 <resources>
-    <declare-styleable name="Theme.BringYour">
+    <declare-styleable name="Theme.TunPort">
 
         <attr name="colorPrimary" format="color" />
         <attr name="colorUpgradeBackground" format="color" />

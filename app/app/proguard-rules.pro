@@ -36,11 +36,11 @@
 }
 
 # Keep @Serializable classes
--keep class com.bringyour.network.**$$serializer { *; }
--keepclassmembers class com.bringyour.network.** {
+-keep class com.tunport.vpn.**$$serializer { *; }
+-keepclassmembers class com.tunport.vpn.** {
     *** Companion;
 }
--keepclasseswithmembers class com.bringyour.network.** {
+-keepclasseswithmembers class com.tunport.vpn.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 

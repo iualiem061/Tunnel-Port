@@ -68,7 +68,7 @@ fake_adb() {
       fi
       success_transcript ;;
     'shell pm grant '*|'shell appops set '*) return 0 ;;
-    'shell am force-stop com.bringyour.network')
+    'shell am force-stop com.tunport.vpn')
       [ "${workflow:-0}" = 1 ] && [ "${virtual_grace_ticks:-0}" -ge 150 ] || fail "guest cleanup bypassed its finalization grace"
       return 0 ;;
     shell*)
@@ -215,10 +215,10 @@ done
 
 success_transcript() {
   printf '%s\n' \
-    'INSTRUMENTATION_STATUS: class=com.bringyour.network.acceptance.PhysicalLowbarSessionTest' \
+    'INSTRUMENTATION_STATUS: class=com.tunport.vpn.acceptance.PhysicalLowbarSessionTest' \
     'INSTRUMENTATION_STATUS: test=physicalLowbarSession' \
     'INSTRUMENTATION_STATUS_CODE: 1' \
-    'INSTRUMENTATION_STATUS: class=com.bringyour.network.acceptance.PhysicalLowbarSessionTest' \
+    'INSTRUMENTATION_STATUS: class=com.tunport.vpn.acceptance.PhysicalLowbarSessionTest' \
     'INSTRUMENTATION_STATUS: test=physicalLowbarSession' \
     'INSTRUMENTATION_STATUS_CODE: 0' \
     'OK (1 test)' 'INSTRUMENTATION_CODE: -1'

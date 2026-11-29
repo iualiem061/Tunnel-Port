@@ -29,7 +29,7 @@ import (
 // Run: GOWORK=off go test -count=1 test-bittensor-local-key_test.go
 
 const (
-	bittensorKeySourceRoot = "app/app/src/main/java/com/bringyour/network"
+	bittensorKeySourceRoot = "app/app/src/main/java/com/tunport/vpn"
 	bittensorKeyWalletDir  = bittensorKeySourceRoot + "/ui/wallet"
 )
 

@@ -68,11 +68,11 @@ selected_targets=""
 selected_flavor_value=""
 flavor_selector_count=0
 run_peer_to_peer=1
-main_test_scope="com.bringyour.network.acceptance.EgressProbeRequestTest,com.bringyour.network.acceptance.MainAcceptanceTest"
+main_test_scope="com.tunport.vpn.acceptance.EgressProbeRequestTest,com.tunport.vpn.acceptance.MainAcceptanceTest"
 # The USDC quote case runs on its own so it is measured on its own. Folded into
 # the main scope, a payment-construction regression would be reported as five
 # unrelated auth failures.
-usdc_test_scope="com.bringyour.network.acceptance.SolanaPayQuoteAcceptanceTest"
+usdc_test_scope="com.tunport.vpn.acceptance.SolanaPayQuoteAcceptanceTest"
 diagnostic_device=""
 diagnostic_owned_avd=0
 diagnostic_device_origin=attached-physical
@@ -287,7 +287,7 @@ avd_name="${UR_ACCEPT_ANDROID_AVD:-urnetwork-acceptance}"
 # the device/flavor cells, on its own Gradle Managed Device (app/app/build.gradle),
 # which Gradle creates, boots and shuts down; never on $avd_name or a fleet device.
 tabletop_managed_device=pixelFoldApi36
-tabletop_test_scope="com.bringyour.network.ui.connect.ConnectTabletopTest"
+tabletop_test_scope="com.tunport.vpn.ui.connect.ConnectTabletopTest"
 # shellcheck disable=SC2086
 tabletop_target="$(android_acceptance_tabletop_target "$execution_mode" "$smoke_only" $targets)"
 tools_dir="${UR_ACCEPT_ANDROID_TOOLS:-$root/build/all/android/.acceptance-tools}"
@@ -367,7 +367,7 @@ sdk_build_owner="android-acceptance-$timestamp-$$-$RANDOM"
 
 pull_fixture() {
   local temporary="$run_dir/guest-secret-key"
-  if timeout 30 "$adb" -s "$serial" exec-out run-as com.bringyour.network cat files/acceptance/guest-secret-key >"$temporary" 2>/dev/null; then
+  if timeout 30 "$adb" -s "$serial" exec-out run-as com.tunport.vpn cat files/acceptance/guest-secret-key >"$temporary" 2>/dev/null; then
     [ "$(wc -w <"$temporary" | tr -d ' ')" = 24 ] || return 1
     chmod 600 "$temporary"
     mv "$temporary" "$fixture"
@@ -484,11 +484,11 @@ cleanup() {
           fi
           pull_active_clients "$device_cleanup" || exit_status=1
           pull_android_acceptance_private_client_id \
-            "$adb" "$serial" com.bringyour.network \
+            "$adb" "$serial" com.tunport.vpn \
             files/acceptance/physical-active-client-id \
             "$device_cleanup/physical-active-client-id" || exit_status=1
         fi
-        for package_name in com.bringyour.network com.bringyour.network.test; do
+        for package_name in com.tunport.vpn com.tunport.vpn.test; do
           package_label="${package_name##*.}"
           if ! android_acceptance_uninstall_package \
               "$android_acceptance_timeout_executable" "$adb" "$serial" "$package_name" \
@@ -524,10 +524,10 @@ cleanup() {
       pull_android_acceptance_active_clients \
         "$adb" "$peer_serial" "$run_dir" "$peer_cleanup" || exit_status=1
       pull_android_acceptance_private_client_id \
-        "$adb" "$peer_serial" com.bringyour.network \
+        "$adb" "$peer_serial" com.tunport.vpn \
         files/acceptance/physical-active-client-id \
         "$peer_cleanup/physical-active-client-id" || exit_status=1
-      for package_name in com.bringyour.network com.bringyour.network.test; do
+      for package_name in com.tunport.vpn com.tunport.vpn.test; do
         package_label="${package_name##*.}"
         if ! android_acceptance_uninstall_package \
             "$android_acceptance_timeout_executable" "$adb" "$peer_serial" "$package_name" \
@@ -670,9 +670,9 @@ sdk_android_output_lock_acquire android-acceptance-consumer || sdk_lock_status=$
 cd "$sdk_previous_directory" || exit 1
 [ "$sdk_lock_status" -eq 0 ] || \
   die "Android SDK output is owned by another build (gate status $sdk_lock_status)"
-[ -s "$sdk_output_dir/android/URnetworkSdk.aar" ] || \
+[ -s "$sdk_output_dir/android/TunPortSdk.aar" ] || \
   die "Android SDK artifact is missing; run without --skip-build"
-[ -s "$sdk_output_dir/android/URnetworkSdk-sources.jar" ] || \
+[ -s "$sdk_output_dir/android/TunPortSdk-sources.jar" ] || \
   die "Android SDK sources are missing; run without --skip-build"
 if [ "$skip_build" -ne 1 ] &&
    ! android_acceptance_verify_sdk_build_owner \
@@ -1015,8 +1015,8 @@ acceptance_target_input_fingerprint() {
 
   android_acceptance_input_fingerprint \
     "$here" \
-    "$sdk_output_dir/android/URnetworkSdk.aar" \
-    "$sdk_output_dir/android/URnetworkSdk-sources.jar" \
+    "$sdk_output_dir/android/TunPortSdk.aar" \
+    "$sdk_output_dir/android/TunPortSdk-sources.jar" \
     "$target" "$flavor"
 }
 
@@ -1076,12 +1076,12 @@ install_private_file_on() {
     private_staging_serial=""
     return 1
   fi
-  timeout 30 "$adb" -s "$target_serial" shell run-as com.bringyour.network mkdir -p files/acceptance || copy_status=$?
+  timeout 30 "$adb" -s "$target_serial" shell run-as com.tunport.vpn mkdir -p files/acceptance || copy_status=$?
   if [ "$copy_status" -eq 0 ]; then
-    timeout 30 "$adb" -s "$target_serial" shell run-as com.bringyour.network cp "$staging" "files/acceptance/$destination" || copy_status=$?
+    timeout 30 "$adb" -s "$target_serial" shell run-as com.tunport.vpn cp "$staging" "files/acceptance/$destination" || copy_status=$?
   fi
   if [ "$copy_status" -eq 0 ]; then
-    timeout 30 "$adb" -s "$target_serial" shell run-as com.bringyour.network chmod 600 "files/acceptance/$destination" || copy_status=$?
+    timeout 30 "$adb" -s "$target_serial" shell run-as com.tunport.vpn chmod 600 "files/acceptance/$destination" || copy_status=$?
   fi
   timeout 15 "$adb" -s "$target_serial" shell rm -f "$staging" >/dev/null 2>&1 || true
   private_staging=""
@@ -1098,9 +1098,9 @@ collect_target_artifacts() {
   timeout 30 "$adb" -s "$serial" logcat -d >"$out/logcat.txt" 2>&1 || true
   timeout 30 "$adb" -s "$serial" exec-out screencap -p >"$out/final.png" 2>/dev/null || true
   mkdir -p "$out/ui"
-  timeout 30 "$adb" -s "$serial" exec-out run-as com.bringyour.network \
+  timeout 30 "$adb" -s "$serial" exec-out run-as com.tunport.vpn \
     tar -C files/acceptance -cf - screenshots 2>/dev/null | tar -xf - -C "$out/ui" 2>/dev/null || true
-  if ! timeout 30 "$adb" -s "$serial" exec-out run-as com.bringyour.network \
+  if ! timeout 30 "$adb" -s "$serial" exec-out run-as com.tunport.vpn \
       cat files/acceptance/main-startup-goroutines.txt \
       >"$out/main-startup-goroutines.txt" 2>/dev/null; then
     rm -f "$out/main-startup-goroutines.txt"
@@ -1144,7 +1144,7 @@ read_acceptance_completion_record() {
 
     # Drain stdout while retaining only its first 4 KiB. Closing the pipe at
     # the cap would replace the producer's true exit status with SIGPIPE.
-    if timeout 30 "$adb" -s "$target_serial" exec-out run-as com.bringyour.network \
+    if timeout 30 "$adb" -s "$target_serial" exec-out run-as com.tunport.vpn \
         cat files/acceptance/result 2>"$attempt_dir/read.stderr" | \
         node "$here/test-main-completion-record.mjs" \
           "$attempt_dir" "$expected_build" "$expected_repeat" \
@@ -1362,16 +1362,16 @@ collect_physical_artifacts_once() {
     >"$out/activity.txt" || return "$?"
   collect_physical_adb_read "$out" processes "$adb" -s "$target_serial" shell ps -A \
     >"$out/processes.txt" || return "$?"
-  collect_physical_adb_read "$out" status "$adb" -s "$target_serial" exec-out run-as com.bringyour.network \
+  collect_physical_adb_read "$out" status "$adb" -s "$target_serial" exec-out run-as com.tunport.vpn \
     cat files/acceptance/physical-status >"$out/status.json" || return "$?"
-  if ! timeout 30 "$adb" -s "$target_serial" exec-out run-as com.bringyour.network \
+  if ! timeout 30 "$adb" -s "$target_serial" exec-out run-as com.tunport.vpn \
       cat files/acceptance/physical-startup-goroutines.txt \
       >"$out/physical-startup-goroutines.txt" 2>/dev/null; then
     rm -f "$out/physical-startup-goroutines.txt"
   elif ! android_acceptance_has_goroutine_stacks "$out/physical-startup-goroutines.txt"; then
     rm -f "$out/physical-startup-goroutines.txt"
   fi
-  collect_physical_adb_read "$out" glog "$adb" -s "$target_serial" exec-out run-as com.bringyour.network \
+  collect_physical_adb_read "$out" glog "$adb" -s "$target_serial" exec-out run-as com.tunport.vpn \
     tar -C files/logs -cf - . | \
     tar -xf - -C "$out/glog" 2>>"$out/collection.stderr" || return "$?"
   [ "$(od -An -tx1 -N8 "$out/foreground.png" | tr -d '[:space:]')" = 89504e470d0a1a0a ] || return 1
@@ -1385,7 +1385,7 @@ collect_physical_artifacts_once() {
   # requires both files; missing/read failures must remain collection failures.
   if [ "$sampler_started" = 1 ]; then
     for diagnostic in physical-memory.ndjson physical-diagnostics.ndjson; do
-      collect_physical_adb_read "$out" "$diagnostic" "$adb" -s "$target_serial" exec-out run-as com.bringyour.network \
+      collect_physical_adb_read "$out" "$diagnostic" "$adb" -s "$target_serial" exec-out run-as com.tunport.vpn \
         cat "files/acceptance/$diagnostic" >"$out/$diagnostic" \
         || return "$?"
       if [ ! -s "$out/$diagnostic" ]; then
@@ -1611,7 +1611,7 @@ finish_physical_session() {
     # immediately before the mutation, not merely before the grace period.
     if p2p_cleanup_operation "$out" "$role" force-stop-authorization authorize_selected_device "$target_serial"; then
       if p2p_cleanup_operation "$out" "$role" force-stop-command \
-        timeout 30 "$adb" -s "$target_serial" shell am force-stop com.bringyour.network \
+        timeout 30 "$adb" -s "$target_serial" shell am force-stop com.tunport.vpn \
           >"$out/$role-force-stop.log" 2>&1; then
         printf -v "p2p_${role}_quiesced" '%s' 1
       else
@@ -1660,14 +1660,14 @@ retain_physical_cleanup_ownership() {
     "$adb" "$target_serial" "$run_dir" "$out/$role-ownership" || return 1
   p2p_cleanup_operation "$out" "$role" retain-reauthorization authorize_selected_device "$target_serial" || return 1
   p2p_cleanup_operation "$out" "$role" retain-client-id pull_android_acceptance_private_client_id \
-    "$adb" "$target_serial" com.bringyour.network files/acceptance/physical-active-client-id \
+    "$adb" "$target_serial" com.tunport.vpn files/acceptance/physical-active-client-id \
     "$out/active-client-id-$marker"
 }
 
 clear_physical_cleanup_ownership() {
   local target_serial="$1" out="$2" role="$3"
   p2p_cleanup_operation "$out" "$role" clear-authorization authorize_selected_device "$target_serial" || return 1
-  p2p_cleanup_operation "$out" "$role" clear-markers timeout 30 "$adb" -s "$target_serial" shell run-as com.bringyour.network \
+  p2p_cleanup_operation "$out" "$role" clear-markers timeout 30 "$adb" -s "$target_serial" shell run-as com.tunport.vpn \
     rm -f files/acceptance/physical-active-client-id \
     files/acceptance/active-client-ids >/dev/null 2>&1
 }
@@ -1832,7 +1832,7 @@ wait_physical_status() {
   local target_serial="$1" command_id="$2" state="$3" proof="$4" timeout_seconds="$5"
   local session_pid="${6:-}" status parser_output parser_status
   for _ in $(seq 1 "$timeout_seconds"); do
-    status="$(timeout 15 "$adb" -s "$target_serial" exec-out run-as com.bringyour.network \
+    status="$(timeout 15 "$adb" -s "$target_serial" exec-out run-as com.tunport.vpn \
       cat files/acceptance/physical-status 2>/dev/null | tr -d '\r' || true)"
     if parser_output="$(printf '%s' "$status" | \
       node "$here/scripts/p2p-status.mjs" "$command_id" "$state" "$proof" 2>&1)"; then
@@ -1872,7 +1872,7 @@ send_physical_command() {
 pull_physical_client() {
   local target_serial="$1" destination="$2"
   pull_android_acceptance_private_client_id \
-    "$adb" "$target_serial" com.bringyour.network \
+    "$adb" "$target_serial" com.tunport.vpn \
     files/acceptance/physical-active-client-id "$destination" || return 1
   [ -s "$destination" ]
 }
@@ -1883,7 +1883,7 @@ stop_peer_emulator() {
   mkdir -p "$artifacts/cleanup-clients/peer"
   if runner_owns_peer_emulator; then
     cleanup_grace=150
-    for package_name in com.bringyour.network com.bringyour.network.test; do
+    for package_name in com.tunport.vpn com.tunport.vpn.test; do
       package_label="${package_name##*.}"
       android_acceptance_uninstall_package \
         "$android_acceptance_timeout_executable" "$adb" "$peer_serial" "$package_name" \
@@ -1967,8 +1967,8 @@ run_android_peer_to_peer() {
       session_status=1
       break
     fi
-    timeout 30 "$adb" -s "$target_serial" shell pm grant com.bringyour.network android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
-    timeout 30 "$adb" -s "$target_serial" shell appops set com.bringyour.network ACTIVATE_VPN allow >/dev/null 2>&1 || true
+    timeout 30 "$adb" -s "$target_serial" shell pm grant com.tunport.vpn android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+    timeout 30 "$adb" -s "$target_serial" shell appops set com.tunport.vpn ACTIVATE_VPN allow >/dev/null 2>&1 || true
   done
 
   if [ "$session_status" -eq 0 ]; then
@@ -1988,9 +1988,9 @@ run_android_peer_to_peer() {
     else
       provider_session_out="$out"
       "$adb" -s "$peer_serial" shell am instrument -w -r \
-        -e class com.bringyour.network.acceptance.PhysicalLowbarSessionTest \
+        -e class com.tunport.vpn.acceptance.PhysicalLowbarSessionTest \
         -e acceptanceBuildId "$provider_build_id" \
-        com.bringyour.network.test/androidx.test.runner.AndroidJUnitRunner \
+        com.tunport.vpn.test/androidx.test.runner.AndroidJUnitRunner \
         >"$out/provider-instrumentation.log" 2>&1 &
       provider_session_pid=$!
       provider_started=1
@@ -2014,9 +2014,9 @@ run_android_peer_to_peer() {
     else
       client_session_out="$out"
       "$adb" -s "$serial" shell am instrument -w -r \
-        -e class com.bringyour.network.acceptance.PhysicalLowbarSessionTest \
+        -e class com.tunport.vpn.acceptance.PhysicalLowbarSessionTest \
         -e acceptanceBuildId "$client_build_id" \
-        com.bringyour.network.test/androidx.test.runner.AndroidJUnitRunner \
+        com.tunport.vpn.test/androidx.test.runner.AndroidJUnitRunner \
         >"$out/client-instrumentation.log" 2>&1 &
       client_session_pid=$!
       client_started=1
@@ -2179,7 +2179,7 @@ uninstall_acceptance_packages() {
     printf 'status=ownership-unavailable\n' >"$log_dir/cleanup-status.txt" || return 2
     return 1
   fi
-  for package_name in com.bringyour.network com.bringyour.network.test; do
+  for package_name in com.tunport.vpn com.tunport.vpn.test; do
     package_label="${package_name##*.}"
     if ! android_acceptance_uninstall_package \
         "$android_acceptance_timeout_executable" "$adb" "$target_serial" "$package_name" \
@@ -2403,7 +2403,7 @@ for target in $build_targets; do
           "$out/peer-to-peer" "$target" peer-to-peer passed 0 \
           "./test-main.sh $diagnostic_selector --diagnostic-case=peer-to-peer --flavor=$target" \
           "$build_id" "$input_fingerprint" "$out/peer-to-peer/client-instrumentation.log" \
-          com.bringyour.network.acceptance.PhysicalLowbarSessionTest || overall=1
+          com.tunport.vpn.acceptance.PhysicalLowbarSessionTest || overall=1
         record_device_cases "$device_id" "$serial" "$target" PASS \
           "bidirectional peer proof and full cleanup completed" "$diagnostic_case"
       else
@@ -2411,7 +2411,7 @@ for target in $build_targets; do
           "$out/peer-to-peer" "$target" peer-to-peer failed 1 \
           "./test-main.sh $diagnostic_selector --diagnostic-case=peer-to-peer --flavor=$target" \
           "$build_id" "$input_fingerprint" "$out/peer-to-peer/client-instrumentation.log" \
-          com.bringyour.network.acceptance.PhysicalLowbarSessionTest || overall=1
+          com.tunport.vpn.acceptance.PhysicalLowbarSessionTest || overall=1
         record_device_cases "$device_id" "$serial" "$target" FAIL \
           "peer-to-peer diagnostic or cleanup failed" "$diagnostic_case"
         overall=1
@@ -2423,7 +2423,7 @@ for target in $build_targets; do
       write_target_diagnostic "$out" "stale acceptance package cleanup failed"
       record_acceptance_result \
         "$out" "$target" cleanup failed 1 \
-        "adb -s $serial uninstall com.bringyour.network" \
+        "adb -s $serial uninstall com.tunport.vpn" \
         "$build_id" "$input_fingerprint" "$out/runner-error.log" || overall=1
       if [ "$smoke_only" -eq 1 ]; then
         record_smoke_result "$device_id" "$serial" "$target" FAIL "stale package cleanup failed"
@@ -2458,14 +2458,14 @@ for target in $build_targets; do
       continue
     fi
 
-    installed_version="$(timeout 30 "$adb" -s "$serial" shell dumpsys package com.bringyour.network | sed -n 's/.*versionName=//p' | sed -n '1p' | tr -d '\r')"
+    installed_version="$(timeout 30 "$adb" -s "$serial" shell dumpsys package com.tunport.vpn | sed -n 's/.*versionName=//p' | sed -n '1p' | tr -d '\r')"
     if [ -z "$expected_version" ] || [ "$installed_version" != "$expected_version" ]; then
       echo "installed version mismatch on $serial: APK=$expected_version installed=$installed_version" >&2
       write_target_diagnostic \
         "$out" "installed version mismatch: APK=$expected_version installed=$installed_version"
       record_acceptance_result \
         "$out" "$target" validation failed 1 \
-        "adb -s $serial shell dumpsys package com.bringyour.network" \
+        "adb -s $serial shell dumpsys package com.tunport.vpn" \
         "$build_id" "$input_fingerprint" "$out/runner-error.log" || overall=1
       test_status=1
     fi
@@ -2477,12 +2477,12 @@ for target in $build_targets; do
            "$serial" "$diagnostic_device_id" smoke \
            "$out/smoke-interactive.txt" "$out/smoke-preflight.txt" \
            android_acceptance_launch_smoke \
-           "$adb" "$serial" com.bringyour.network "$out/launch.log"; then
+           "$adb" "$serial" com.tunport.vpn "$out/launch.log"; then
         echo "launch smoke failed for $target on $serial" >&2
         test_status=1
       fi
       collect_smoke_artifacts "$out"
-      timeout 30 "$adb" -s "$serial" shell am force-stop com.bringyour.network \
+      timeout 30 "$adb" -s "$serial" shell am force-stop com.tunport.vpn \
         </dev/null >/dev/null 2>&1 || test_status=1
       uninstall_acceptance_packages "$serial" "$out/post-smoke-cleanup" || test_status=1
       if [ "$test_status" -eq 0 ]; then
@@ -2509,8 +2509,8 @@ for target in $build_targets; do
       echo "could not install private acceptance inputs for $target on $serial" >&2
       test_status=1
     fi
-    timeout 30 "$adb" -s "$serial" shell pm grant com.bringyour.network android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
-    timeout 30 "$adb" -s "$serial" shell appops set com.bringyour.network ACTIVATE_VPN allow >/dev/null 2>&1 || true
+    timeout 30 "$adb" -s "$serial" shell pm grant com.tunport.vpn android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+    timeout 30 "$adb" -s "$serial" shell appops set com.tunport.vpn ACTIVATE_VPN allow >/dev/null 2>&1 || true
 
     if [ "$test_status" -eq 0 ]; then
       set +e
@@ -2519,10 +2519,10 @@ for target in $build_targets; do
         "$out/instrumentation-interactive.txt" "$out/instrumentation-preflight.txt" \
         timeout "$acceptance_timeout_seconds" \
         "$adb" -s "$serial" shell am instrument -w -r \
-          -e class com.bringyour.network.acceptance.EgressProbeRequestTest,com.bringyour.network.acceptance.MainAcceptanceTest \
+          -e class com.tunport.vpn.acceptance.EgressProbeRequestTest,com.tunport.vpn.acceptance.MainAcceptanceTest \
           -e acceptanceBuildId "$build_id" \
           -e repeat "$repeat_count" \
-          com.bringyour.network.test/androidx.test.runner.AndroidJUnitRunner \
+          com.tunport.vpn.test/androidx.test.runner.AndroidJUnitRunner \
           2>&1 | tee "$out/instrumentation.log"
       test_status=${PIPESTATUS[0]}
       set -e
@@ -2539,7 +2539,7 @@ for target in $build_targets; do
       "$adb" -s "$serial" shell am instrument -w -r \
         -e class "$usdc_test_scope" \
         -e acceptanceBuildId "$build_id" \
-        com.bringyour.network.test/androidx.test.runner.AndroidJUnitRunner \
+        com.tunport.vpn.test/androidx.test.runner.AndroidJUnitRunner \
         2>&1 | tee "$out/usdc-instrumentation.log"
     usdc_status=${PIPESTATUS[0]}
     set -e
@@ -2554,7 +2554,7 @@ for target in $build_targets; do
       test_status=1
     fi
     if release_active_clients "$out"; then
-      timeout 30 "$adb" -s "$serial" shell run-as com.bringyour.network rm -f files/acceptance/active-client-ids >/dev/null 2>&1 || true
+      timeout 30 "$adb" -s "$serial" shell run-as com.tunport.vpn rm -f files/acceptance/active-client-ids >/dev/null 2>&1 || true
     else
       echo "could not release every retained network client for $target on $serial" >&2
       test_status=1
@@ -2601,7 +2601,7 @@ for target in $build_targets; do
         "$out/peer-to-peer" "$target" peer-to-peer skipped 0 \
         "./test-main.sh --profile=$profile --flavor=$target" \
         "$build_id" "$input_fingerprint" "$out/peer-to-peer/runner-error.log" \
-        com.bringyour.network.acceptance.PhysicalLowbarSessionTest || overall=1
+        com.tunport.vpn.acceptance.PhysicalLowbarSessionTest || overall=1
     fi
     if ! uninstall_acceptance_packages "$serial" "$out/post-acceptance-cleanup"; then
       record_acceptance_cleanup_failure "$out" "$test_status" || overall=1
@@ -2613,7 +2613,7 @@ for target in $build_targets; do
     if [ "$test_status" -eq 0 ]; then
       record_acceptance_result \
         "$out" "$target" instrumentation passed 0 \
-        "adb -s $serial shell am instrument -w -r -e class $main_test_scope com.bringyour.network.test/androidx.test.runner.AndroidJUnitRunner" \
+        "adb -s $serial shell am instrument -w -r -e class $main_test_scope com.tunport.vpn.test/androidx.test.runner.AndroidJUnitRunner" \
         "$build_id" "$input_fingerprint" "$out/instrumentation.log" || overall=1
       record_device_cases "$device_id" "$serial" "$target" PASS "instrumentation and cleanup completed" \
         email phone instant password data-plane
@@ -2621,7 +2621,7 @@ for target in $build_targets; do
     else
       record_acceptance_result \
         "$out" "$target" instrumentation failed "$test_status" \
-        "adb -s $serial shell am instrument -w -r -e class $main_test_scope com.bringyour.network.test/androidx.test.runner.AndroidJUnitRunner" \
+        "adb -s $serial shell am instrument -w -r -e class $main_test_scope com.tunport.vpn.test/androidx.test.runner.AndroidJUnitRunner" \
         "$build_id" "$input_fingerprint" "$out/instrumentation.log" || overall=1
       record_device_cases "$device_id" "$serial" "$target" FAIL "instrumentation or cleanup failed" \
         email phone instant password data-plane
@@ -2639,16 +2639,16 @@ for target in $build_targets; do
       if [ "$p2p_status" -eq 0 ]; then
         record_acceptance_result \
           "$out/peer-to-peer" "$target" peer-to-peer passed 0 \
-          "adb -s <provider> shell am instrument -w -r -e class com.bringyour.network.acceptance.PhysicalLowbarSessionTest ..." \
+          "adb -s <provider> shell am instrument -w -r -e class com.tunport.vpn.acceptance.PhysicalLowbarSessionTest ..." \
           "$build_id" "$input_fingerprint" "$out/peer-to-peer/client-instrumentation.log" \
-          com.bringyour.network.acceptance.PhysicalLowbarSessionTest || overall=1
+          com.tunport.vpn.acceptance.PhysicalLowbarSessionTest || overall=1
         record_device_cases "$device_id" "$serial" "$target" PASS "bidirectional peer proof and cleanup completed" peer-to-peer
       else
         record_acceptance_result \
           "$out/peer-to-peer" "$target" peer-to-peer failed 1 \
-          "adb -s <provider> shell am instrument -w -r -e class com.bringyour.network.acceptance.PhysicalLowbarSessionTest ..." \
+          "adb -s <provider> shell am instrument -w -r -e class com.tunport.vpn.acceptance.PhysicalLowbarSessionTest ..." \
           "$build_id" "$input_fingerprint" "$out/peer-to-peer/client-instrumentation.log" \
-          com.bringyour.network.acceptance.PhysicalLowbarSessionTest || overall=1
+          com.tunport.vpn.acceptance.PhysicalLowbarSessionTest || overall=1
         record_device_cases "$device_id" "$serial" "$target" FAIL "peer-to-peer or cleanup failed" peer-to-peer
         overall=1
       fi

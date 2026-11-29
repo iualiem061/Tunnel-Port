@@ -98,7 +98,7 @@ func main() {
 	if err := os.MkdirAll(output, 0700); err != nil {
 		panic(err)
 	}
-	base := filepath.Join(root, "app/app/src/main/java/com/bringyour/network")
+	base := filepath.Join(root, "app/app/src/main/java/com/tunport/vpn")
 	fixtures := filepath.Join(root, "app/tests/auth-session-boundary")
 	if *sourcePath == "" {
 		*sourcePath = filepath.Join(base, "MainApplication.kt")
@@ -182,7 +182,7 @@ func main() {
 	initPrefix := block(application, "        deviceManager.onLogoutStarted = { signedOutDevice ->", "\n        resetTunnelRecoveryState()")
 	declaration := block(device, "    var onAuthLogout:", "\n")
 	if *activityPath == "" {
-		*activityPath = filepath.Join(root, "app/app/src/google/java/com/bringyour/network/LoginActivity.kt")
+		*activityPath = filepath.Join(root, "app/app/src/google/java/com/tunport/vpn/LoginActivity.kt")
 	}
 	activity := mustRead(*activityPath)
 	activityMethods := block(activity, "    fun finishAuthenticatedLoginAfterWelcome(", "\n    }\n") + block(activity, "    fun finishAuthenticatedLoginNow(", "\n    }\n")
@@ -259,10 +259,10 @@ func main() {
 	}
 	if *adjacent {
 		compileSources = append(compileSources,
-			filepath.Join(root, "app/app/src/test/java/com/bringyour/network/LoginStartupStateTest.kt"),
-			filepath.Join(root, "app/app/src/test/java/com/bringyour/network/ConnectSignOutFenceWiringTest.kt"),
-			filepath.Join(root, "app/app/src/test/java/com/bringyour/network/QuickConnectSignOutWiringTest.kt"),
-			filepath.Join(root, "app/app/src/test/java/com/bringyour/network/ui/login/SignInNoticeWiringTest.kt"),
+			filepath.Join(root, "app/app/src/test/java/com/tunport/vpn/LoginStartupStateTest.kt"),
+			filepath.Join(root, "app/app/src/test/java/com/tunport/vpn/ConnectSignOutFenceWiringTest.kt"),
+			filepath.Join(root, "app/app/src/test/java/com/tunport/vpn/QuickConnectSignOutWiringTest.kt"),
+			filepath.Join(root, "app/app/src/test/java/com/tunport/vpn/ui/login/SignInNoticeWiringTest.kt"),
 		)
 	}
 	classes := filepath.Join(output, "classes")

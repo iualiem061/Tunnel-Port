@@ -1,6 +1,6 @@
 @file:Suppress("UNUSED_PARAMETER")
 
-package com.bringyour.network
+package com.tunport.vpn
 
 import java.nio.file.Files
 

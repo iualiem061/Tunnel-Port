@@ -3,15 +3,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <!-- Driven from adb: `am broadcast` to this receiver with action
-             com.bringyour.network.debug.PIN_WIDGET (string extra kind = dashboard, globe or
-             contracts) pins a widget; action com.bringyour.network.debug.SAMPLE (boolean extra
+             com.tunport.vpn.debug.PIN_WIDGET (string extra kind = dashboard, globe or
+             contracts) pins a widget; action com.tunport.vpn.debug.SAMPLE (boolean extra
              enabled) switches the widgets to the sample entry. See DebugWidgetReceiver. -->
         <receiver
             android:name=".widgets.DebugWidgetReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.bringyour.network.debug.PIN_WIDGET" />
-                <action android:name="com.bringyour.network.debug.SAMPLE" />
+                <action android:name="com.tunport.vpn.debug.PIN_WIDGET" />
+                <action android:name="com.tunport.vpn.debug.SAMPLE" />
             </intent-filter>
         </receiver>
         <!-- Physical peer-to-peer rig hooks (connect/tools/flightgate-devices): sign in,
@@ -21,15 +21,15 @@
             android:name=".FlightGateDebugReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.bringyour.network.debug.FG_LOGIN" />
-                <action android:name="com.bringyour.network.debug.FG_PROVIDE" />
-                <action android:name="com.bringyour.network.debug.FG_CONNECT_PEER" />
-                <action android:name="com.bringyour.network.debug.FG_DISCONNECT" />
-                <action android:name="com.bringyour.network.debug.FG_STATUS" />
-                <action android:name="com.bringyour.network.debug.FG_ALLOW_DIRECT" />
-                <action android:name="com.bringyour.network.debug.FG_DEFER_TIMEOUT_RESEND" />
-                <action android:name="com.bringyour.network.debug.FG_HEAP_PROFILE" />
-                <action android:name="com.bringyour.network.debug.FG_LANE_RULE" />
+                <action android:name="com.tunport.vpn.debug.FG_LOGIN" />
+                <action android:name="com.tunport.vpn.debug.FG_PROVIDE" />
+                <action android:name="com.tunport.vpn.debug.FG_CONNECT_PEER" />
+                <action android:name="com.tunport.vpn.debug.FG_DISCONNECT" />
+                <action android:name="com.tunport.vpn.debug.FG_STATUS" />
+                <action android:name="com.tunport.vpn.debug.FG_ALLOW_DIRECT" />
+                <action android:name="com.tunport.vpn.debug.FG_DEFER_TIMEOUT_RESEND" />
+                <action android:name="com.tunport.vpn.debug.FG_HEAP_PROFILE" />
+                <action android:name="com.tunport.vpn.debug.FG_LANE_RULE" />
             </intent-filter>
         </receiver>
     </application>

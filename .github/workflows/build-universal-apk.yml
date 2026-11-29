@@ -129,7 +129,7 @@ jobs:
         run: |
           set -e
           # the version this custom build ships
-          printf 'warp.version=2026.11.30\nwarp.version_code=2026113002\n' \
+          printf 'warp.version=2026.11.30\nwarp.version_code=2026113003\n' \
             > "$BRINGYOUR_HOME/android/app/local.properties"
           cat "$BRINGYOUR_HOME/android/app/local.properties"
 
@@ -161,7 +161,7 @@ jobs:
       - name: Upload the APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: urnetwork-apks
+          name: tunport-apks
           path: apks/*.apk
           if-no-files-found: error
 
@@ -182,4 +182,4 @@ jobs:
           ASSETS=("$UNIVERSAL")
           if [ -n "$ARM64" ]; then ASSETS+=("$ARM64"); fi
           if [ -n "$ARMV7" ]; then ASSETS+=("$ARMV7"); fi
-          gh release create "$TAG" --title "$TAG" --notes "Custom community build of URnetwork for Android (github flavor). See CUSTOMIZATIONS.md for the list of customizations and the build's LICENSE notes." "${ASSETS[@]}"
+          gh release create "$TAG" --title "TunPort $TAG" --notes "Custom community build of TunPort for Android (github flavor). See CUSTOMIZATIONS.md for the list of customizations and the build's LICENSE notes." "${ASSETS[@]}"

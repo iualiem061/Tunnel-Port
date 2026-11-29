@@ -11,7 +11,7 @@ Run from the Android repository root:
 ```sh
 GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOTELEMETRY=off \
   go run app/tests/auth-origin-typecheck/main.go \
-  -sdk /absolute/path/URnetworkSdk.aar -output /tmp/auth-source -flavor google
+  -sdk /absolute/path/TunPortSdk.aar -output /tmp/auth-source -flavor google
 ```
 
 Supported source flavors are `google`, `ungoogle`, `solana_dapp`, and `ethos_dapp`.

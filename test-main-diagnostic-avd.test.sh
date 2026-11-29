@@ -293,7 +293,7 @@ cell_source="$(awk '
   record_acceptance_result() {
     [ "$6" = "./test-main.sh --diagnostic-owned-avd --diagnostic-case=peer-to-peer --flavor=$target" ] || \
       fail "diagnostic receipt advertises borrowing a temporary emulator"
-    [ "${10}" = com.bringyour.network.acceptance.PhysicalLowbarSessionTest ] || \
+    [ "${10}" = com.tunport.vpn.acceptance.PhysicalLowbarSessionTest ] || \
       fail "diagnostic changed the product test scope"
   }
   record_device_cases() {

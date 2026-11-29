@@ -5,7 +5,7 @@ Companion reference for `~/urnetwork/sdk/PROVIDERLOCATIONS.md` (provider locatio
 SDK 36 platform sources, and current Google Play policy pages.
 
 **Scope:** feasibility, exact APIs, lifecycle, and UX for an opt-in "sync device location
-with exit provider" feature in the URnetwork Android VPN app (minSdk 26, targetSdk 36,
+with exit provider" feature in the TunPort Android VPN app (minSdk 26, targetSdk 36,
 foreground VpnService).
 
 **Verdict up front:** the feature is fully implementable with public SDK APIs, requires
@@ -710,13 +710,13 @@ throws `SecurityException` and the providers **linger** exactly as in §6.3. The
 API to recover. The UX must therefore:
 1. detect it (op watcher / `SecurityException`),
 2. show an explicit recovery instruction: *"Location override could not be removed.
-   Re-select URnetwork under Developer options → Select mock location app and turn this
+   Re-select TunPort under Developer options → Select mock location app and turn this
    feature off, or restart your device."*,
 3. auto-clean the moment the op comes back (op watcher → if feature off →
    `removeTestProvider` ×N).
 
 Turning Developer options **off** has the same effect (op revoked, providers linger) —
-worth a line in the guide: *turn this feature off in URnetwork before turning off
+worth a line in the guide: *turn this feature off in TunPort before turning off
 Developer options.*
 
 **The reclaim must key on "might we have registered anything", not on "are we posting".**
@@ -854,7 +854,7 @@ Maps itself does **not** reject mock fixes (it's the standard way users verify a
 works; Surfshark's own guide tells users to "Open Maps app to verify location displays
 according to connected VPN location"). Some detectors go further and enumerate installed
 packages holding `ACCESS_MOCK_LOCATION` — meaning *merely declaring the permission* can
-get URnetwork flagged by aggressive apps even when the feature is off. Worth a sentence
+get TunPort flagged by aggressive apps even when the feature is off. Worth a sentence
 in the feature's disclosure text.
 
 **Direct implication for design:** any "mirror the real location through the mock
@@ -1076,7 +1076,7 @@ deliberate:
               ▼
       ┌────────────── NEEDS_SELECTION ────────────────┐   checkOpNoThrow(OPSTR_MOCK_LOCATION) != ALLOWED
       │  guide: open Developer options → Select mock  │   → ACTION_APPLICATION_DEVELOPMENT_SETTINGS
-      │  location app → URnetwork                     │      (+ :settings:fragment_args_key)
+      │  location app → TunPort                     │      (+ :settings:fragment_args_key)
       └───────┬───────────────────────────────────────┘
               │ op becomes ALLOWED (op watcher fires)
               ▼
@@ -1161,17 +1161,17 @@ detectable, and still taints fixes as mock.
 | **User declines the optional location permission (GMS flavors)** | Nothing breaks: the AOSP providers are armed first and unconditionally, and only the FLP mirror is skipped (§3.2). Never block the toggle, the guide's "Ready" state, or `setupComplete` on it. Re-read the grant on resume and on the app-op watcher, so a grant made outside the app's own prompt still reaches the controller. |
 | **Optional permission permanently denied** | The system dialog stops appearing and `launch()` returns instantly, so the step's button must switch to the app-info deep link or it is dead (§5). Detect via `shouldShowRequestPermissionRationale()` after a denied result; when the check cannot be made, keep asking rather than sending the user to a settings page they may not need. |
 | **Exit provider list dips while the tunnel stays up** | Do not disarm on the first empty list. Hold the last target for the grace window (§6.7); disarming instantly restores the real provider and leaks a hardware fix for the length of the flap (§6.5). |
-| **Aggressive OEM battery management (Xiaomi/Huawei/Oppo)** | The poster lives in the VPN foreground service, so it survives; still worth a "disable battery optimization for URnetwork" hint if users report frozen locations. |
+| **Aggressive OEM battery management (Xiaomi/Huawei/Oppo)** | The poster lives in the VPN foreground service, so it survives; still worth a "disable battery optimization for TunPort" hint if users report frozen locations. |
 
 ### 10.6 Disclosure text worth shipping with the toggle
 
 Short, three bullets, shown in the setup sheet:
 1. *This changes the location reported to **all** apps on your device, not just
-   URnetwork.*
+   TunPort.*
 2. *Apps can tell the location is simulated. Banking, ride-hailing, delivery and some
    game apps may refuse to work while this is on.*
-3. *Turn this feature off inside URnetwork **before** turning off Developer options,
-   deselecting URnetwork, or uninstalling — otherwise your device's location may stay
+3. *Turn this feature off inside TunPort **before** turning off Developer options,
+   deselecting TunPort, or uninstalling — otherwise your device's location may stay
    frozen until you restart it.*
 
 All three ship on the setup guide, which is also the only screen that can request the

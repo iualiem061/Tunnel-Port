@@ -18,7 +18,7 @@
 #
 # Usage:
 #   ./build.sh
-#   BUILD_SDK=1 ./build.sh    also rebuild sdk/build/android/URnetworkSdk.aar
+#   BUILD_SDK=1 ./build.sh    also rebuild sdk/build/android/TunPortSdk.aar
 #                             from the local sdk/connect/glog trees first
 #                             (gradle goclientBuild; the pipeline rebuilds it
 #                             every release)

@@ -1,4 +1,9 @@
-# android
+# TunPort VPN (android)
+
+**TunPort VPN** — *Your Private Gateway*. A rebranded, customized build of
+the URnetwork Android client (package `com.tunport.vpn`, brand TUNPORT,
+short identifier TPORT). See [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md) for
+everything this build changes; the upstream development notes follow below.
 
 ## Getting Started with Development
 
@@ -136,7 +141,7 @@ compact height (`WindowSizes.kt`), in the navigation frame MainNavHost gives
 them. They run on the JVM: Robolectric's native graphics draws them and
 Roborazzi compares each with its PNG baseline in
 `app/app/src/testPlayDebug/screenshots/`. The sources are in
-`app/app/src/testPlayDebug/java/com/bringyour/network/screenshots/`. Both
+`app/app/src/testPlayDebug/java/com/tunport/vpn/screenshots/`. Both
 libraries are `testPlayDebugImplementation` only, so no app build resolves
 them, the F-Droid (github) build included.
 
@@ -146,7 +151,7 @@ A mismatch fails the test and writes `<name>_compare.png` under
 the baselines with one command, from `app/`:
 
 ```bash
-./gradlew :app:testPlayDebugUnitTest -Pscreenshots=record --tests 'com.bringyour.network.screenshots.*'
+./gradlew :app:testPlayDebugUnitTest -Pscreenshots=record --tests 'com.tunport.vpn.screenshots.*'
 ```
 
 `-Pscreenshots=compare` writes the comparisons without failing.
@@ -161,7 +166,7 @@ on its own, from `app/`:
 ./gradlew :app:pixelFoldApi36GithubDebugAndroidTest \
     -Pandroid.experimental.androidTest.enableEmulatorControl=true \
     -Pandroid.experimental.testOptions.managedDevices.setupTimeoutMinutes=30 \
-    -Pandroid.testInstrumentationRunnerArguments.class=com.bringyour.network.ui.connect.ConnectTabletopTest
+    -Pandroid.testInstrumentationRunnerArguments.class=com.tunport.vpn.ui.connect.ConnectTabletopTest
 ```
 
 The first run boots the device cold to save a snapshot, which can outlast
@@ -176,7 +181,7 @@ Then name that emulator, so no other device is used:
 ```bash
 ANDROID_SERIAL=emulator-5570 ./gradlew :app:connectedPlayDebugAndroidTest \
     -Pandroid.experimental.androidTest.enableEmulatorControl=true \
-    -Pandroid.testInstrumentationRunnerArguments.class=com.bringyour.network.ui.connect.ConnectTabletopTest
+    -Pandroid.testInstrumentationRunnerArguments.class=com.tunport.vpn.ui.connect.ConnectTabletopTest
 ```
 
 To take a screencap

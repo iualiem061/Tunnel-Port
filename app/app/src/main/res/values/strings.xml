@@ -40,7 +40,7 @@
     <string name="api_keys_docs_link">How to use API keys</string>
     <string name="api_keys_empty">You don\'t have any API keys.</string>
     <string name="api_keys_id">ID %1$s</string>
-    <string name="api_keys_intro">API keys let your own tools and scripts use your URnetwork account through the API. Anyone with a key has full access to your account until you delete it.</string>
+    <string name="api_keys_intro">API keys let your own tools and scripts use your TunPort account through the API. Anyone with a key has full access to your account until you delete it.</string>
     <string name="api_keys_load_failed">Couldn\'t load your API keys. Try again.</string>
     <string name="api_keys_name_label">Key name</string>
     <string name="api_keys_name_placeholder">For example, home server</string>
@@ -48,7 +48,7 @@
     <string name="api_keys_unnamed">Unnamed key</string>
     <string name="app_excluded_toast">%1$s will bypass the VPN</string>
     <string name="app_included_toast">%1$s will route through the VPN</string>
-    <string name="app_name" translatable="false">URnetwork</string>
+    <string name="app_name" translatable="false">TunPort VPN</string>
     <string name="app_pinned_toast">%1$s will use one provider</string>
     <string name="app_split_active_exclude">Exclude active — excluded apps bypass the VPN</string>
     <string name="app_split_active_include">Include active — only included apps use the VPN</string>
@@ -88,8 +88,8 @@
     <string name="balance_code_where_to_buy">Don\'t have a code? Data codes can be purchased at ur.io and emailed to you.</string>
     <string name="balance_codes_link">Balance codes</string>
     <string name="balance_codes_title">Balance Codes</string>
-    <string name="battery_optimization_settings_hint">Tap to open Android\'s battery optimization list. If URnetwork isn\'t listed, switch the filter to “All apps”, then choose URnetwork and “Don\'t optimize”.</string>
-    <string name="become_supporter">Get UR Pro</string>
+    <string name="battery_optimization_settings_hint">Tap to open Android\'s battery optimization list. If TunPort isn\'t listed, switch the filter to “All apps”, then choose TunPort and “Don\'t optimize”.</string>
+    <string name="become_supporter">Get TunPort Pro</string>
     <string name="best_available_provider">Best available provider</string>
     <string name="best_value">Best value</string>
     <string name="bittensor" translatable="false">Bittensor</string>
@@ -107,25 +107,25 @@
     <string name="bittensor_error_wallet_failed">Your %1$s wallet couldn\'t finish the request. Check the wallet, then try again.</string>
     <string name="bittensor_error_walletconnect_expired">The WalletConnect request expired before the wallet answered. Start again.</string>
     <string name="bittensor_error_walletconnect_unavailable">WalletConnect is not available right now. Try again later, or enter your address manually.</string>
-    <string name="bittensor_funds_disclaimer">This key is stored locally in the app secure storage. It is never shared with URnetwork. URnetwork does not touch and is not responsible for any user funds.</string>
-    <string name="bittensor_funds_disclaimer_funds_only">URnetwork does not touch and is not responsible for any user funds.</string>
+    <string name="bittensor_funds_disclaimer">This key is stored locally in the app secure storage. It is never shared with TunPort. TunPort does not touch and is not responsible for any user funds.</string>
+    <string name="bittensor_funds_disclaimer_funds_only">TunPort does not touch and is not responsible for any user funds.</string>
     <string name="bittensor_key_back_up">Back up your key</string>
     <string name="bittensor_key_back_up_first">Back up first</string>
     <string name="bittensor_key_banner_body">If you lose this device before saving your recovery phrase, your SN25α can\'t be reached.</string>
     <string name="bittensor_key_card_none">No payout wallet yet. Earnings aren\'t paid until you set one up.</string>
     <string name="bittensor_key_card_not_linked">Your key is on this device, but payouts aren\'t set up yet.</string>
     <string name="bittensor_key_card_other_consent">The key on this device isn\'t receiving payouts.</string>
-    <string name="bittensor_key_card_short">URnetwork is not a wallet. Set up payouts creates a Bittensor key on this device, and your whole network\'s SN25α is paid to it. Back up its recovery phrase: if you lose this device before saving it, your SN25α can\'t be reached.</string>
+    <string name="bittensor_key_card_short">TunPort is not a wallet. Set up payouts creates a Bittensor key on this device, and your whole network\'s SN25α is paid to it. Back up its recovery phrase: if you lose this device before saving it, your SN25α can\'t be reached.</string>
     <string name="bittensor_key_change_wallet_body">Choose where this network\'s earnings are paid from the next epoch. Earlier earnings stay where they were paid.</string>
     <string name="bittensor_key_confirm_top200">Deleting this key also gives up claiming a Top 200 spot with one tap. You could still claim from a Bittensor wallet holding this recovery phrase.</string>
     <string name="bittensor_key_copy_warning_2">Other apps may be able to read the clipboard. The copy stays on this device and is cleared after 60 s.</string>
     <string name="bittensor_key_create_here">Create a key on this device</string>
-    <string name="bittensor_key_create_here_body">URnetwork is not a wallet. One tap creates a Bittensor key on this device; back up its recovery phrase afterwards.</string>
-    <string name="bittensor_key_delete_account_message_2">Your Bittensor key isn\'t backed up. Deleting your account also deletes it from this device, and URnetwork can\'t get it back.</string>
+    <string name="bittensor_key_create_here_body">TunPort is not a wallet. One tap creates a Bittensor key on this device; back up its recovery phrase afterwards.</string>
+    <string name="bittensor_key_delete_account_message_2">Your Bittensor key isn\'t backed up. Deleting your account also deletes it from this device, and TunPort can\'t get it back.</string>
     <string name="bittensor_key_delete_action">I have saved the key, it\'s OK to delete it now.</string>
     <string name="bittensor_key_delete_bullet_address">Earnings keep going to this address, %1$s.</string>
     <string name="bittensor_key_delete_bullet_convert">Convert to TAO stops working in this app.</string>
-    <string name="bittensor_key_delete_bullet_no_recovery">URnetwork can\'t get this key back.</string>
+    <string name="bittensor_key_delete_bullet_no_recovery">TunPort can\'t get this key back.</string>
     <string name="bittensor_key_delete_bullet_phrase">Only the recovery phrase can move them.</string>
     <string name="bittensor_key_delete_confirm">Delete key</string>
     <string name="bittensor_key_delete_save_now_title">Set up payouts and delete the key?</string>
@@ -152,7 +152,7 @@
     <string name="bittensor_key_keep_save_now_body">You\'ve saved the recovery phrase. The key is stored on this device for convert and one-tap Top 200, and then payouts are set up.</string>
     <string name="bittensor_key_keep_title_2">Keep the key on this device?</string>
     <string name="bittensor_key_no_longer_here">This app no longer has the key</string>
-    <string name="bittensor_key_not_seed_2">Not the seedphrase from sign-up: that one is 24 words and signs you in to URnetwork. This Bittensor recovery phrase is 12 words and holds your SN25α.</string>
+    <string name="bittensor_key_not_seed_2">Not the seedphrase from sign-up: that one is 24 words and signs you in to TunPort. This Bittensor recovery phrase is 12 words and holds your SN25α.</string>
     <string name="bittensor_key_or_choose_wallet">Or choose your Bittensor wallet</string>
     <string name="bittensor_key_payouts_on">Payouts are on</string>
     <string name="bittensor_key_payouts_start">Payouts start next epoch</string>
@@ -184,8 +184,8 @@
     <string name="bittensor_key_view">View key</string>
     <string name="bittensor_key_word_number">Word %1$d</string>
     <string name="bittensor_key_word_wrong">That isn\'t word %1$d of this recovery phrase.</string>
-    <string name="bittensor_key_wording_control">Anyone with this phrase controls your SN25α. URnetwork will never ask for it, and can\'t recover it. If you lose this device before saving it, your SN25α can\'t be reached.</string>
-    <string name="bittensor_key_wording_not_wallet">URnetwork is not a wallet. It created this key so you can receive SN25α. To transfer or use your SN25α, enter this recovery phrase into a Bittensor wallet such as Talisman or Nova, or into btcli.</string>
+    <string name="bittensor_key_wording_control">Anyone with this phrase controls your SN25α. TunPort will never ask for it, and can\'t recover it. If you lose this device before saving it, your SN25α can\'t be reached.</string>
+    <string name="bittensor_key_wording_not_wallet">TunPort is not a wallet. It created this key so you can receive SN25α. To transfer or use your SN25α, enter this recovery phrase into a Bittensor wallet such as Talisman or Nova, or into btcli.</string>
     <string name="bittensor_key_words_label">12 words · address %1$s</string>
     <string name="bittensor_key_words_rejected">Those words don\'t match. Check your saved recovery phrase.</string>
     <string name="bittensor_manual_choice">Sign manually</string>
@@ -209,10 +209,13 @@
     <string name="bonus_referral_code_label">Bonus referral code</string>
     <string name="browse_locations">Browse Locations</string>
     <string name="build_right">Build the\ninternet the\nright way</string>
-    <string name="build_right_description">Build the internet the right way with URnetwork</string>
+    <!-- the TunPort brand (custom build): the conceptual name and the slogan -->
+    <string name="brand_concept" translatable="false">TUNNEL PORT</string>
+    <string name="brand_slogan" translatable="false">Your Private Gateway</string>
+    <string name="build_right_description">Build the internet the right way with TunPort</string>
     <string name="camera_permission_needed">Camera access is needed to scan a code.</string>
     <string name="cancel">Cancel</string>
-    <string name="cant_reach_urnetwork_choose_region">Can\'t reach URnetwork — choose where you\'re connecting from</string>
+    <string name="cant_reach_urnetwork_choose_region">Can\'t reach TunPort — choose where you\'re connecting from</string>
     <string name="chain_rpc_unreachable">The chain RPC is unreachable. Try again.</string>
     <string name="change">Change</string>
     <string name="change_network_api">Change Network API</string>
@@ -249,8 +252,8 @@
     <string name="client_id">Client ID</string>
     <string name="client_id_copied">Client ID copied</string>
     <string name="client_limit_reached">Device limit reached</string>
-    <string name="client_limit_remove_client_message">Your plan\'s limit of devices connected at once is reached. Sign out of URnetwork on a device you no longer use, then try again.</string>
-    <string name="client_limit_upgrade_message">Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device.</string>
+    <string name="client_limit_remove_client_message">Your plan\'s limit of devices connected at once is reached. Sign out of TunPort on a device you no longer use, then try again.</string>
+    <string name="client_limit_upgrade_message">Your free plan connects a limited number of devices at once. Upgrade to TunPort Pro to connect more, or disconnect TunPort on another device.</string>
     <string name="client_statistics">Client statistics</string>
     <string name="clients">Clients</string>
     <string name="close">Close</string>
@@ -276,9 +279,9 @@
     <string name="connection_mode">Connection Mode</string>
     <string name="connection_region">Connection region</string>
     <string name="connection_region_default_resolvers">Default resolvers</string>
-    <string name="connection_region_description">Only affects how the app reaches URnetwork, not your traffic.</string>
+    <string name="connection_region_description">Only affects how the app reaches TunPort, not your traffic.</string>
     <string name="connection_region_encrypted_resolvers">Encrypted resolvers</string>
-    <string name="connection_region_fallback_resolvers">Unencrypted fallback (URnetwork names only)</string>
+    <string name="connection_region_fallback_resolvers">Unencrypted fallback (TunPort names only)</string>
     <string name="connection_region_undisclosed">Other / Undisclosed</string>
     <string name="connections">Connections</string>
     <string name="connectivity_label">Connectivity</string>
@@ -293,7 +296,7 @@
     <string name="control_doh_error_too_many">Too many servers. Remove some and save again.</string>
     <string name="control_doh_error_url_invalid">Enter a full URL, such as https://223.5.5.5/dns-query.</string>
     <string name="control_doh_urls">Bootstrap DNS-over-HTTPS servers</string>
-    <string name="control_doh_urls_description">URnetwork looks up the names of its own servers over DNS-over-HTTPS. If the built-in servers are blocked on your network, add servers that work there. URnetwork tries them first, and they can see these lookups.</string>
+    <string name="control_doh_urls_description">TunPort looks up the names of its own servers over DNS-over-HTTPS. If the built-in servers are blocked on your network, add servers that work there. TunPort tries them first, and they can see these lookups.</string>
     <string name="control_doh_urls_hint">One URL per line, starting with https:// and an IP address, such as https://223.5.5.5/dns-query.</string>
     <string name="control_doh_urls_next_connect">The VPN uses the new bootstrap servers the next time it connects.</string>
     <string name="control_doh_urls_reset">Use built-in servers only</string>
@@ -556,14 +559,14 @@
     <string name="device_not_discoverable">Enable provide mode to make this device discoverable</string>
     <string name="device_spec_label">Spec</string>
     <string name="devices">Devices</string>
-    <string name="disable_ignore_battery_settings_hint">To turn this off, tap the switch to open Android\'s battery optimization list, switch the filter to “All apps”, then choose URnetwork and “Optimize”.</string>
+    <string name="disable_ignore_battery_settings_hint">To turn this off, tap the switch to open Android\'s battery optimization list, switch the filter to “All apps”, then choose TunPort and “Optimize”.</string>
     <string name="disconnect">Disconnect</string>
     <string name="disconnected">Disconnected</string>
     <string name="dismiss">Dismiss</string>
     <string name="display_network_on_leaderboard">Display network on leaderboard</string>
     <string name="dns_blocked_count_floor_note">Some blocks aren\'t counted, so the real number may be higher.</string>
-    <string name="dns_builtin_blocker_label">URnetwork ad blocker</string>
-    <string name="dns_builtin_blocker_note">URnetwork\'s own blocker. It works with any DNS choice and checks each name first.</string>
+    <string name="dns_builtin_blocker_label">TunPort ad blocker</string>
+    <string name="dns_builtin_blocker_note">TunPort\'s own blocker. It works with any DNS choice and checks each name first.</string>
     <string name="dns_custom_mix_note">Mixing a filtering server with the default servers doesn\'t filter: the fastest answer wins.</string>
     <string name="dns_group_block_malware">Block malware</string>
     <string name="dns_group_family">Family</string>
@@ -576,7 +579,7 @@
     <string name="dns_personal_id_format_controld">%1$s resolver IDs use only letters and digits, like %2$s.</string>
     <string name="dns_personal_id_format_nextdns">%1$s IDs are 6 characters: digits and the letters a to f, like %2$s.</string>
     <string name="dns_personal_id_label">Profile ID or DNS address</string>
-    <string name="dns_personal_id_linked_ip_note">No need to link an IP address in your dashboard: through URnetwork, your lookups come from an address that isn\'t yours. Your ID is enough.</string>
+    <string name="dns_personal_id_linked_ip_note">No need to link an IP address in your dashboard: through TunPort, your lookups come from an address that isn\'t yours. Your ID is enough.</string>
     <string name="dns_personal_id_quota_adguard">%1$s\'s free plan is limited to 300,000 requests a month.</string>
     <string name="dns_personal_id_quota_nextdns">%1$s\'s free plan stops filtering after 300,000 queries a month.</string>
     <string name="dns_personal_id_where_adguard">Find it on your device\'s page in your %1$s dashboard.</string>
@@ -599,7 +602,7 @@
     <string name="dns_preset_copy_nothing">Blocks nothing</string>
     <string name="dns_preset_copy_personal">Uses the filters you set up in your %1$s account</string>
     <string name="dns_preset_disclosure">Your DNS lookups go to %1$s through the tunnel, so it never sees your IP address. Its privacy policy applies.</string>
-    <string name="dns_preset_dropped">%1$s is no longer available. You\'re using URnetwork DNS, so lookups aren\'t filtered.</string>
+    <string name="dns_preset_dropped">%1$s is no longer available. You\'re using TunPort DNS, so lookups aren\'t filtered.</string>
     <string name="dns_preset_dropped_choose">Choose another preset</string>
     <string name="dns_preset_dropped_custom">Enter it yourself under Custom</string>
     <string name="dns_preset_error_personal_id_invalid">This ID isn\'t in the right format.</string>
@@ -607,7 +610,7 @@
     <string name="dns_preset_error_personal_id_other_provider">This address belongs to another adblock provider. Choose that adblock provider instead.</string>
     <string name="dns_preset_error_personal_id_required">Enter your profile ID.</string>
     <string name="dns_preset_error_unknown">This preset isn\'t available. Choose another one.</string>
-    <string name="dns_preset_fast_dns_note">While connecting, lookups use URnetwork DNS, so %1$s doesn\'t filter them.</string>
+    <string name="dns_preset_fast_dns_note">While connecting, lookups use TunPort DNS, so %1$s doesn\'t filter them.</string>
     <string name="dns_preset_help_link">Help</string>
     <string name="dns_preset_jurisdiction">Jurisdiction: %1$s</string>
     <string name="dns_preset_name_ad_blocking">%1$s Ad Blocking</string>
@@ -621,22 +624,22 @@
     <string name="dns_private_dns_overrides_preset">Private DNS overrides your DNS choice (%1$s).</string>
     <string name="dns_provider_custom">Custom</string>
     <string name="dns_provider_custom_copy">Your own DNS over HTTPS URLs and DNS servers</string>
-    <string name="dns_provider_default">URnetwork (default)</string>
+    <string name="dns_provider_default">TunPort (default)</string>
     <string name="dns_provider_default_copy">Encrypted DNS through the tunnel, with no filtering</string>
     <string name="dns_provider_regional">Regional (%1$s), unencrypted</string>
     <string name="dns_recommendation_message">The strongest security rules are known not to work in %1$s. There are less secure recommended DNS settings that work better.</string>
     <string name="dns_settings_unavailable">DNS settings unavailable</string>
     <string name="dns_status_change_location">Change location</string>
-    <string name="dns_status_fallback">%1$s isn\'t answering. Using URnetwork DNS.</string>
+    <string name="dns_status_fallback">%1$s isn\'t answering. Using TunPort DNS.</string>
     <string name="dns_status_paused">Ad blocking paused: %1$s isn\'t answering</string>
-    <string name="dns_status_paused_detail">Using URnetwork DNS until it answers. Ad blocking comes back on its own.</string>
+    <string name="dns_status_paused_detail">Using TunPort DNS until it answers. Ad blocking comes back on its own.</string>
     <string name="dns_status_provider">DNS: %1$s</string>
     <string name="dns_status_unreachable">%1$s isn\'t answering</string>
-    <string name="dns_status_unreachable_detail">To keep filtering on, URnetwork doesn\'t switch DNS for you. Sites may not load until it answers.</string>
-    <string name="dns_status_use_default">Use URnetwork DNS</string>
+    <string name="dns_status_unreachable_detail">To keep filtering on, TunPort doesn\'t switch DNS for you. Sites may not load until it answers.</string>
+    <string name="dns_status_use_default">Use TunPort DNS</string>
     <string name="dns_summary_custom">DNS: Custom</string>
     <string name="dns_summary_custom_unencrypted">DNS: Custom (unencrypted)</string>
-    <string name="dns_summary_default">DNS: URnetwork</string>
+    <string name="dns_summary_default">DNS: TunPort</string>
     <string name="dns_summary_regional">DNS: Regional (unencrypted)</string>
     <string name="dns_verify_malformed_adguard">%1$s rejected this device ID</string>
     <string name="dns_verify_not_filtering">%1$s isn\'t filtering from this location</string>
@@ -671,7 +674,7 @@
     <string name="emoji_tag_shuffle">Suggest another</string>
     <string name="enabled_under_auto">Enabled under Auto</string>
     <string name="enabled_under_auto_footer">Listed in preference order: H1 first, then H3, whodis, and whodis pump. The order is fixed. At least one transport stays enabled.</string>
-    <string name="enjoying_urnetwork">Enjoying URnetwork?</string>
+    <string name="enjoying_urnetwork">Enjoying TunPort?</string>
     <string name="enter">Enter</string>
     <string name="enter_a_bonus_referral_code">Enter a bonus referral code</string>
     <string name="enter_a_password">Enter a password</string>
@@ -732,7 +735,7 @@
     <string name="get_connected">Get connected</string>
     <string name="get_pro">Get Pro</string>
     <string name="get_started">Get started</string>
-    <string name="get_urnetwork_free_for_life_by_participating">Get URnetwork free for life by participating</string>
+    <string name="get_urnetwork_free_for_life_by_participating">Get TunPort free for life by participating</string>
     <string name="gift_does_not_renew">A gift. It doesn\'t renew.</string>
     <string name="gift_pro_redeemed">A year of Pro is yours.</string>
     <string name="gift_pro_redeemed_queued">Your gift year of Pro starts on %1$s, after your current Pro period.</string>
@@ -752,7 +755,7 @@
     <string name="ignore_battery_optimizations">Ignore battery optimizations</string>
     <string name="import_extenders">Import extenders</string>
     <string name="import_extenders_confirm_settings">Use the extender settings from this code? Extender lookups will use %1$s.</string>
-    <string name="import_extenders_control_doh_urls">This code also sets bootstrap DNS-over-HTTPS servers. They will see URnetwork\'s server lookups: %1$s</string>
+    <string name="import_extenders_control_doh_urls">This code also sets bootstrap DNS-over-HTTPS servers. They will see TunPort\'s server lookups: %1$s</string>
     <string name="import_extenders_foreign_host">This code is for %1$s, not this network. Use extender settings to switch networks.</string>
     <string name="import_extenders_invalid">This code is not an extender share.</string>
     <string name="in_guest_mode">You\'re in guest mode</string>
@@ -771,12 +774,12 @@
     <string name="insufficient_balance_reserved">%1$s is reserved for your open connections. What they don\'t use is returned as they close.</string>
     <string name="insufficient_balance_will_reconnect">You\'ll be reconnected when data is available again.</string>
     <string name="insufficient_funds">Insufficient funds</string>
-    <string name="intro_quick_connect_details">Turn URnetwork on and off from Quick Settings, and keep an eye on it from your home screen.</string>
+    <string name="intro_quick_connect_details">Turn TunPort on and off from Quick Settings, and keep an eye on it from your home screen.</string>
     <string name="intro_quick_connect_title">Connect in one tap</string>
     <string name="intro_quick_tile_added">Added to Quick Settings</string>
-    <string name="intro_quick_tile_manual">Open Quick Settings, tap the pencil, and drag URnetwork into place.</string>
+    <string name="intro_quick_tile_manual">Open Quick Settings, tap the pencil, and drag TunPort into place.</string>
     <string name="intro_verifiable_encryption">Encryption for everyday use.</string>
-    <string name="intro_widgets_manual">Long-press your home screen, choose Widgets, and pick URnetwork.</string>
+    <string name="intro_widgets_manual">Long-press your home screen, choose Widgets, and pick TunPort.</string>
     <string name="intro_widgets_tap_to_add">Tap a widget to add it to your home screen.</string>
     <string name="invalid_input">Invalid input</string>
     <string name="invalid_referral_code">This code is not valid</string>
@@ -791,11 +794,11 @@
     <string name="ipv6">IPv6</string>
     <string name="join_community_discord">Join the community on</string>
     <string name="join_solana_wallet">Join with Solana Wallet</string>
-    <string name="join_urnetwork">Join URnetwork</string>
+    <string name="join_urnetwork">Join TunPort</string>
     <string name="kill_switch">Kill switch</string>
     <string name="kill_switch_exception">Kill switch exception</string>
-    <string name="kill_switch_exception_smtp_detail">While the VPN is connected, IPv6 is routed through URnetwork like IPv4. Outbound SMTP on TCP port 25 bypasses the VPN, even when the kill switch is on, which may expose your local public IP to those mail servers. SMTP on ports 465 and 587 stays in the VPN and must establish TLS.</string>
-    <string name="kill_switch_exception_unrecognized_encrypted">When the kill switch is off, traffic that URnetwork safety rules keep off the network, such as unrecognized encrypted protocols, bypasses the VPN and uses your local public IP. With the kill switch on, that traffic is blocked.</string>
+    <string name="kill_switch_exception_smtp_detail">While the VPN is connected, IPv6 is routed through TunPort like IPv4. Outbound SMTP on TCP port 25 bypasses the VPN, even when the kill switch is on, which may expose your local public IP to those mail servers. SMTP on ports 465 and 587 stays in the VPN and must establish TLS.</string>
+    <string name="kill_switch_exception_unrecognized_encrypted">When the kill switch is off, traffic that TunPort safety rules keep off the network, such as unrecognized encrypted protocols, bypasses the VPN and uses your local public IP. With the kill switch on, that traffic is blocked.</string>
     <string name="launch">Launch</string>
     <string name="leaderboard">Leaderboard</string>
     <string name="leaderboard_description">The leaderboard is the sum of the last 4 payments. It is updated each payment cycle.</string>
@@ -855,7 +858,7 @@
     <string name="learn_more_protocol_page">Learn more at the protocol page</string>
     <string name="licenses">Licenses</string>
     <string name="licenses_data_header">Data attributions</string>
-    <string name="licenses_intro">URnetwork is built with the open source software and data below. Each entry shows its license and any notice it requires.</string>
+    <string name="licenses_intro">TunPort is built with the open source software and data below. Each entry shows its license and any notice it requires.</string>
     <string name="licenses_project_page">Project page</string>
     <string name="licenses_software_header">Open source software</string>
     <string name="link_another_way_to_sign_in_to">Link another way to sign in to your account.</string>
@@ -892,9 +895,9 @@
     <string name="method">Method</string>
     <string name="mock_location_active">Syncing with %1$s</string>
     <string name="mock_location_disclosure_detectable">Apps can tell the location is simulated. Banking, ride-hailing, delivery and some game apps may refuse to work while this is on.</string>
-    <string name="mock_location_disclosure_device_wide">This changes the location reported to every app on your device, not just URnetwork.</string>
-    <string name="mock_location_disclosure_turn_off_first">Turn this off in URnetwork before you turn off developer options, deselect URnetwork, or uninstall the app — otherwise your device location can stay frozen until you restart.</string>
-    <string name="mock_location_error_stuck_detail">URnetwork was deselected while active, so Android locked the simulated GPS. Re-select URnetwork in Developer options to restore your real GPS, or restart your phone.</string>
+    <string name="mock_location_disclosure_device_wide">This changes the location reported to every app on your device, not just TunPort.</string>
+    <string name="mock_location_disclosure_turn_off_first">Turn this off in TunPort before you turn off developer options, deselect TunPort, or uninstall the app — otherwise your device location can stay frozen until you restart.</string>
+    <string name="mock_location_error_stuck_detail">TunPort was deselected while active, so Android locked the simulated GPS. Re-select TunPort in Developer options to restore your real GPS, or restart your phone.</string>
     <string name="mock_location_error_stuck_title">Simulated location is stuck</string>
     <string name="mock_location_grant_permission">Grant permission</string>
     <string name="mock_location_guide_intro">When enabled, apps on this device see the location of the provider you have been connected to the longest, instead of your real location.</string>
@@ -911,7 +914,7 @@
     <string name="mock_location_step_developer_options">Turn on developer options: open About phone and tap Build number seven times.</string>
     <string name="mock_location_step_location_permission">Optional: allow approximate location so Chrome and other Google Play apps follow the simulated location too. Everything else works without it.</string>
     <string name="mock_location_step_location_services">Turn on Location in system settings so apps can receive the location.</string>
-    <string name="mock_location_step_select_app">In developer options, tap Select mock location app and choose URnetwork.</string>
+    <string name="mock_location_step_select_app">In developer options, tap Select mock location app and choose TunPort.</string>
     <string name="mock_location_waiting_for_provider">Waiting for a provider location</string>
     <string name="multiple_ips">Multiple IPs</string>
     <string name="multiplier">Multiplier</string>
@@ -1011,7 +1014,7 @@
     <string name="payment_confirmation_delayed">Confirmation is taking longer than expected. Your plan will update automatically once it\'s confirmed — there\'s no need to buy again.</string>
     <string name="payment_confirmation_processing">We\'re confirming your payment now. Your plan will update automatically — you don\'t need to do anything.</string>
     <string name="payment_not_completed">Your payment could not be completed.</string>
-    <string name="payment_past_due_notice">Your UR Pro payment didn\'t go through. Update your payment method to keep Pro.</string>
+    <string name="payment_past_due_notice">Your TunPort Pro payment didn\'t go through. Update your payment method to keep Pro.</string>
     <string name="payment_past_due_update_payment">Update payment method</string>
     <string name="payment_problem">Payment problem</string>
     <string name="payment_received_title">Payment received</string>
@@ -1048,13 +1051,13 @@
     <string name="post_quantum_no_exits_pick_location">Pick another location</string>
     <string name="post_quantum_no_exits_turn_off">Turn off post-quantum</string>
     <string name="private_dns_open_settings">Open network settings</string>
-    <string name="private_dns_strict_notice">Private DNS is set to %1$s. Android sends lookups there directly instead of through URnetwork. If sites stop loading, set Private DNS to Automatic.</string>
+    <string name="private_dns_strict_notice">Private DNS is set to %1$s. Android sends lookups there directly instead of through TunPort. If sites stop loading, set Private DNS to Automatic.</string>
     <string name="private_extender">Private extender</string>
     <string name="private_extender_hint">A private extender replaces every discovered extender. Leave it empty to use discovery.</string>
     <string name="private_extender_ip">IP address</string>
     <string name="private_extender_secret">Secret</string>
     <string name="private_network">Private Network</string>
-    <string name="pro_benefits_simple">The best version of URnetwork.</string>
+    <string name="pro_benefits_simple">The best version of TunPort.</string>
     <string name="pro_features_in_use">Pro features in use</string>
     <string name="pro_features_stopped">SOCKS and WireGuard stopped working</string>
     <string name="pro_features_stopped_message">SOCKS and WireGuard are part of Pro, so they no longer work on your proxies. HTTP and HTTPS still work. Upgrade to turn them back on. WireGuard can take up to 30 minutes to reconnect.</string>
@@ -1140,7 +1143,7 @@
     <string name="providing">Providing</string>
     <string name="providing_disabled">Providing is disabled</string>
     <string name="purchase_could_not_be_verified">This purchase could not be verified with Google Play, so it can\'t be applied to your account. If you were charged and your plan doesn\'t update, please contact support.</string>
-    <string name="purchase_pending_body">Your purchase is waiting for approval. UR Pro will turn on by itself once it goes through — there\'s no need to buy again.</string>
+    <string name="purchase_pending_body">Your purchase is waiting for approval. TunPort Pro will turn on by itself once it goes through — there\'s no need to buy again.</string>
     <string name="purchase_pending_title">Almost there.</string>
     <string name="qr_code_not_found">No QR code was found in the image.</string>
     <string name="ranked_networks_count">%1$s ranked networks</string>
@@ -1175,7 +1178,7 @@
     <string name="referral_royal_welcome">A royal welcome!</string>
     <string name="referral_royal_welcome_detail">Referral confirmed — you and your friend each get +%1$d GiB/day of free data, for life.</string>
     <string name="referral_royalty">You\'re referral royalty!</string>
-    <string name="referral_share_message">Join me on URnetwork! Get the app and enter referral code %1$s when you sign up.</string>
+    <string name="referral_share_message">Join me on TunPort! Get the app and enter referral code %1$s when you sign up.</string>
     <string name="referrals">Referrals</string>
     <string name="regenerate">Regenerate</string>
     <string name="regenerate_seedphrase">Regenerate Seedphrase</string>
@@ -1212,7 +1215,7 @@
     <string name="route_you">You</string>
     <string name="rules">Rules</string>
     <string name="safety_rule">Safety rule</string>
-    <string name="safety_rule_detail">URnetwork safety rules keep this traffic off the network, for example an encrypted protocol it cannot recognize. A local split rule sends it outside the VPN from your own IP.</string>
+    <string name="safety_rule_detail">TunPort safety rules keep this traffic off the network, for example an encrypted protocol it cannot recognize. A local split rule sends it outside the VPN from your own IP.</string>
     <string name="save">Save</string>
     <string name="save_logs">Save logs</string>
     <string name="saved_as">Saved as %1$s</string>
@@ -1221,7 +1224,7 @@
     <string name="search_placeholder">Search for all locations</string>
     <string name="secure_your_account">Secure Your Account</string>
     <string name="see_world_content">See all the\nworld\'s content</string>
-    <string name="see_world_content_description">See all the world\'s content with URnetwork</string>
+    <string name="see_world_content_description">See all the world\'s content with TunPort</string>
     <string name="seedphrase">Seedphrase</string>
     <string name="seedphrase_copied_to_clipboard">Seedphrase copied to clipboard</string>
     <string name="seedphrase_invalid_word_count">Seedphrase must be 12 or 24 words</string>
@@ -1309,13 +1312,13 @@
     <string name="settings_add_widgets_description">Quick connect, transfer balance, providers on the globe and your top contracts.</string>
     <string name="share">Share</string>
     <string name="share_extenders">Share extenders</string>
-    <string name="share_extenders_hint">Scan this code with another URnetwork app to share these extenders.</string>
+    <string name="share_extenders_hint">Scan this code with another TunPort app to share these extenders.</string>
     <string name="share_extenders_too_large">The share code is too large for a QR code. Copy the share text instead.</string>
     <string name="share_logs">Share logs</string>
     <string name="share_text_copied">Share text copied</string>
-    <string name="shortcut_connect_long">Connect to URnetwork</string>
-    <string name="shortcut_disconnect_long">Disconnect from URnetwork</string>
-    <string name="show_icon_when_connected">Show UR icon when connected</string>
+    <string name="shortcut_connect_long">Connect to TunPort</string>
+    <string name="shortcut_disconnect_long">Disconnect from TunPort</string>
+    <string name="show_icon_when_connected">Show TunPort icon when connected</string>
     <string name="show_kill_switch_exception">Show kill switch exception</string>
     <string name="show_on_points_leaderboard">Show my network name</string>
     <string name="sign_in">Sign in</string>
@@ -1337,29 +1340,29 @@
     <string name="site_save_your_seedphrase">Save Your Seedphrase</string>
     <string name="skip">Skip</string>
     <string name="slow_internet">Slow internet</string>
-    <string name="slow_internet_body">Your network is delaying traffic. URnetwork is still connected.</string>
+    <string name="slow_internet_body">Your network is delaying traffic. TunPort is still connected.</string>
     <string name="slow_internet_download_delay">Download delay</string>
     <string name="slow_internet_fallback">Fallback connection</string>
-    <string name="slow_internet_fallback_body">URnetwork is using a slower fallback connection because its usual connection isn\'t available on this network.</string>
+    <string name="slow_internet_fallback_body">TunPort is using a slower fallback connection because its usual connection isn\'t available on this network.</string>
     <string name="slow_internet_fallback_short">Fallback</string>
     <string name="slow_internet_fallback_title">Using a slower fallback connection</string>
     <string name="slow_internet_poor_signal">Poor signal</string>
     <string name="slow_internet_recovered">Internet back to normal</string>
     <string name="slow_internet_recovered_detail">Delays cleared</string>
-    <string name="slow_internet_still_connected">URnetwork is still connected</string>
+    <string name="slow_internet_still_connected">TunPort is still connected</string>
     <string name="slow_internet_upload_delay">Upload delay</string>
     <string name="sn_alpha_symbol" translatable="false">SN25α</string>
     <string name="sn_claim_relay_again_on">Your next Claim now opens on %1$s.</string>
     <string name="sn_claim_relay_cap">Today\'s claim budget is used up, so this waits. The budget renews each day at 00:00 UTC. Nothing is lost: this credit never expires.</string>
     <string name="sn_claim_relay_claim_now">Claim now</string>
-    <string name="sn_claim_relay_claimed">Claimed by URnetwork. %1$s SN25α is on your key, %2$s.</string>
-    <string name="sn_claim_relay_for_you">URnetwork claims this for you</string>
-    <string name="sn_claim_relay_lands_on">URnetwork claims this for you. It pays the gas, and your SN25α lands on %1$s.</string>
+    <string name="sn_claim_relay_claimed">Claimed by TunPort. %1$s SN25α is on your key, %2$s.</string>
+    <string name="sn_claim_relay_for_you">TunPort claims this for you</string>
+    <string name="sn_claim_relay_lands_on">TunPort claims this for you. It pays the gas, and your SN25α lands on %1$s.</string>
     <string name="sn_claim_relay_not_running">Automatic claims aren\'t running right now.</string>
-    <string name="sn_claim_relay_paused">URnetwork has paused claims for now.</string>
-    <string name="sn_claim_relay_queued">URnetwork claims this soon.</string>
+    <string name="sn_claim_relay_paused">TunPort has paused claims for now.</string>
+    <string name="sn_claim_relay_queued">TunPort claims this soon.</string>
     <string name="sn_claim_relay_queued_button">Queued</string>
-    <string name="sn_claim_relay_refused">The last claim didn\'t go through. URnetwork tries again later.</string>
+    <string name="sn_claim_relay_refused">The last claim didn\'t go through. TunPort tries again later.</string>
     <string name="sn_claim_relay_requested">Claim now is queued. It goes out ahead of automatic claims, in the order requests came in, as each day\'s budget allows.</string>
     <string name="sn_claim_relay_self_claim">Claim it yourself with your gas key</string>
     <string name="sn_claim_relay_under_floor">Claim now needs a balance worth at least %1$s TAO.</string>
@@ -1395,7 +1398,7 @@
     <string name="sn_ledger_unavailable">Unavailable</string>
     <string name="sn_payout_schedule">Earnings settle every epoch and are paid in SN25α to your Bittensor coldkey when you claim them.</string>
     <string name="sn_payout_schedule_times">This epoch ends %1$s. Claim your share from %2$s until %3$s.</string>
-    <string name="sn_protocol_note">SN25α are your earnings on the UR protocol. The UR protocol is an open source protocol from URnetwork. Connect a Bittensor wallet to settle them as SN25α through the UR protocol.</string>
+    <string name="sn_protocol_note">SN25α are your earnings on the UR protocol. The UR protocol is an open source protocol from TunPort. Connect a Bittensor wallet to settle them as SN25α through the UR protocol.</string>
     <string name="sn_status_not_finalized">No payout published</string>
     <string name="solana" translatable="false">Solana</string>
     <string name="solana_one_time_payment">Paying with USDC on Solana is a one-time yearly payment, with no free trial.</string>
@@ -1425,7 +1428,7 @@
     <string name="stay_on_this_exit">Stay on this exit</string>
     <string name="stay_on_this_exit_note">Keeps this provider\'s IP address until it goes offline.</string>
     <string name="stay_private">Stay\ncompletely\nprivate and\nanonymous</string>
-    <string name="stay_private_description">Stay completely private and anonymous with URnetwork</string>
+    <string name="stay_private_description">Stay completely private and anonymous with TunPort</string>
     <string name="staying_on_this_exit">Staying on this exit. If it goes offline, choose another location.</string>
     <string name="step_in">Step into the internet as it should be.</string>
     <string name="step_into_the_internet">Step into the internet\nas it should be.</string>
@@ -1471,7 +1474,7 @@
     <string name="top200_sign_epochs">Valid from epoch %1$d to %2$d</string>
     <string name="top200_sign_error_failed">The binding could not be signed: %1$s</string>
     <string name="top200_sign_error_invalid">This is not a fleet binding. Copy the whole binding from the Top 200 page.</string>
-    <string name="top200_sign_error_no_key">This device\'s client key is not available right now. Start URnetwork on this device, then try again.</string>
+    <string name="top200_sign_error_no_key">This device\'s client key is not available right now. Start TunPort on this device, then try again.</string>
     <string name="top200_sign_error_other_device">This binding is for another device. A device signs only the binding with its own client ID and client key.</string>
     <string name="top200_sign_fleet_id">Fleet ID</string>
     <string name="top200_sign_hotkey">Hotkey</string>
@@ -1529,7 +1532,7 @@
     <string name="used_data_key">Used</string>
     <string name="user_auth_label">Email or phone</string>
     <string name="user_auth_placeholder">Enter your phone number or email</string>
-    <string name="uses_ur_protocol">Uses the UR Protocol</string>
+    <string name="uses_ur_protocol">Uses the TunPort Protocol</string>
     <string name="verification_code_sent_2">Verification code sent.</string>
     <string name="verified_project_on">Verified project on %1$s</string>
     <string name="verify_error">Something went wrong. Try again.</string>
@@ -1574,7 +1577,7 @@
     <string name="vless_security_tls" translatable="false">TLS</string>
     <string name="vless_server_address">Server address</string>
     <string name="vless_server_name">Server name (SNI)</string>
-    <string name="vless_settings_description">Connect to URnetwork through your own VLESS server when direct connections are blocked. Your traffic to URnetwork stays encrypted end to end.</string>
+    <string name="vless_settings_description">Connect to TunPort through your own VLESS server when direct connections are blocked. Your traffic to TunPort stays encrypted end to end.</string>
     <string name="vless_settings_next_connect">The VPN uses the new VLESS settings the next time it connects.</string>
     <string name="vless_settings_saved">VLESS settings saved</string>
     <string name="vless_short_id">Short ID</string>
@@ -1582,20 +1585,20 @@
     <string name="vpn_notification_protected">Protected · %1$s</string>
     <string name="wait_for_refresh">Wait for refresh</string>
     <string name="wallet">Wallet</string>
-    <string name="wallet_blocked">This wallet can\'t be used with URnetwork.</string>
+    <string name="wallet_blocked">This wallet can\'t be used with TunPort.</string>
     <string name="wallet_connected_to_protocol">Connected to the UR protocol. Claims land here. Alpha accrues from the next epoch after connecting.</string>
     <string name="wallet_looks_new_warning">This address has no activity on the Bittensor chain yet. It looks like a new wallet. Make sure it is yours before continuing.</string>
     <string name="wallet_not_retroactive">Connect a wallet to earn SN25α from the next epoch. Earlier epochs are not settled retroactively.</string>
     <string name="wallet_sign_in_method_added">Wallet sign-in method added</string>
     <string name="welcome_offer_eyebrow">Welcome offer</string>
-    <string name="welcome_to_urnetwork">Welcome to URnetwork</string>
+    <string name="welcome_to_urnetwork">Welcome to TunPort</string>
     <string name="when_you_refer_a_friend">When you refer a friend:</string>
     <string name="where_are_you_connecting_from">Where are you connecting from?</string>
     <string name="widget_client">Client</string>
     <string name="widget_connect_once">Connect once to see your traffic here</string>
     <string name="widget_connect_to_see_contracts">Connect to see your contracts</string>
     <string name="widget_contracts_description">Your top client contracts, flowing as they come and go.</string>
-    <string name="widget_control_description">Connect or disconnect the URnetwork VPN.</string>
+    <string name="widget_control_description">Connect or disconnect the TunPort VPN.</string>
     <string name="widget_dashboard_description">Transfer balance, connected location and traffic, with quick connect.</string>
     <string name="widget_globe_description">Your connected providers on the globe.</string>
     <string name="widget_more_providers">+%1$d more</string>
@@ -1604,14 +1607,14 @@
     <string name="widget_not_providing">Not providing</string>
     <string name="widget_not_signed_in">Not signed in</string>
     <string name="widget_open">Open</string>
-    <string name="widget_open_to_set_up">Open URnetwork to set up</string>
+    <string name="widget_open_to_set_up">Open TunPort to set up</string>
     <string name="widget_overview_description">Connection, providers on the globe, balance, today\'s traffic and contracts in one widget, with quick connect.</string>
     <string name="widget_peak_rate">%1$s peak</string>
     <string name="widget_provider">Provider</string>
     <string name="widget_provider_mode_title">Provider · %1$s</string>
     <string name="widget_provider_stats_when_enabled">Provider stats will appear when the provider is enabled.</string>
     <string name="widget_quick_tile_added">Quick connect tile added</string>
-    <string name="widget_toggle_intent_title">Toggle URnetwork VPN</string>
+    <string name="widget_toggle_intent_title">Toggle TunPort VPN</string>
     <string name="widget_traffic_today">Traffic today</string>
     <string name="widget_updated_ago">Updated %1$s</string>
     <string name="widget_updated_just_now">Updated just now</string>
@@ -1619,7 +1622,7 @@
     <string name="window_type_auto">Auto</string>
     <string name="window_type_quality">Web</string>
     <string name="window_type_speed">Streaming</string>
-    <string name="with_urnetwork">with URnetwork</string>
+    <string name="with_urnetwork">with TunPort</string>
     <string name="write_it_down_and_store_it_somewhere">Write it down and store it somewhere safe. If you lose it, you\'ll lose access to your account.</string>
     <string name="yes">Yes</string>
     <string name="you_get_free_data_every_day">You get free data every day.</string>
@@ -1726,8 +1729,8 @@
         <item quantity="other">%1$d of these checks failed only over HTTP/3 (UDP), so this device is offered for TCP traffic only. Some app builds and some networks do not route UDP.</item>
     </plurals>
     <plurals name="referral_celebration_detail">
-        <item quantity="one">A friend just joined URnetwork with your code. You\'re both earning +%2$d GiB a day of free data — for life.</item>
-        <item quantity="other">%1$d friends just joined URnetwork with your code. Each one earns you +%2$d GiB a day of free data — for life.</item>
+        <item quantity="one">A friend just joined TunPort with your code. You\'re both earning +%2$d GiB a day of free data — for life.</item>
+        <item quantity="other">%1$d friends just joined TunPort with your code. Each one earns you +%2$d GiB a day of free data — for life.</item>
     </plurals>
     <plurals name="referral_crowned_congrats">
         <item quantity="one">A friend has joined — you\'re earning +%2$d GiB/day, for life.</item>
@@ -1746,12 +1749,12 @@
         <item quantity="other">%1$d extenders</item>
     </plurals>
     <plurals name="sn_claim_relay_claim_now_paid">
-        <item quantity="one">Claim now is paid by URnetwork, once a day.</item>
-        <item quantity="other">Claim now is paid by URnetwork, once every %1$d days.</item>
+        <item quantity="one">Claim now is paid by TunPort, once a day.</item>
+        <item quantity="other">Claim now is paid by TunPort, once every %1$d days.</item>
     </plurals>
     <plurals name="sn_claim_relay_claim_now_paid_each">
-        <item quantity="one">Paid by URnetwork, once a day for each coldkey.</item>
-        <item quantity="other">Paid by URnetwork, once every %1$d days for each coldkey.</item>
+        <item quantity="one">Paid by TunPort, once a day for each coldkey.</item>
+        <item quantity="other">Paid by TunPort, once every %1$d days for each coldkey.</item>
     </plurals>
     <plurals name="sn_claim_relay_requested_period">
         <item quantity="one">Your next Claim now opens a day after this claim goes through.</item>

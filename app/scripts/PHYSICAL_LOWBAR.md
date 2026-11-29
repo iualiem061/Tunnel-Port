@@ -178,7 +178,7 @@ explicit allow-list is retained:
 - active VPN and underlay transport, metered/constrained/validated state, MTU,
   address-family presence, and interface names without addresses;
 - battery level/power/temperature, thermal status and generic sensor values;
-- URnetwork process PSS/RSS categories and non-loopback interface counters.
+- TunPort process PSS/RSS categories and non-loopback interface counters.
 
 Use wireless debugging for battery measurements. A USB-attached run is useful
 for functional validation but is invalid when `--require-unplugged` is set.
@@ -394,7 +394,7 @@ it in a retained PTY/session or supervised process and join it after `finish`.
 Do not background `adb shell am instrument` from a one-shot shell, whose exit
 can terminate the test before it creates `files/acceptance/physical-status`.
 Poll status only through `adb -s <allowlisted-serial> shell run-as
-com.bringyour.network cat files/acceptance/physical-status`; an absent file
+com.tunport.vpn cat files/acceptance/physical-status`; an absent file
 after the retained owner exits is a readiness failure, not an empty successful
 session. On that failure, preserve the owner exit output and remove the private
 credential and command files before a persistent-owner retry.
@@ -633,13 +633,13 @@ node "$ROOT/android/app/scripts/physical_collector_session.mjs" bind-instrumenta
 ```
 
 The helper creates `.ready.json` (0600) only while both host processes retain
-their original identities and `adb shell pidof com.bringyour.network` contains
+their original identities and `adb shell pidof com.tunport.vpn` contains
 the PID read from target `run-as ... cat physical-status`, before and after
 that read. The PID stays private in the ready receipt. Guard output contains
 only sanitized primitives; publish booleans/reasons, never raw PIDs, serials,
 command lines or receipt fingerprints. Do not manufacture/rebind an owner to
 rescue an old arm. The test APK executes in the target app; a separate
-`com.bringyour.network.test` process is **not required**. `run-as kill -0` is
+`com.tunport.vpn.test` process is **not required**. `run-as kill -0` is
 not used: signal permission is not the ownership contract.
 
 Before connecting or driving public traffic, capture the retained owner's
@@ -742,9 +742,9 @@ case "$SESSION_MODE" in
     : "${CONNECT_ID:?fresh frozen H1 command ID required}"
     case "$CONNECT_ID" in *[!A-Za-z0-9._-]*) exit 2 ;; esac
     printf '%s|connect|h1\n' "$CONNECT_ID" |
-      adb -s "$SERIAL" shell run-as com.bringyour.network tee \
+      adb -s "$SERIAL" shell run-as com.tunport.vpn tee \
         "files/acceptance/physical-command.$CONNECT_ID" >/dev/null || exit 2
-    adb -s "$SERIAL" shell run-as com.bringyour.network mv \
+    adb -s "$SERIAL" shell run-as com.tunport.vpn mv \
       "files/acceptance/physical-command.$CONNECT_ID" files/acceptance/physical-command || exit 2
     node "$ROOT/android/app/scripts/physical_collector_session.mjs" check-role \
       --serial "$SERIAL" --session-mode h1 --connect-command-id "$CONNECT_ID" \
@@ -1150,11 +1150,11 @@ node app/scripts/physical_quiet_phase.mjs --serial "$SERIAL" \
   --start "$PRIVATE_DIR/quiet-start.json" --output "$PRIVATE_DIR/quiet-end.json" || exit 2
 # The acknowledged end now has live collector coverage through its timestamp.
 # Pull the per-sample file; physical-summary.json is not a substitute.
-adb -s "$SERIAL" exec-out run-as com.bringyour.network \
+adb -s "$SERIAL" exec-out run-as com.tunport.vpn \
   cat files/acceptance/physical-memory.ndjson >"$PRIVATE_DIR/physical-memory.ndjson" || exit 2
-adb -s "$SERIAL" exec-out run-as com.bringyour.network \
+adb -s "$SERIAL" exec-out run-as com.tunport.vpn \
   cat files/acceptance/physical-memory-status.ndjson >"$PRIVATE_DIR/physical-memory-status.ndjson" || exit 2
-adb -s "$SERIAL" exec-out run-as com.bringyour.network \
+adb -s "$SERIAL" exec-out run-as com.tunport.vpn \
   cat files/acceptance/physical-diagnostics.ndjson >"$PRIVATE_DIR/physical-diagnostics.ndjson" || exit 2
 node app/scripts/physical_quiet_gate.mjs \
   --start "$PRIVATE_DIR/quiet-start.json" --end "$PRIVATE_DIR/quiet-end.json" \
@@ -1252,7 +1252,7 @@ Apply the stop only during fresh setup, before staging or retained AM startup:
 
 ```sh
 umask 077
-adb -s "$SERIAL" shell am force-stop com.bringyour.network \
+adb -s "$SERIAL" shell am force-stop com.tunport.vpn \
   >"$ARTIFACT_DIR/$LABEL.target-stop.stdout" \
   2>"$ARTIFACT_DIR/$LABEL.target-stop.stderr" || exit 2
 ```
@@ -1360,7 +1360,7 @@ session. Staging binds its output and parser receipt to that directory before
 inspecting the real configuration, and rechecks it before device staging. A
 missing, changed or untrusted directory never triggers automatic recreation.
 Use the same explicit directory on all setup helpers. Staging is through
-`adb shell -T run-as com.bringyour.network`
+`adb shell -T run-as com.tunport.vpn`
 standard input with umask 077, never `exec-out` stdin, command-line values or
 world-readable device staging. Both temporary and final app-private files are
 verified in `run-as`: two logical records (including the unterminated final
@@ -1572,8 +1572,8 @@ diagnostic**, not another traffic arm or a credential-restoration workaround:
    runner component** below with `-e acceptanceCredentialDiagnostics true`.
    Verify the built/installed test manifest contains both
    `androidx.test.runner.AndroidJUnitRunner` and
-   `com.bringyour.network.acceptance.PhysicalCredentialDiagnosticRunner`, each
-   targeting `com.bringyour.network`. The source manifest must keep the default
+   `com.tunport.vpn.acceptance.PhysicalCredentialDiagnosticRunner`, each
+   targeting `com.tunport.vpn`. The source manifest must keep the default
    runner first: AGP injects its runner setting into the first instrumentation
    element and would silently rename a lone diagnostic declaration. This is
    also checked by `physical_credential_runner_test.mjs`.
@@ -1610,10 +1610,10 @@ diagnostic**, not another traffic arm or a credential-restoration workaround:
 
    ```sh
    adb -s "$SERIAL" shell am instrument -w -r \
-     -e class com.bringyour.network.acceptance.PhysicalLowbarSessionTest \
+     -e class com.tunport.vpn.acceptance.PhysicalLowbarSessionTest \
      -e acceptanceBuildId "$ACCEPTANCE_BUILD_ID" \
      -e acceptanceCredentialDiagnostics true \
-     com.bringyour.network.test/com.bringyour.network.acceptance.PhysicalCredentialDiagnosticRunner
+     com.tunport.vpn.test/com.tunport.vpn.acceptance.PhysicalCredentialDiagnosticRunner
    ```
 
    Do not issue connect, browser, media or performance commands. On readiness,
@@ -1627,7 +1627,7 @@ diagnostic**, not another traffic arm or a credential-restoration workaround:
 
    ```sh
    umask 077
-   adb -s "$SERIAL" shell -T run-as com.bringyour.network \
+   adb -s "$SERIAL" shell -T run-as com.tunport.vpn \
      cat cache/acceptance/physical-credential-checkpoints.ndjson \
      > "$PRIVATE_DIR/$LABEL.credential-checkpoints.ndjson"
    ```

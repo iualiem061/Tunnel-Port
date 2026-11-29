@@ -25,13 +25,13 @@ test("the diagnostic component is registered separately without replacing the de
 });
 
 test("the default runner turns the extender network client off before the app starts, except for live runs", () => {
-  const hook = source("src/androidTest/java/com/bringyour/network/ExtenderNetworkClientOffRunner.kt");
+  const hook = source("src/androidTest/java/com/tunport/vpn/ExtenderNetworkClientOffRunner.kt");
   assert.match(hook, /class ExtenderNetworkClientOffRunner : AndroidJUnitRunner\(\)/);
   assert.match(hook, /override fun onCreate\(arguments: Bundle\?\) \{\n\s+if \(!keepsLiveStartup \{ arguments\?\.getString\(it\) \}\) \{\n\s+Sdk\.setExtenderNetworkClientEnabled\(false\)\n\s+\}\n\s+super\.onCreate\(arguments\)\n/);
 });
 
 test("the earliest hook uses incoming arguments and delegates unchanged arguments to AndroidJUnitRunner", () => {
-  const hook = source("src/androidTest/java/com/bringyour/network/acceptance/PhysicalCredentialDiagnosticRunner.kt");
+  const hook = source("src/androidTest/java/com/tunport/vpn/acceptance/PhysicalCredentialDiagnosticRunner.kt");
   assert.match(hook, /class PhysicalCredentialDiagnosticRunner : AndroidJUnitRunner\(\)/);
   assert.match(hook, /override fun onCreate\(arguments: Bundle\?\)/);
   assert.match(hook, /withPhysicalCredentialRunnerCheckpoints\(/);
@@ -41,7 +41,7 @@ test("the earliest hook uses incoming arguments and delegates unchanged argument
 });
 
 test("the shared sink is metadata-only private bounded and cannot block on a substituted FIFO", () => {
-  const sink = source("src/androidTest/java/com/bringyour/network/acceptance/PhysicalCredentialDiagnosticRecorder.kt");
+  const sink = source("src/androidTest/java/com/tunport/vpn/acceptance/PhysicalCredentialDiagnosticRecorder.kt");
   assert.match(sink, /File\(context\.dataDir, "files\/acceptance\/credentials"\)/);
   assert.match(sink, /Os\.lstat\(credentials\.absolutePath\)/);
   assert.match(sink, /O_NOFOLLOW or OsConstants\.O_NONBLOCK/);

@@ -95,7 +95,7 @@ grep -Fq 'android_acceptance_verify_physical_startup_evidence \' "$here/test-mai
   fail "physical collection does not enforce Pending startup evidence"
 physical_timeout_source="$(sed -n \
   '/private fun loginWithPassword(/,/private fun retainActiveClient/p' \
-  "$here/app/app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt")"
+  "$here/app/app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt")"
 grep -Fq 'throwLoginStartupTimeout(' <<<"$physical_timeout_source" || \
   fail "physical login does not route its exact timeout through the evidence boundary"
 grep -Fq 'Sdk.writeGoroutineStacks(startupGoroutinesFile.absolutePath)' \
@@ -105,19 +105,19 @@ grep -Fq 'Sdk.writeGoroutineStacks(startupGoroutinesFile.absolutePath)' \
 # physical login driver records only its presence, never server/user text.
 for login_flavor in google ungoogle solana_dapp ethos_dapp; do
   grep -Fq 'URInlineErrorText(loginError, Modifier.testTag("acceptance.password.discovery-error"))' \
-    "$here/app/app/src/$login_flavor/java/com/bringyour/network/ui/login/LoginInitial.kt" || \
+    "$here/app/app/src/$login_flavor/java/com/tunport/vpn/ui/login/LoginInitial.kt" || \
     fail "$login_flavor does not expose terminal password-discovery errors"
 done
 physical_failure_source="$(sed -n \
   '/private fun failureStatus(/,/private fun stopClient/p' \
-  "$here/app/app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt")"
+  "$here/app/app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt")"
 # Failure publication consumes the first immutable snapshot, not post-cleanup login state.
 for expected in 'failure: PhysicalFailureSnapshot' 'JSONObject(failure.statusFields())' \
   'status(id, "error", application, startElapsedMs, extra, failure.phase)'; do
   grep -Fq "$expected" <<<"$physical_failure_source" || \
     fail "physical failure publication lost its retained snapshot"
 done
-physical_failure_evidence="$(<"$here/app/app/src/acceptanceShared/java/com/bringyour/network/acceptance/PhysicalFailureEvidence.kt")"
+physical_failure_evidence="$(<"$here/app/app/src/acceptanceShared/java/com/tunport/vpn/acceptance/PhysicalFailureEvidence.kt")"
 if grep -Eq 'loginStartupState|startupState|error\.(message|cause|toString)' \
   <<<"$physical_failure_source
 $physical_failure_evidence"; then
@@ -152,7 +152,7 @@ for expected in 'put("failurePhase", phase)' 'put("failureTimeUnixMs", timeUnixM
 done
 physical_owned_failure="$(sed -n \
   '/private fun runOwnedDeviceSession(/,/private class MemoryTeardownState/p' \
-  "$here/app/app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt")"
+  "$here/app/app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt")"
 awk '
   !caught && /\} catch \(error: Throwable\) \{/ { caught = NR }
   caught && !captured && /captureFailure\(error\)/ { captured = NR }
@@ -165,7 +165,7 @@ awk '
   fail "physical owned failure is not captured and rethrown before cleanup"
 physical_outer_failure="$(sed -n \
   '/fun physicalLowbarSession()/,/private fun runOwnedDeviceSession(/p' \
-  "$here/app/app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt")"
+  "$here/app/app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt")"
 for expected in \
   'failureStatus(activeCommandId, application, startElapsedMs, captureFailure(error))' \
   '.onFailure(error::addSuppressed)' 'throw error' \
@@ -177,7 +177,7 @@ grep -Fq 'main-startup-goroutines.txt' "$here/test-main.sh" || \
   fail "main acceptance collection does not retain optional Pending startup evidence"
 main_timeout_source="$(sed -n \
   '/private fun waitForMain(/,/private fun createInstantAccount()/p' \
-  "$here/app/app/src/androidTest/java/com/bringyour/network/acceptance/MainAcceptanceTest.kt")"
+  "$here/app/app/src/androidTest/java/com/tunport/vpn/acceptance/MainAcceptanceTest.kt")"
 grep -Fq 'throwLoginStartupTimeout(' <<<"$main_timeout_source" || \
   fail "main login does not route its Pending timeout through the evidence boundary"
 grep -Fq 'Sdk.writeGoroutineStacks(startupGoroutinesFile.absolutePath)' \
@@ -265,7 +265,7 @@ grep -Fq 'android_acceptance_verify_workflow_artifacts "$out" "$repeat_count"' \
 # This is a literal Kotlin source-contract assertion.
 # shellcheck disable=SC2016
 grep -Fq 'throw AssertionError("Could not capture workflow screenshot $name")' \
-  "$here/app/app/src/androidTest/java/com/bringyour/network/acceptance/MainAcceptanceTest.kt" || \
+  "$here/app/app/src/androidTest/java/com/tunport/vpn/acceptance/MainAcceptanceTest.kt" || \
   fail "instrumentation still silently ignores unavailable screenshots"
 
 fleet_dir="$(mktemp -d "${TMPDIR:-/tmp}/urnetwork-android-fleet.test.XXXXXX")"
@@ -3160,7 +3160,7 @@ fake_smoke_adb() {
   [ "$1" = shell ] || return 91
   shift
   case "${1:-} ${2:-}" in
-    'cmd package') printf 'com.bringyour.network/.MainActivity\n' ;;
+    'cmd package') printf 'com.tunport.vpn/.MainActivity\n' ;;
     'am start')
       printf 'Starting: Intent\nStatus: %s\n' "${FAKE_SMOKE_STATUS:-ok}"
       [ "${FAKE_SMOKE_LARGE:-0}" -eq 0 ] || printf '%s\n' "$large_android_output"
@@ -3168,13 +3168,13 @@ fake_smoke_adb() {
     'dumpsys activity')
       case "${FAKE_SMOKE_FOREGROUND:-expected}" in
         expected)
-          printf '  mResumedActivity: ActivityRecord{123 u0 com.bringyour.network/.MainActivity t8}\n'
+          printf '  mResumedActivity: ActivityRecord{123 u0 com.tunport.vpn/.MainActivity t8}\n'
           ;;
         full-name)
-          printf '  topResumedActivity=ActivityRecord{123 u0 com.bringyour.network/com.bringyour.network.MainActivity}\n'
+          printf '  topResumedActivity=ActivityRecord{123 u0 com.tunport.vpn/com.tunport.vpn.MainActivity}\n'
           ;;
         historical-only)
-          printf '  Hist #0: ActivityRecord{123 u0 com.bringyour.network/.MainActivity t8}\n'
+          printf '  Hist #0: ActivityRecord{123 u0 com.tunport.vpn/.MainActivity t8}\n'
           printf '  mResumedActivity: ActivityRecord{456 u0 com.example.other/.MainActivity t9}\n'
           ;;
         wrong)
@@ -3182,7 +3182,7 @@ fake_smoke_adb() {
           ;;
       esac
       ;;
-    'pidof com.bringyour.network')
+    'pidof com.tunport.vpn')
       [ "${FAKE_SMOKE_PROCESS:-alive}" != alive ] || printf '1234\n'
       ;;
     *) return 92 ;;
@@ -3193,7 +3193,7 @@ FAKE_SMOKE_FOREGROUND=expected
 FAKE_SMOKE_PROCESS=alive
 FAKE_SMOKE_LARGE=1
 android_acceptance_launch_smoke \
-  fake_smoke_adb smoke-device com.bringyour.network "$smoke_launch_log" 1 || \
+  fake_smoke_adb smoke-device com.tunport.vpn "$smoke_launch_log" 1 || \
   fail "a healthy installed app failed its launch smoke"
 grep -Fxq 'Status: ok' "$smoke_launch_log" || fail "launch evidence was not retained"
 grep -Fq 'foreground=expected process=alive' "$smoke_launch_log" || \
@@ -3202,7 +3202,7 @@ grep -Fq 'foreground=expected process=alive' "$smoke_launch_log" || \
 FAKE_SMOKE_STATUS=timeout
 FAKE_SMOKE_FOREGROUND=full-name
 android_acceptance_launch_smoke \
-  fake_smoke_adb smoke-device com.bringyour.network "$smoke_launch_log" 1 || \
+  fake_smoke_adb smoke-device com.tunport.vpn "$smoke_launch_log" 1 || \
   fail "an OEM wait timeout hid a verified foreground app"
 grep -Fq 'launch-status=timeout foreground=expected process=alive' "$smoke_launch_log" || \
   fail "accepted OEM wait timeout was not retained distinctly"
@@ -3210,24 +3210,24 @@ grep -Fq 'launch-status=timeout foreground=expected process=alive' "$smoke_launc
 FAKE_SMOKE_STATUS=ok
 FAKE_SMOKE_FOREGROUND=historical-only
 if android_acceptance_launch_smoke \
-    fake_smoke_adb smoke-device com.bringyour.network "$smoke_launch_log" 1; then
+    fake_smoke_adb smoke-device com.tunport.vpn "$smoke_launch_log" 1; then
   fail "a historical app record was mistaken for the foreground activity"
 fi
 FAKE_SMOKE_FOREGROUND=wrong
 if android_acceptance_launch_smoke \
-    fake_smoke_adb smoke-device com.bringyour.network "$smoke_launch_log" 1; then
+    fake_smoke_adb smoke-device com.tunport.vpn "$smoke_launch_log" 1; then
   fail "a different foreground application passed launch smoke"
 fi
 FAKE_SMOKE_FOREGROUND=expected
 FAKE_SMOKE_PROCESS=missing
 if android_acceptance_launch_smoke \
-    fake_smoke_adb smoke-device com.bringyour.network "$smoke_launch_log" 1; then
+    fake_smoke_adb smoke-device com.tunport.vpn "$smoke_launch_log" 1; then
   fail "a dead app process passed launch smoke"
 fi
 FAKE_SMOKE_PROCESS=alive
 FAKE_SMOKE_STATUS=error
 if android_acceptance_launch_smoke \
-    fake_smoke_adb smoke-device com.bringyour.network "$smoke_launch_log" 1; then
+    fake_smoke_adb smoke-device com.tunport.vpn "$smoke_launch_log" 1; then
   fail "an arbitrary ActivityManager launch error passed smoke"
 fi
 if android_acceptance_pid_list_valid '   '; then
@@ -3513,7 +3513,7 @@ fake_apkanalyzer() {
     'dex code')
       [ "${3:-}" = --class ] || fail "unexpected APK analyzer dex invocation"
       case "${4:-}" in
-        com.bringyour.network.acceptance.EgressProbeActivity)
+        com.tunport.vpn.acceptance.EgressProbeActivity)
           if [ "${FAKE_PROBE_RUNTIME:-java}" = kotlin ]; then
             printf 'invoke-static {}, Lkotlin/jvm/internal/Intrinsics;->checkNotNull()V\n'
           else
@@ -3521,12 +3521,12 @@ fake_apkanalyzer() {
           fi
           [ "${FAKE_PROBE_LARGE:-0}" -eq 0 ] || printf '%s\n' "$large_android_output"
           ;;
-        com.bringyour.network.MainApplication)
+        com.tunport.vpn.MainApplication)
           if [ "${FAKE_MAIN_APPLICATION_LINKAGE:-safe}" = legacy-thermal ]; then
             printf '%s\n' \
-              "iget-object v0, Lcom/bringyour/network/MainApplication;->listener:Landroid/os/PowerManager\$OnThermalStatusChangedListener;"
+              "iget-object v0, Lcom/tunport/vpn/MainApplication;->listener:Landroid/os/PowerManager\$OnThermalStatusChangedListener;"
           else
-            printf 'iget-object v0, Lcom/bringyour/network/MainApplication;->registration:Lcom/bringyour/network/ThermalStatusRegistration;\n'
+            printf 'iget-object v0, Lcom/tunport/vpn/MainApplication;->registration:Lcom/tunport/vpn/ThermalStatusRegistration;\n'
           fi
           [ "${FAKE_MAIN_APPLICATION_LARGE:-0}" -eq 0 ] || printf '%s\n' "$large_android_output"
           ;;
@@ -3668,7 +3668,7 @@ fake_adb() {
       ;;
     exec-out)
       if [ "${FAKE_ADB_FILE:-missing}" = missing ]; then
-        printf "run-as: unknown package: com.bringyour.network\n"
+        printf "run-as: unknown package: com.tunport.vpn\n"
       elif [ "${5:-}" = files/acceptance/physical-active-client-id ]; then
         printf 'physical-client\n'
       else
@@ -3708,7 +3708,7 @@ if [ -n "$pulled_file" ]; then
   fail "missing active-client file produced a retained client ID"
 fi
 pull_android_acceptance_private_client_id \
-  fake_adb emulator-5554 com.bringyour.network \
+  fake_adb emulator-5554 com.tunport.vpn \
   files/acceptance/physical-active-client-id "$adb_run_dir/physical-client"
 [ ! -e "$adb_run_dir/physical-client" ] || \
   fail "run-as diagnostic was retained as a physical client ID"
@@ -3718,19 +3718,19 @@ pull_android_acceptance_active_clients fake_adb emulator-5554 "$adb_run_dir" "$a
 [ "$(find "$adb_run_dir/pulled" -type f | wc -l | tr -d ' ')" = 2 ] || \
   fail "valid retained client IDs were not deduplicated and pulled"
 pull_android_acceptance_private_client_id \
-  fake_adb emulator-5554 com.bringyour.network \
+  fake_adb emulator-5554 com.tunport.vpn \
   files/acceptance/physical-active-client-id "$adb_run_dir/physical-client"
 [ "$(cat "$adb_run_dir/physical-client")" = physical-client ] || \
   fail "valid physical client ID was not pulled"
 
 FAKE_ADB_PACKAGE=missing
 android_acceptance_package_absent \
-  fake_package_timeout fake_adb emulator-5554 com.bringyour.network || \
+  fake_package_timeout fake_adb emulator-5554 com.tunport.vpn || \
   fail "an already-absent package was reported as unverifiable"
 FAKE_ADB_PACKAGE=installed
 FAKE_ADB_LARGE_PACKAGE=1
 if android_acceptance_package_absent \
-    fake_package_timeout fake_adb emulator-5554 com.bringyour.network; then
+    fake_package_timeout fake_adb emulator-5554 com.tunport.vpn; then
   fail "a large package dump hid its early installed-package path"
 fi
 FAKE_ADB_LARGE_PACKAGE=0
@@ -3738,21 +3738,21 @@ FAKE_ADB_LARGE_PACKAGE=0
 FAKE_ADB_DEVICE=offline
 FAKE_ADB_PACKAGE=missing
 if android_acceptance_package_absent \
-    fake_package_timeout fake_adb emulator-5554 com.bringyour.network; then
+    fake_package_timeout fake_adb emulator-5554 com.tunport.vpn; then
   fail "an offline device was reported as verified"
 fi
 FAKE_ADB_DEVICE=device
 
 FAKE_ADB_PACKAGE_OUTPUT=malformed
 if android_acceptance_package_absent \
-    fake_package_timeout fake_adb emulator-5554 com.bringyour.network; then
+    fake_package_timeout fake_adb emulator-5554 com.tunport.vpn; then
   fail "unrecognized package-manager output was reported as verified absence"
 fi
 FAKE_ADB_PACKAGE_OUTPUT=valid
 
 FAKE_PACKAGE_TIMEOUT=query
 if android_acceptance_package_absent \
-    fake_package_timeout fake_adb emulator-5554 com.bringyour.network; then
+    fake_package_timeout fake_adb emulator-5554 com.tunport.vpn; then
   fail "a timed-out package query was reported as verified absence"
 fi
 FAKE_PACKAGE_TIMEOUT=none
@@ -3761,7 +3761,7 @@ package_cleanup_log="$adb_run_dir/uninstall-test-package.log"
 FAKE_ADB_PACKAGE=installed
 FAKE_ADB_UNINSTALL=retained
 if android_acceptance_uninstall_package \
-    fake_package_timeout fake_adb emulator-5554 com.bringyour.network.test \
+    fake_package_timeout fake_adb emulator-5554 com.tunport.vpn.test \
     "$package_cleanup_log"; then
   fail "cleanup reported success while the stale test package remained installed"
 fi
@@ -3770,7 +3770,7 @@ grep -Fq 'absence verification=1' "$package_cleanup_log" || \
 
 FAKE_PACKAGE_TIMEOUT=uninstall
 if android_acceptance_uninstall_package \
-    fake_package_timeout fake_adb emulator-5554 com.bringyour.network.test \
+    fake_package_timeout fake_adb emulator-5554 com.tunport.vpn.test \
     "$package_cleanup_log"; then
   fail "a timed-out uninstall with a retained package was reported clean"
 fi
@@ -3778,7 +3778,7 @@ FAKE_PACKAGE_TIMEOUT=none
 
 FAKE_ADB_UNINSTALL=failed-after-remove
 android_acceptance_uninstall_package \
-  fake_package_timeout fake_adb emulator-5554 com.bringyour.network.test \
+  fake_package_timeout fake_adb emulator-5554 com.tunport.vpn.test \
   "$package_cleanup_log" || \
   fail "cleanup rejected independently verified absence after an uninstall error"
 grep -Fq 'absence independently verified' "$package_cleanup_log" || \
@@ -3880,11 +3880,11 @@ mkdir -p "$tabletop_fixture/app"
 tabletop_argv="$(
   timeout() { printf '%s|%s|' "$PWD" "$BRINGYOUR_HOME"; printf '%s ' "$@"; }
   android_acceptance_run_tabletop_job "$tabletop_fixture/app" /fixture-root Github \
-    pixelFoldApi36 com.bringyour.network.ui.connect.ConnectTabletopTest fixture-build \
+    pixelFoldApi36 com.tunport.vpn.ui.connect.ConnectTabletopTest fixture-build \
     --max-workers 7
 )"
 tabletop_app_dir="$(cd "$tabletop_fixture/app" && pwd)"
-[ "$tabletop_argv" = "$tabletop_app_dir|/fixture-root|3600 ./gradlew :app:pixelFoldApi36GithubDebugAndroidTest -Pandroid.experimental.androidTest.enableEmulatorControl=true -Pandroid.experimental.testOptions.managedDevices.setupTimeoutMinutes=30 -Pandroid.testInstrumentationRunnerArguments.class=com.bringyour.network.ui.connect.ConnectTabletopTest -PurnetworkAcceptanceBuildId=fixture-build --max-workers 7 " ] || \
+[ "$tabletop_argv" = "$tabletop_app_dir|/fixture-root|3600 ./gradlew :app:pixelFoldApi36GithubDebugAndroidTest -Pandroid.experimental.androidTest.enableEmulatorControl=true -Pandroid.experimental.testOptions.managedDevices.setupTimeoutMinutes=30 -Pandroid.testInstrumentationRunnerArguments.class=com.tunport.vpn.ui.connect.ConnectTabletopTest -PurnetworkAcceptanceBuildId=fixture-build --max-workers 7 " ] || \
   fail "the tabletop job's Gradle vector changed: $tabletop_argv"
 for tabletop_invalid in \
   "$tabletop_fixture/missing Root Github pixelFoldApi36 a.B b" \

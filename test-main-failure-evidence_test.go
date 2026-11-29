@@ -15,8 +15,8 @@ import (
 var failureOraclePath = flag.String("failure-oracle", "test-main.test.sh", "actual shell oracle to exercise")
 var failureSourceRoot = flag.String("failure-source-root", ".", "Android source root for the actual Kotlin inputs")
 
-const failureInstrumentationPath = "app/app/src/androidTest/java/com/bringyour/network/acceptance/PhysicalLowbarSessionTest.kt"
-const failureEvidencePath = "app/app/src/acceptanceShared/java/com/bringyour/network/acceptance/PhysicalFailureEvidence.kt"
+const failureInstrumentationPath = "app/app/src/androidTest/java/com/tunport/vpn/acceptance/PhysicalLowbarSessionTest.kt"
+const failureEvidencePath = "app/app/src/acceptanceShared/java/com/tunport/vpn/acceptance/PhysicalFailureEvidence.kt"
 
 // Read the same bounded source block from either the original or corrected shell parent.
 func readPhysicalFailureOracle(t *testing.T) (string, string, string) {

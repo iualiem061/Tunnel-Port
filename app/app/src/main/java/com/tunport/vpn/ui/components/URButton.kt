@@ -1,0 +1,220 @@
+package com.tunport.vpn.ui.components
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+import com.tunport.vpn.ui.theme.BlueMedium
+import com.tunport.vpn.ui.theme.Red
+
+import com.tunport.vpn.ui.theme.TunPortTheme
+import com.tunport.vpn.ui.theme.ppNeueBitBold
+import com.tunport.vpn.ui.theme.AppTheme
+
+enum class ButtonStyle {
+    PRIMARY, SECONDARY, OUTLINE, WARNING,
+    // a destructive action that stands alone: filled coral with dark text, which
+    // reads at 6.8:1 where white on coral is 2.8:1 (the payout key's Delete)
+    DESTRUCTIVE,
+}
+
+val buttonTextStyle = TextStyle(
+    fontFamily = ppNeueBitBold,
+    fontSize = 24.sp
+)
+
+@Composable
+fun URButton(
+    onClick: () -> Unit,
+    style: ButtonStyle = ButtonStyle.PRIMARY,
+    enabled: Boolean = true,
+    borderColor: Color? = null,
+    isProcessing: Boolean = false,
+    modifier: Modifier = Modifier,
+    content: @Composable (TextStyle) -> Unit,
+) {
+
+    val buttonColors = when (style) {
+        ButtonStyle.PRIMARY -> ButtonDefaults.buttonColors(
+            containerColor = BlueMedium,
+            contentColor = Color.White
+        )
+        ButtonStyle.SECONDARY -> ButtonDefaults.buttonColors(
+            containerColor = Color.White,
+            contentColor = Color.Black,
+        )
+        ButtonStyle.OUTLINE -> ButtonDefaults.buttonColors(
+            containerColor = Color.Transparent,
+            contentColor = AppTheme.textMuted
+        )
+        ButtonStyle.WARNING -> ButtonDefaults.buttonColors(
+            containerColor = Color.Transparent,
+            contentColor = Red
+        )
+        ButtonStyle.DESTRUCTIVE -> ButtonDefaults.buttonColors(
+            containerColor = Red,
+            contentColor = AppTheme.bg,
+            disabledContainerColor = Red.copy(alpha = 0.4f),
+            disabledContentColor = AppTheme.bg.copy(alpha = 0.6f),
+        )
+    }
+
+    val baseModifier = when(style) {
+        ButtonStyle.PRIMARY -> Modifier
+            .fillMaxWidth()
+        ButtonStyle.SECONDARY -> Modifier
+            .fillMaxWidth()
+        ButtonStyle.DESTRUCTIVE -> Modifier
+            .fillMaxWidth()
+        ButtonStyle.WARNING -> Modifier
+            .fillMaxWidth()
+            .border(1.dp, Red, RoundedCornerShape(12.dp))
+        ButtonStyle.OUTLINE -> when(enabled) {
+            true -> Modifier
+                .border(1.dp, borderColor ?: AppTheme.textFaint, RoundedCornerShape(12.dp))
+            false -> Modifier
+        }
+    }
+
+    // every button in the app answers a press with the shared soft bounce
+    val interactionSource = remember { MutableInteractionSource() }
+
+    return Button(
+        onClick = onClick,
+        colors = buttonColors,
+        interactionSource = interactionSource,
+        modifier = modifier
+            .pressScale(interactionSource, scaleDown = 0.97f)
+            .then(baseModifier).then(
+            Modifier.defaultMinSize(minHeight = 48.dp)
+        )
+            // the keyboard's ring, just outside the button, where it shows on
+            // every style (Drawable_Focus): Enter and Space press it
+            .focusRing(shape = RoundedCornerShape(15.dp), outset = 3.dp),
+        enabled = enabled && !isProcessing,
+        shape = RoundedCornerShape(12.dp)
+
+    ) {
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.Center
+            ) {
+                content(buttonTextStyle)
+            }
+
+            if (isProcessing) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 4.dp)
+                        .size(24.dp),
+                    color = MaterialTheme.colorScheme.secondary,
+                    trackColor = AppTheme.textMuted,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun URInlineErrorText(
+    message: String?,
+    modifier: Modifier = Modifier
+) {
+    if (!message.isNullOrEmpty()) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodySmall,
+            color = Red,
+            modifier = modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PrimaryButtonPreview() {
+    TunPortTheme {
+        URButton(
+            onClick = {},
+        ) { buttonTextStyle ->
+            Text("Get Started", style = buttonTextStyle)
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PrimaryButtonIsProcessingPreview() {
+    TunPortTheme {
+        URButton(
+            onClick = {},
+            isProcessing = true
+        ) { buttonTextStyle ->
+            Text("Get Started", style = buttonTextStyle)
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun SecondaryButtonPreview() {
+    TunPortTheme {
+        URButton(
+            style = ButtonStyle.SECONDARY,
+            onClick = {}
+        ) { buttonTextStyle ->
+            Text("Get Started", style = buttonTextStyle)
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun OutlineButtonPreview() {
+    TunPortTheme {
+        URButton(
+            style = ButtonStyle.OUTLINE,
+            onClick = {}
+        ) { buttonTextStyle ->
+            Text("Disconnect", style = buttonTextStyle)
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun WarningButtonPreview() {
+    TunPortTheme {
+        URButton(
+            style = ButtonStyle.WARNING,
+            onClick = {}
+        ) { buttonTextStyle ->
+            Text("Disconnect", style = buttonTextStyle)
+        }
+    }
+}
