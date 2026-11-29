@@ -11,6 +11,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -56,15 +58,26 @@ import com.bringyour.network.ui.components.entrance
 import com.bringyour.network.ui.components.pressScale
 import com.bringyour.network.ui.shared.models.ConnectStatus
 import com.bringyour.network.ui.theme.AppTheme
-import com.bringyour.network.ui.theme.Green
-import com.bringyour.network.ui.theme.Red400
-import com.bringyour.network.ui.theme.Yellow
+
+@Composable
+private fun colorForConnectStatus(status: ConnectStatus): Color = when (status) {
+    ConnectStatus.CONNECTED -> AppTheme.success
+    ConnectStatus.CONNECTING,
+    ConnectStatus.DESTINATION_SET,
+    -> AppTheme.warning
+    ConnectStatus.DISCONNECTED,
+    ConnectStatus.CONNECT_FAILED,
+    -> AppTheme.danger
+}
 
 /**
  * The ip check tab: the app's own connection state on one card, and the
- * public IP -- the address and location the internet reads the device from
- * -- on another, with a re-read button. While the VPN is connected the read
- * travels the tunnel, so it shows the exit node's IP and location.
+ * public IP on another — the address and location the internet reads the
+ * device from RIGHT NOW. While the VPN is connected the main read travels
+ * the tunnel itself (the SDK's direct socket through the network's packet
+ * path), so it shows the exit node's real IP; the direct read beside it
+ * shows what the address would be without the VPN, for the comparison the
+ * page exists for.
  *
  * The layout keeps the app's standard rhythm: the content clears the system
  * bars, one 16 dp gutter, a 24 dp step from the title, 16 dp between cards,
@@ -201,7 +214,7 @@ fun IpCheckScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // ---- the public IP card
+            // ---- the public IP card: the real current address
 
             Box(
                 modifier = Modifier
@@ -209,6 +222,11 @@ fun IpCheckScreen(
                     .background(
                         AppTheme.bgElevated,
                         RoundedCornerShape(16.dp),
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = AppTheme.border,
+                        shape = RoundedCornerShape(16.dp),
                     )
                     .padding(16.dp)
                     .animateContentSize(
@@ -268,57 +286,165 @@ fun IpCheckScreen(
                         }
 
                         is IpCheckState.Ready -> {
-                            // the address: one clean left-to-right run even in
-                            // the right-to-left layout, sliding in softly on
-                            // every fresh read
-                            AnimatedContent(
-                                targetState = current.info.ip,
-                                transitionSpec = {
-                                    (fadeIn(androidx.compose.animation.core.tween(240)) +
-                                            slideInVertically(
-                                                animationSpec = spring(
-                                                    dampingRatio = 0.8f,
-                                                    stiffness = Spring.StiffnessMediumLow,
-                                                ),
-                                                initialOffsetY = { it / 4 },
-                                            )) togetherWith fadeOut(androidx.compose.animation.core.tween(120))
-                                },
-                                label = "ipAddress",
-                            ) { ip ->
+                            // which read is the real one: through the tunnel
+                            // when it answered, the direct one otherwise
+                            val info = current.reads.tunnel ?: current.reads.direct
+
+                            if (info == null) {
                                 Text(
-                                    ip,
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontFamily = FontFamily.Monospace,
-                                        textDirection = TextDirection.Ltr,
-                                    ),
+                                    stringResource(id = R.string.ip_check_unavailable),
+                                    style = MaterialTheme.typography.bodyLarge,
                                     color = AppTheme.textPrimary,
                                 )
-                            }
+                            } else {
+                                // the route the answer traveled, told plainly
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    val throughTunnel = current.reads.tunnel != null
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .background(
+                                                if (throughTunnel) {
+                                                    AppTheme.success.copy(alpha = 0.14f)
+                                                } else {
+                                                    AppTheme.textFaint.copy(alpha = 0.14f)
+                                                }
+                                            )
+                                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                                    ) {
+                                        Text(
+                                            stringResource(
+                                                id = if (throughTunnel) {
+                                                    R.string.ip_check_route_tunnel
+                                                } else {
+                                                    R.string.ip_check_route_direct
+                                                }
+                                            ),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (throughTunnel) AppTheme.success else AppTheme.textMuted,
+                                        )
+                                    }
+                                }
 
-                            current.info.country?.let { country ->
-                                IpInfoRow(
-                                    label = stringResource(id = R.string.ip_check_location),
-                                    value = listOfNotNull(
-                                        current.info.city,
-                                        countryDisplayName(current.info.countryCode, country),
-                                    ).joinToString(" · "),
+                                Spacer(modifier = Modifier.height(10.dp))
+
+                                // the address: one clean left-to-right run even in
+                                // the right-to-left layout, sliding in softly on
+                                // every fresh read
+                                AnimatedContent(
+                                    targetState = info.ip,
+                                    transitionSpec = {
+                                        (fadeIn(androidx.compose.animation.core.tween(240)) +
+                                                slideInVertically(
+                                                    animationSpec = spring(
+                                                        dampingRatio = 0.8f,
+                                                        stiffness = Spring.StiffnessMediumLow,
+                                                    ),
+                                                    initialOffsetY = { it / 4 },
+                                                )) togetherWith fadeOut(androidx.compose.animation.core.tween(120))
+                                    },
+                                    label = "ipAddress",
+                                ) { ip ->
+                                    Text(
+                                        ip,
+                                        style = MaterialTheme.typography.titleLarge.copy(
+                                            fontFamily = FontFamily.Monospace,
+                                            textDirection = TextDirection.Ltr,
+                                        ),
+                                        color = AppTheme.textPrimary,
+                                    )
+                                }
+
+                                info.country?.let { country ->
+                                    IpInfoRow(
+                                        label = stringResource(id = R.string.ip_check_location),
+                                        value = listOfNotNull(
+                                            info.city,
+                                            countryDisplayName(info.countryCode, country),
+                                        ).joinToString(" · "),
+                                    )
+                                }
+
+                                info.isp?.let { isp ->
+                                    IpInfoRow(
+                                        label = stringResource(id = R.string.ip_check_isp),
+                                        value = isp,
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    stringResource(
+                                        id = if (current.reads.tunnel != null) {
+                                            R.string.ip_check_note_tunnel
+                                        } else {
+                                            R.string.ip_check_note
+                                        }
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = AppTheme.textFaint,
                                 )
                             }
-
-                            current.info.isp?.let { isp ->
-                                IpInfoRow(
-                                    label = stringResource(id = R.string.ip_check_isp),
-                                    value = isp,
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                stringResource(id = R.string.ip_check_note),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AppTheme.textFaint,
-                            )
                         }
+                    }
+                }
+            }
+
+            // ---- the direct read: what the address would be without the VPN
+
+            val readyState = state as? IpCheckState.Ready
+            if (readyState?.reads?.tunnel != null && readyState.reads.direct != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            AppTheme.bgElevated,
+                            RoundedCornerShape(16.dp),
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = AppTheme.border,
+                            shape = RoundedCornerShape(16.dp),
+                        )
+                        .padding(16.dp)
+                        .entrance(3)
+                ) {
+                    Column {
+                        Text(
+                            stringResource(id = R.string.ip_check_direct_title),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppTheme.textMuted,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                readyState.reads.direct!!.ip,
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontFamily = FontFamily.Monospace,
+                                    textDirection = TextDirection.Ltr,
+                                ),
+                                color = AppTheme.textMuted,
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            if (readyState.reads.direct!!.country != null) {
+                                Text(
+                                    readyState.reads.direct!!.country ?: "",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = AppTheme.textFaint,
+                                )
+                            }
+                        }
+                        Text(
+                            stringResource(id = R.string.ip_check_direct_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppTheme.textFaint,
+                        )
                     }
                 }
             }
@@ -404,12 +530,13 @@ private fun labelForConnectStatus(status: ConnectStatus): Int = when (status) {
     ConnectStatus.CONNECT_FAILED -> R.string.disconnected
 }
 
+@Composable
 private fun colorForConnectStatus(status: ConnectStatus): Color = when (status) {
-    ConnectStatus.CONNECTED -> Green
+    ConnectStatus.CONNECTED -> AppTheme.success
     ConnectStatus.CONNECTING,
     ConnectStatus.DESTINATION_SET,
-    -> Yellow
+    -> AppTheme.warning
     ConnectStatus.DISCONNECTED,
     ConnectStatus.CONNECT_FAILED,
-    -> Red400
+    -> AppTheme.danger
 }

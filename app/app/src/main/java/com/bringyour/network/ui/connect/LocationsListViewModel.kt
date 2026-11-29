@@ -95,6 +95,41 @@ class LocationsListViewModel @Inject constructor(
     private var qualitySweepJob: kotlinx.coroutines.Job? = null
     private val qualitySemaphore = Semaphore(LocationQualityTester.SWEEP_CONCURRENCY)
 
+    // the recommended smart pick (custom build): the network's own best
+    // exit, checked live and pinned as one chosen provider
+    var smartRecommendState by mutableStateOf<SmartRecommendState>(SmartRecommendState.Idle)
+        private set
+
+    /**
+     * Runs the smart pick: the network's own best exit anywhere, by its own
+     * speed tests, as one pinned connect. The screen consumes the ready
+     * answer and connects.
+     */
+    fun smartRecommend() {
+        if (smartRecommendState is SmartRecommendState.Checking) return
+        smartRecommendState = SmartRecommendState.Checking
+        viewModelScope.launch {
+            val answer = LocationQualityTester.findBestAvailable(
+                device = deviceManager.device,
+                count = LocationQualityTester.SMART_RECOMMEND_COUNT,
+                requireModernProvider = deviceManager.performanceProfile?.postQuantumEncryption ?: false,
+            )
+            val pinned = answer.getOrNull()
+            smartRecommendState = if (pinned != null) {
+                SmartRecommendState.Ready(pinned.first)
+            } else {
+                SmartRecommendState.Failed
+            }
+        }
+    }
+
+    /** The screen took the ready answer; the row returns to its quiet state. */
+    fun consumeSmartRecommend() {
+        if (smartRecommendState is SmartRecommendState.Ready) {
+            smartRecommendState = SmartRecommendState.Idle
+        }
+    }
+
     /** A stable key for one row of the list: its location id, else type and name. */
     fun locationQualityKey(location: ConnectLocation): String =
         location.connectLocationId?.locationId?.idStr
@@ -344,6 +379,17 @@ enum class FilterLocationsState {
             }
         }
     }
+}
+
+/**
+ * The smart pick's row state (custom build): quiet, checking, one chosen
+ * exit ready for the screen to connect to, or refused.
+ */
+sealed interface SmartRecommendState {
+    data object Idle : SmartRecommendState
+    data object Checking : SmartRecommendState
+    data class Ready(val pinned: ConnectLocation) : SmartRecommendState
+    data object Failed : SmartRecommendState
 }
 
 // one GET /network/provider-locations a minute while the home screen shows

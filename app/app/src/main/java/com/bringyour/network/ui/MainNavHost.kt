@@ -63,7 +63,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.StackedLineChart
@@ -162,8 +161,7 @@ import com.bringyour.network.ui.widgets.WidgetsScreen
 import com.bringyour.network.ui.profile.ProfileScreen
 import com.bringyour.network.ui.profile.ProfileViewModel
 import com.bringyour.network.ui.settings.SettingsScreen
-import com.bringyour.network.ui.settings.NavStyle
-import com.bringyour.network.ui.settings.currentNavStyle
+import com.bringyour.network.ui.settings.HotspotShareScreen
 import com.bringyour.network.ui.settings.VlessSettingsScreen
 import com.bringyour.network.ui.shared.viewmodels.SubscriptionBalanceViewModel
 import com.bringyour.network.ui.wallet.BittensorKeyScreenRequests
@@ -193,12 +191,6 @@ import com.bringyour.network.ui.stats.DnsSettingsScreen
 import com.bringyour.network.ui.stats.TransportSettingsKind
 import com.bringyour.network.ui.stats.TransportSettingsScreen
 import com.bringyour.network.ui.stats.SplitRulesScreen
-import com.bringyour.network.ui.theme.Pink
-import com.bringyour.network.ui.components.CustomNavItem
-import com.bringyour.network.ui.components.MorphingNavBar
-import com.bringyour.network.ui.components.CapsuleNavBar
-import com.bringyour.network.ui.components.NeonGlowNavBar
-import com.bringyour.network.ui.components.BubbleNavBar
 import com.bringyour.network.ui.upgrade.UpgradeGuestStatusPending
 import com.bringyour.network.ui.upgrade.UpgradeScreen
 import com.bringyour.sdk.ReliabilityWindow
@@ -302,11 +294,11 @@ private fun MainNavHostContent(
     val navItemColors = NavigationSuiteDefaults.itemColors(
         navigationBarItemColors = NavigationBarItemDefaults.colors(
             indicatorColor = Color.Transparent,
-            selectedIconColor = Pink
+            selectedIconColor = AppTheme.accent
         ),
         navigationRailItemColors = NavigationRailItemDefaults.colors(
             indicatorColor = Color.Transparent,
-            selectedIconColor = Pink
+            selectedIconColor = AppTheme.accent
         ),
         navigationDrawerItemColors = NavigationDrawerItemDefaults.colors()
     )
@@ -484,16 +476,12 @@ private fun MainNavHostContent(
         defaultLocation = defaultLocation,
         connectViewModel = connectViewModel
     ) {
-                // the navigation style the user chose in Settings: classic keeps
-                // the adaptive suite (the full bar on phones, the rail on wider
-                // windows); the four floating styles replace the phone bar
-                val navStyle = currentNavStyle()
-                val customNavStyle = navStyle != NavStyle.CLASSIC &&
-                        navSuiteLayoutType == NavigationSuiteType.NavigationBar
+                // the classic adaptive navigation the app keeps: the full bar on
+                // phones, the rail on wider windows (custom build: the floating
+                // style experiments are gone, the classic bar is the one bar)
 
-                // the floating bars reserve their own room above the bottom edge
+                // a gap above the bar, none beside the rail
                 val barInset = when {
-                    customNavStyle -> 96.dp
                     navigationLayout == NavigationLayout.BottomBar -> 1.dp
                     else -> 0.dp
                 }
@@ -537,104 +525,41 @@ private fun MainNavHostContent(
                         }
                     }
 
-                    if (customNavStyle) {
-                        // the content under the floating bar or the side dock
+                    NavigationSuiteScaffold(
+                        containerColor = AppTheme.bg,
+                        // the content's color on the container, as a Scaffold
+                        // gives every other screen: the connect screen's
+                        // ripples, hover and focus layers draw in it
+                        contentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationSuiteColors = customColors,
+                        layoutType = navSuiteLayoutType,
+
+                        navigationSuiteItems = {
+                            TopLevelScaffoldRoutes.entries.forEach { screen ->
+                                item(
+                                    icon = {
+
+                                        val iconRes = if (screen == currentTopLevelRoute) {
+                                            screen.selectedIcon
+                                        } else {
+                                            screen.unselectedIcon
+                                        }
+
+                                        Icon(
+                                            painter = painterResource(id = iconRes),
+                                            contentDescription = stringResource(id = screen.descriptionId),
+                                            modifier = Modifier.testTag(screen.testTag)
+                                        )
+
+                                    },
+                                    selected = screen == currentTopLevelRoute,
+                                    onClick = { selectTopLevelRoute(screen) },
+                                    colors = navItemColors,
+                                )
+                            }
+                        }
+                    ) {
                         appContent()
-
-                        // the tabs every custom bar shows: the same items,
-                        // icons and selection the classic bar has
-                        val navBarItems: List<Pair<CustomNavItem, Boolean>> =
-                            TopLevelScaffoldRoutes.entries.map { screen ->
-                                CustomNavItem(
-                                    iconRes = screen.unselectedIcon,
-                                    selectedIconRes = screen.selectedIcon,
-                                    label = stringResource(id = screen.descriptionId),
-                                    testTag = screen.testTag,
-                                ) to (screen == currentTopLevelRoute)
-                            }
-                        val onTab: (Int) -> Unit = { index ->
-                            selectTopLevelRoute(TopLevelScaffoldRoutes.entries[index])
-                        }
-
-                        when (navStyle) {
-                            NavStyle.MORPHING -> MorphingNavBar(
-                                items = navBarItems,
-                                onTab = onTab,
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .navigationBarsPadding()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                                    .fillMaxWidth(),
-                            )
-
-                            NavStyle.CAPSULE -> CapsuleNavBar(
-                                items = navBarItems,
-                                onTab = onTab,
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .navigationBarsPadding()
-                                    .padding(vertical = 12.dp),
-                            )
-
-                            NavStyle.NEON -> NeonGlowNavBar(
-                                items = navBarItems,
-                                onTab = onTab,
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .navigationBarsPadding()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                                    .fillMaxWidth(),
-                            )
-
-                            NavStyle.BUBBLE -> BubbleNavBar(
-                                items = navBarItems,
-                                onTab = onTab,
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .navigationBarsPadding()
-                                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                                    .fillMaxWidth(),
-                            )
-
-                            NavStyle.CLASSIC -> Unit
-                        }
-                    } else {
-                        NavigationSuiteScaffold(
-                            containerColor = AppTheme.bg,
-                            // the content's color on the black container, as a
-                            // Scaffold gives every other screen: the connect
-                            // screen's ripples, hover and focus layers draw in it
-                            contentColor = MaterialTheme.colorScheme.onBackground,
-                            navigationSuiteColors = customColors,
-                            layoutType = navSuiteLayoutType,
-
-                            navigationSuiteItems = {
-                                TopLevelScaffoldRoutes.entries.forEach { screen ->
-                                    item(
-                                        icon = {
-
-                                            val iconRes = if (screen == currentTopLevelRoute) {
-                                                screen.selectedIcon
-                                            } else {
-                                                screen.unselectedIcon
-                                            }
-
-                                            Icon(
-                                                painter = painterResource(id = iconRes),
-                                                contentDescription = stringResource(id = screen.descriptionId),
-                                                modifier = Modifier.testTag(screen.testTag)
-                                            )
-
-                                        },
-                                        selected = screen == currentTopLevelRoute,
-                                        onClick = { selectTopLevelRoute(screen) },
-                                        colors = navItemColors,
-                                    )
-                                }
-                            }
-                        ) {
-                            appContent()
-                        }
                     }
                 }
             }
@@ -1024,6 +949,17 @@ fun MainNavContent(
                     popExitTransition = NavigationAnimations.popExitTransition(rtlLayout)
                 ) {
                     VlessSettingsScreen(navController = navController)
+                }
+
+                // Settings > Hotspot sharing: share the connection with the
+                // devices on this phone's hotspot (custom build)
+                composable<Route.Hotspot>(
+                    enterTransition = NavigationAnimations.enterTransition(rtlLayout),
+                    exitTransition = NavigationAnimations.exitTransition(rtlLayout),
+                    popEnterTransition = NavigationAnimations.popEnterTransition(rtlLayout),
+                    popExitTransition = NavigationAnimations.popExitTransition(rtlLayout)
+                ) {
+                    HotspotShareScreen(navController = navController)
                 }
 
                 composable<Route.ProviderIdentities>(

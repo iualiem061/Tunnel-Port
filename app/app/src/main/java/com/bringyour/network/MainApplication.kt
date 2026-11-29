@@ -1176,6 +1176,13 @@ class MainApplication : Application() {
                 com.bringyour.network.widgets.GlanceWidgetRefresh(this),
             ).also { it.start() }
         }
+
+        // the hotspot share the user left on starts again with the app, so
+        // the devices on the hotspot keep their proxy the moment it returns
+        // (custom build; a no-op unless the toggle was left on)
+        runCatching {
+            com.bringyour.network.hotspot.HotspotShareRuntime.ensureLoaded(this, deviceManager)
+        }
         // the Quick Settings tile is active: the system shows it again only
         // when the app asks, so ask from this process start on, and whenever
         // a sign in or out, the window or the tunnel changes what it says

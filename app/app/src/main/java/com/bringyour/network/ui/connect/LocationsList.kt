@@ -1,37 +1,46 @@
 package com.bringyour.network.ui.connect
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.bringyour.sdk.ConnectLocation
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bringyour.network.R
 import com.bringyour.network.ui.components.ContextMenuItem
+import com.bringyour.network.ui.components.bouncyClick
 import com.bringyour.network.ui.components.countryDisplayName
 import com.bringyour.network.ui.components.rememberRoundedCountryFlag
 import com.bringyour.network.ui.indexedLazyListKey
 import com.bringyour.network.ui.stats.NetworkPeerUi
 import com.bringyour.network.ui.stats.networkPeersSection
 import com.bringyour.network.ui.theme.AppTheme
-import com.bringyour.network.ui.theme.BlueMedium
-import com.bringyour.network.ui.theme.Green
-import com.bringyour.network.ui.theme.Red400
-import com.bringyour.network.ui.theme.Yellow
 import com.bringyour.sdk.Sdk
 
 /** What a location row's context menu offers (adaptive app quality, Context_Menus). */
@@ -64,12 +73,16 @@ fun locationMenuActions(selected: Boolean, connectRequested: Boolean): List<Loca
         listOf(LocationMenuAction.Connect)
     }
 
-/** The tier's badge color: the network's own band, 0 best (custom build). */
+/**
+ * The tier's badge color: the network's own band, 0 best (custom build), in
+ * the theme's own status tones so the word reads on either palette.
+ */
+@Composable
 fun locationTierColor(tier: Int): Color = when {
-    tier <= 0 -> Green
-    tier == 1 -> BlueMedium
-    tier == 2 -> Yellow
-    else -> Red400
+    tier <= 0 -> AppTheme.success
+    tier == 1 -> AppTheme.accentAlt
+    tier == 2 -> AppTheme.warning
+    else -> AppTheme.danger
 }
 
 /**
@@ -82,6 +95,21 @@ fun locationTierLabel(tier: Int, bestMbps: Double?, word: (String) -> String): S
     val label = word(key)
     val speed = LocationQualityTester.speedLabel(bestMbps)
     return if (speed != null) "$label · $speed" else label
+}
+
+/**
+ * One list section's header: a small overline-like label in its own quiet
+ * pill, so the groups of the list read as groups without shouting.
+ */
+@Composable
+private fun LocationsSectionHeader(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.labelMedium,
+        color = AppTheme.textMuted,
+        modifier = Modifier
+            .padding(start = 20.dp, top = 14.dp, bottom = 4.dp),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,6 +140,9 @@ fun LocationsList(
     qualityKeyOf: (ConnectLocation) -> String = { "" },
     // opens a country's city-and-IP picker (custom build)
     onPickCity: (ConnectLocation) -> Unit = {},
+    // the recommended smart pick (custom build): its state and its trigger
+    smartRecommendState: SmartRecommendState = SmartRecommendState.Idle,
+    onSmartRecommend: () -> Unit = {},
 ) {
 
     // a row's context menu (Context_Menus): Connect, as its click, or
@@ -132,6 +163,8 @@ fun LocationsList(
     val failedBadgeColor = AppTheme.textMuted
 
     // one row's badge parts off its measured state: the label and its color
+    // (composable: the tier color reads the running theme)
+    @Composable
     fun badgeParts(state: LocationQualityState): Pair<String?, Color> = when (state) {
         is LocationQualityState.Measured -> {
             locationTierLabel(
@@ -190,8 +223,7 @@ fun LocationsList(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize(),
-                state = listState
-                // verticalArrangement = Arrangement.spacedBy(12.dp)
+                state = listState,
             ) {
 
                 // network peers pinned at the top
@@ -205,15 +237,7 @@ fun LocationsList(
 
                 if (bestSearchMatches.isNotEmpty()) {
                     item {
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.Start
-                        ) {
-                            Text(stringResource(id = R.string.top_matches))
-                        }
+                        LocationsSectionHeader(stringResource(id = R.string.top_matches))
                     }
 
                     itemsIndexed(
@@ -245,14 +269,7 @@ fun LocationsList(
 
                 if (bestSearchMatches.isEmpty()) {
                     item {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.Start
-                        ) {
-                            Text(stringResource(id = R.string.promoted_locations))
-                        }
+                        LocationsSectionHeader(stringResource(id = R.string.recommended_section))
                     }
 
                     item {
@@ -265,7 +282,7 @@ fun LocationsList(
                                 // passing null for connect location will connect to best available
                                 onLocationSelect(null)
                             },
-                            color = Red400,
+                            color = AppTheme.accentAlt,
                             isSelected = selected,
                             contextMenuItems = locationMenu(selected) { onLocationSelect(null) },
                             onFocusChanged = onFocusChanged,
@@ -275,19 +292,19 @@ fun LocationsList(
                         )
                     }
 
+                    // the smart pick: the network's own best, checked live and
+                    // connected to as one chosen exit (custom build)
+                    item {
+                        SmartRecommendRow(
+                            state = smartRecommendState,
+                            onClick = onSmartRecommend,
+                        )
+                    }
                 }
 
                 if (connectCountries.isNotEmpty()) {
                     item {
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.Start
-                        ) {
-                            Text(stringResource(id = R.string.countries))
-                        }
+                        LocationsSectionHeader(stringResource(id = R.string.countries))
                     }
 
                     itemsIndexed(
@@ -325,14 +342,7 @@ fun LocationsList(
 
                 if (regions.isNotEmpty()) {
                     item {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.Start
-                        ) {
-                            Text(stringResource(id = R.string.regions))
-                        }
+                        LocationsSectionHeader(stringResource(id = R.string.regions))
                     }
 
                     itemsIndexed(
@@ -363,14 +373,7 @@ fun LocationsList(
 
                 if (cities.isNotEmpty()) {
                     item {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.Start
-                        ) {
-                            Text(stringResource(id = R.string.cities))
-                        }
+                        LocationsSectionHeader(stringResource(id = R.string.cities))
                     }
 
                     itemsIndexed(
@@ -406,15 +409,7 @@ fun LocationsList(
 
                 if (devices.isNotEmpty()) {
                     item {
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.Start
-                        ) {
-                            Text(stringResource(id = R.string.devices))
-                        }
+                        LocationsSectionHeader(stringResource(id = R.string.devices))
                     }
 
                     itemsIndexed(
@@ -440,8 +435,92 @@ fun LocationsList(
                         )
                     }
                 }
+
+                // the room under the last row
+                item {
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
             }
 
+        }
+    }
+}
+
+/**
+ * The recommended smart pick's row (custom build): a bolt in the accent's
+ * circle, the title alone on its line, the note under it, and the spinner
+ * taking the trailing place while the check runs. A tap asks the network
+ * which exit is the best right now and connects to exactly it.
+ */
+@Composable
+private fun SmartRecommendRow(
+    state: SmartRecommendState,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .bouncyClick { onClick() }
+                .background(AppTheme.bgElevated)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(AppTheme.accent.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Bolt,
+                    contentDescription = null,
+                    tint = AppTheme.accent,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    stringResource(id = R.string.smart_recommend_title),
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+                Text(
+                    when (state) {
+                        is SmartRecommendState.Checking ->
+                            stringResource(id = R.string.smart_recommend_checking)
+                        is SmartRecommendState.Failed ->
+                            stringResource(id = R.string.smart_recommend_failed)
+                        else ->
+                            stringResource(id = R.string.smart_recommend_note)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.textMuted,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
+
+            if (state is SmartRecommendState.Checking) {
+                Spacer(modifier = Modifier.width(10.dp))
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = AppTheme.accent,
+                )
+            }
         }
     }
 }

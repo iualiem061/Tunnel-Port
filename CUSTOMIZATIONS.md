@@ -178,6 +178,63 @@ The changes below were applied on top of upstream `main` (2026-11-24).
     number in Settings reveal it once, a hidden string resource and a
     hidden `aliem.build` asset file carries it inside the package, and the
     manifest carries it as metadata nothing in the app displays.
+24. **Light mode and a coordinated palette (v2026.11.30-2)** — Settings
+    gained an **Appearance** row (match the system / light / dark, applied
+    live through a stored preference). The theme grew its light half: a
+    paper ground, white cards, ink text, and the brand's accents and status
+    colors taking the deeper stops of their own ramps so tier words, status
+    dots and the connect button's rings read as loudly at noon as they did
+    at midnight. The status bar's icon contrast follows the palette, and
+    the screens the user lives in — connect, locations, city picker, ip
+    check, settings, account — read the palette through the theme's own
+    tokens instead of fixed dark-era constants.
+25. **One navigation (v2026.11.30-2)** — the four floating navigation styles
+    (morphing, capsule, neon, bubble) are gone; the classic full-width bar
+    on phones and the rail on wide windows is the app's one navigation, and
+    the Settings row that picked between them is gone with them.
+26. **The locations list, recomposed (v2026.11.30-2)** — every location
+    row is now a roomy two-line card: the flag spanning both lines on the
+    left, the country's name alone on the first line, and the whole second
+    line carrying the meta — the server count, the scope's marks, the
+    measured-quality badge — with the selected row told by its accent
+    border and check. The list's sections carry quiet headers, and nothing
+    crowds anything anymore.
+27. **Recommended locations and IP (v2026.11.30-2)** — the locations
+    screen opens with a **پیشنهادی** section: the best-available row it
+    always had, joined by a **smart pick** row that asks the network for
+    its own best exits anywhere (the BestAvailable spec, ranked by the
+    network's real speed tests) and connects to exactly the one at the
+    top. In the city picker, the country's best exit IP now wears a
+    «پیشنهادی» pill in the accent, beside its measured speed.
+28. **The latency-test glyph (v2026.11.30-2)** — the quality sweep's button
+    and the city picker's check button draw the network-check glyph (the
+    system's own latency mark) instead of the speedometer that read as
+    nothing in particular.
+29. **The IP check, made real (v2026.11.30-2)** — the ip check tab now
+    reads the public IP **through the tunnel itself**: a TCP+TLS
+    connection dialed by the SDK's direct-socket API through the device's
+    packet path, which the app's own VPN self-exclusion cannot bypass, so
+    while connected it answers with the exit node's real address — the
+    exact address the internet sees — labeled «از مسیر تونل». A second
+    card shows the direct read («آی‌پی بدون فیلترشکن») for the comparison
+    the page exists for. Before this, the app's own exclusion from its
+    VPN meant the check always answered with the ISP's address even while
+    connected.
+30. **Hotspot sharing (v2026.11.30-2)** — a real, no-root way to share
+    the connection with the phones on this phone's hotspot: a combined
+    SOCKS5 + HTTP CONNECT proxy server inside the app (one port, protocol
+    sniffed from the first byte, no-auth, both CONNECT and plain
+    proxying), whose every upstream connection is dialed through the UR
+    network's packet path — the same direct-socket API — so the shared
+    devices ride exactly what the phone rides. The screen shows the bound
+    port, the hotspot's own address to type, the connected devices (live
+    from the arp table), the active connection count, and a full Persian
+    connection guide for Android, iPhone and Windows, step by numbered
+    step, with the notes that matter (the VPN must be on; apps that
+    ignore the system proxy can set this same port as SOCKS5 inside
+    themselves; battery; be careful in crowds). The toggle survives
+    restarts — the application start brings the server back when it was
+    left on.
 
 ## Build
 

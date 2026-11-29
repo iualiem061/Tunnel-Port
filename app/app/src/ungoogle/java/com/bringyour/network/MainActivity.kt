@@ -113,7 +113,7 @@ class MainActivity: AppCompatActivity() {
             // claim stays Free after a purchase (support inbox 8259)
             val isPro by jwtManager.isPro.collectAsState()
 
-            // the app is dark-only; the effect pins the status bar's icon contrast
+            // the bars' icon contrast follows the palette the theme renders
             SystemBarsAppearanceEffect(activity = this)
 
             URNetworkTheme {

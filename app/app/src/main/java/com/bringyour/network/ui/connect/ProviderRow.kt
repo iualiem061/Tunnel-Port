@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -54,16 +55,19 @@ import com.bringyour.network.ui.components.bouncyClick
 import com.bringyour.network.ui.components.focusRing
 import com.bringyour.network.ui.components.pressScale
 
-import com.bringyour.network.ui.theme.BlueDark
-import com.bringyour.network.ui.theme.BlueMedium
-import com.bringyour.network.ui.theme.Green
-import com.bringyour.network.ui.theme.Pink
-import com.bringyour.network.ui.theme.Red400
-
-import com.bringyour.network.ui.theme.Yellow
-import com.bringyour.network.ui.theme.URNetworkTheme
 import com.bringyour.network.ui.theme.AppTheme
+import com.bringyour.network.ui.theme.URNetworkTheme
 
+/**
+ * One location row, laid out as a roomy two-line card (custom build): the
+ * flag on the left spans both lines, the name reads alone on the first line,
+ * and the whole second line carries the meta — the server count, the scope's
+ * marks, the measured-quality badge — so nothing crowds the name and every
+ * row reads the same rhythm top to bottom.
+ *
+ * The selected row is told by its border and its check; the check icon keeps
+ * the row's one focus stop for the keyboard.
+ */
 @Composable()
 fun ProviderRow(
     location: String,
@@ -99,47 +103,60 @@ fun ProviderRow(
     val interactionSource = remember { MutableInteractionSource() }
 
     ContextMenuBox(items = contextMenuItems) {
-        Row(
+        Column(
             modifier = modifier
                 .fillMaxWidth()
-                .height(64.dp)
-                .focusRing()
-                // the click is the row's one focus stop, so Tab and the arrows
-                // land where Enter and Space choose the location
-                .onFocusChanged {
-                    isFocused = it.isFocused
-                    onFocusChanged()
-                }
-                .pointerHoverIcon(PointerIcon.Hand)
-                .pressScale(interactionSource, scaleDown = 0.98f)
-                .clickable(
-                    interactionSource = interactionSource,
-                ) {
-                    onClick(1)
-                }
-                // the check mark at the end shows the selected row; screen readers hear it
-                .semantics { if (isSelected) selected = true }
-                .background(if (isFocused) BlueDark else Color.Transparent)
-                .padding(horizontal = 16.dp)
-            ,
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
             Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .height(40.dp)
+                    .fillMaxWidth()
+                    .focusRing()
+                    // the click is the row's one focus stop, so Tab and the arrows
+                    // land where Enter and Space choose the location
+                    .onFocusChanged {
+                        isFocused = it.isFocused
+                        onFocusChanged()
+                    }
+                    .pointerHoverIcon(PointerIcon.Hand)
+                    .pressScale(interactionSource, scaleDown = 0.98f)
+                    .clickable(
+                        interactionSource = interactionSource,
+                    ) {
+                        onClick(1)
+                    }
+                    // the check mark shows the selected row; screen readers hear it
+                    .semantics { if (isSelected) selected = true }
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        when {
+                            isFocused -> AppTheme.bgTinted
+                            isSelected -> AppTheme.bgElevated
+                            else -> AppTheme.bgElevated
+                        }
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = when {
+                            isSelected -> AppTheme.accentAlt
+                            isFocused -> AppTheme.textMuted
+                            else -> AppTheme.border
+                        },
+                        shape = RoundedCornerShape(16.dp),
+                    )
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                // the flag spans the row's two lines
                 Box(
-                    modifier = Modifier
-                        .size(40.dp),
+                    modifier = Modifier.size(40.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     if (rectFlag && imageResourceId != null) {
                         // the country's own flag, full art, true proportions
                         RoundedFlag(
                             imageResourceId = imageResourceId,
-                            height = 28.dp,
-                            modifier = Modifier.align(Alignment.CenterStart),
+                            height = 30.dp,
                         )
                     } else {
                         CircleImage(
@@ -148,27 +165,42 @@ fun ProviderRow(
                             backgroundColor = color,
                         )
                     }
-
                 }
 
-                Spacer(modifier = Modifier.width(16.dp))
-                Column (
-                    modifier = Modifier.height(40.dp),
-                    verticalArrangement = Arrangement.Center
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(
+                    modifier = Modifier.weight(1f),
                 ) {
-                    Row {
+                    // line one: the name, alone
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(
                             location,
                             style = MaterialTheme.typography.bodyLarge,
                             overflow = TextOverflow.Ellipsis,
                             maxLines = 1,
                             modifier = Modifier
-                                .padding(end = 12.dp)
-                                .weight(1f)
+                                .padding(end = 8.dp)
+                                .weight(1f, fill = false),
                         )
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = AppTheme.accentAlt,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
-                    if (providerCount != null && providerCount > 0) {
-                        Row {
+
+                    // line two: the meta, one quiet run
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (providerCount != null && providerCount > 0) {
                             Text(
                                 pluralStringResource(
                                     id = R.plurals.provider_count,
@@ -176,57 +208,47 @@ fun ProviderRow(
                                     providerCount,
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = AppTheme.textMuted
+                                color = AppTheme.textMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+
+                        if (displayIcons && !isStable) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.unstable),
+                                contentDescription = stringResource(id = R.string.unstable_connection),
+                                tint = AppTheme.warning,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
+
+                        if (displayIcons && isStrongPrivacy) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.privacy_glasses),
+                                contentDescription = stringResource(id = R.string.strong_privacy_laws),
+                                tint = AppTheme.success,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
+
+                        if (qualityLabel != null || qualityTesting) {
+                            Spacer(modifier = Modifier.weight(1f))
+                            LocationQualityBadge(
+                                label = qualityLabel,
+                                color = qualityColor,
+                                testing = qualityTesting,
                             )
                         }
                     }
                 }
-            }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                if (displayIcons) {
-
-                    if (!isStable) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.unstable),
-                            contentDescription = stringResource(id = R.string.unstable_connection),
-                            tint = Yellow,
-                            modifier = Modifier.size(24.dp)
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-
-                    if (isStrongPrivacy) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.privacy_glasses),
-                            contentDescription = stringResource(id = R.string.strong_privacy_laws),
-                            tint = Green,
-                            modifier = Modifier.size(24.dp)
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-
-                }
-
-                if (qualityLabel != null || qualityTesting) {
-                    LocationQualityBadge(
-                        label = qualityLabel,
-                        color = qualityColor,
-                        testing = qualityTesting,
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-                }
-
+                // the country's city-and-IP picker, at the row's end
                 if (onPickCity != null) {
+                    Spacer(modifier = Modifier.width(8.dp))
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(38.dp)
                             .clip(RoundedCornerShape(50))
                             .bouncyClick { onPickCity() },
                         contentAlignment = Alignment.Center,
@@ -234,22 +256,12 @@ fun ProviderRow(
                         Icon(
                             imageVector = Icons.Filled.LocationCity,
                             contentDescription = pickCityLabel.ifBlank { null },
-                            tint = BlueMedium,
+                            tint = AppTheme.accentAlt,
                             modifier = Modifier.size(20.dp),
                         )
                     }
-
-                    Spacer(modifier = Modifier.width(4.dp))
                 }
-
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = null,
-                    tint = if (isSelected) BlueMedium else AppTheme.bg
-                )
-
             }
-
         }
     }
 }
@@ -265,7 +277,7 @@ fun LocationQualityBadge(
     color: Color,
     testing: Boolean = false,
 ) {
-    val dotColor = if (testing) Pink else color
+    val dotColor = if (testing) AppTheme.accent else color
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
@@ -288,7 +300,7 @@ fun LocationQualityBadge(
                     modifier = Modifier
                         .size(7.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Pink.copy(alpha = dotAlpha))
+                        .background(AppTheme.accent.copy(alpha = dotAlpha))
                 )
             } else {
                 Box(
@@ -319,7 +331,7 @@ private fun ProviderRowPreview() {
             location = "Switzerland",
             providerCount = 1520,
             onClick = {},
-            color = Red400,
+            color = Color.Gray,
             isSelected = false,
             isStable = true,
             isStrongPrivacy = false
@@ -335,8 +347,8 @@ private fun ProviderRowSelectedPreview() {
             location = "Switzerland",
             providerCount = 1520,
             onClick = {},
+            color = Color.Gray,
             isSelected = true,
-            color = Red400,
             isStable = true,
             isStrongPrivacy = false
         )
@@ -351,8 +363,8 @@ private fun ProviderRowLongTextSelectedPreview() {
             location = "Strong Privacy Laws and Internet Freedom lorem ipsum",
             providerCount = 1520,
             onClick = {},
+            color = Color.Gray,
             isSelected = true,
-            color = Red400,
             isStable = true,
             isStrongPrivacy = false
         )
@@ -367,8 +379,8 @@ private fun ProviderRowLongTextNoProvidersPreview() {
             location = "Best available provider",
             providerCount = 0,
             onClick = {},
+            color = Color.Gray,
             isSelected = true,
-            color = Red400,
             isStable = true,
             isStrongPrivacy = false
         )
@@ -383,8 +395,8 @@ private fun ProviderRowUnstablePreview() {
             location = "Antarctica",
             providerCount = 1,
             onClick = {},
+            color = Color.Gray,
             isSelected = false,
-            color = Red400,
             isStable = false,
             isStrongPrivacy = false
         )

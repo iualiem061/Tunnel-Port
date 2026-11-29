@@ -58,7 +58,6 @@ import com.bringyour.network.R
 import com.bringyour.network.ui.components.focusRing
 import com.bringyour.network.ui.shared.models.ConnectStatus
 
-import com.bringyour.network.ui.theme.BlueMedium
 import com.bringyour.network.ui.theme.Red
 
 import com.bringyour.network.ui.theme.URNetworkTheme
@@ -140,7 +139,9 @@ fun ConnectButton(
             // outside its square, so the clip below leaves it whole
             .focusRing(shape = CircleShape, outset = 6.dp)
             .clipToBounds()
-            .background(color = Color(0x0AFFFFFF))
+            // a breath of surface on the page's ground: white on the dark
+            // palette, ink on the light one, either 4%
+            .background(color = if (AppTheme.isDark) Color(0x0AFFFFFF) else Color(0x0A000000))
     ) {
         Box(
             modifier = Modifier
@@ -790,13 +791,39 @@ fun TapToConnectAnimation() {
             targetDiameter = targetSize,
             progress = progress.value,
         )
+        val ring = AppTheme.accentAlt
         drawCircle(
-            color = BlueMedium.copy(alpha = frame.alpha),
+            color = ring.copy(alpha = frame.alpha),
             radius = (frame.diameter / 2f).dp.toPx(),
         )
-        drawCircle(color = BlueMedium, radius = 28.dp.toPx())
+        drawCircle(color = ring, radius = 28.dp.toPx())
         drawCircle(color = pulseGround, radius = 26.dp.toPx())
-        drawCircle(color = BlueMedium, radius = 24.dp.toPx())
+        drawCircle(color = ring, radius = 24.dp.toPx())
+    }
+}
+
+/**
+ * The provider dots' state colors, from the running theme (custom build): a
+ * dot that landed, one being weighed, one refused. The canvas reads them
+ * through a stable lambda the theme rebuilds when its palette changes, so
+ * the connect button's dots stay legible on either palette.
+ */
+@Composable
+fun rememberProviderStateColor(): (ProviderPointState?) -> Color {
+    val added = AppTheme.success
+    val evaluating = AppTheme.warning
+    val failed = AppTheme.danger
+    return remember(added, evaluating, failed) {
+        { state: ProviderPointState? ->
+            when (state) {
+                ProviderPointState.IN_EVALUATION -> evaluating
+                ProviderPointState.EVALUATION_FAILED -> failed
+                ProviderPointState.NOT_ADDED -> failed
+                ProviderPointState.ADDED -> added
+                ProviderPointState.REMOVED -> failed
+                else -> Color.Transparent
+            }
+        }
     }
 }
 

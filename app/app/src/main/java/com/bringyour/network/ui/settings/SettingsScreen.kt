@@ -60,7 +60,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import com.bringyour.network.ui.theme.Pink
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -104,8 +103,6 @@ import com.bringyour.network.ui.components.URTextInput
 import com.bringyour.network.ui.components.URDialog
 import com.bringyour.network.ui.components.URInlineErrorText
 
-import com.bringyour.network.ui.theme.BlueLight
-import com.bringyour.network.ui.theme.TextDanger
 
 import com.bringyour.network.ui.theme.TopBarTitleTextStyle
 import com.bringyour.network.ui.theme.URNetworkTheme
@@ -125,8 +122,6 @@ import com.bringyour.network.ui.shared.viewmodels.OverlayViewModel
 import com.bringyour.network.ui.shared.viewmodels.Plan
 import com.bringyour.network.ui.shared.viewmodels.PlanViewModel
 import com.bringyour.network.ui.shared.viewmodels.SubscriptionBalanceViewModel
-import com.bringyour.network.ui.theme.BlueMedium
-import com.bringyour.network.ui.theme.Green
 import com.bringyour.network.ui.upgrade.SubscriptionManageLine
 import com.bringyour.network.ui.wallet.BittensorKeyScreenRequests
 import com.bringyour.network.ui.wallet.BittensorKeySignOut
@@ -156,6 +151,9 @@ import com.bringyour.network.ui.connect.providerlocations.MockLocationViewModel
 import com.bringyour.network.ui.login.SeedphraseDisplayScreen
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.bringyour.network.ui.theme.AppTheme
+import com.bringyour.network.ui.theme.ThemeMode
+import com.bringyour.network.ui.theme.ThemePreferences
+import com.bringyour.network.ui.theme.currentThemeMode
 
 /**
  * Stateful root composable for the Settings screen, observing view model states
@@ -584,10 +582,9 @@ private fun SettingsScreen(
     var languageSheetPresented by rememberSaveable { mutableStateOf(false) }
     var selectedLanguageTag by rememberSaveable { mutableStateOf(currentAppLanguageTag()) }
 
-    // the navigation style: the look of the bottom bar, chosen from a sheet
-    // and applied the moment it is made (the row shows the live choice)
-    var navStyleSheetPresented by rememberSaveable { mutableStateOf(false) }
-    val selectedNavStyle = currentNavStyle()
+    // the app's appearance: system light/dark, or one pinned for the app
+    var themeSheetPresented by rememberSaveable { mutableStateOf(false) }
+    val selectedThemeMode = currentThemeMode()
 
     Scaffold(
         snackbarHost = {
@@ -692,7 +689,7 @@ private fun SettingsScreen(
                 }) {
                     Text(
                         stringResource(id = R.string.create),
-                        color = BlueMedium
+                        color = AppTheme.accentAlt
                     )
                 }
             }
@@ -738,7 +735,7 @@ private fun SettingsScreen(
                         }) {
                             Text(
                                 stringResource(id = if (hasSeedphrase) R.string.regenerate else R.string.generate),
-                                color = BlueMedium
+                                color = AppTheme.accentAlt
                             )
                         }
                     }
@@ -780,7 +777,7 @@ private fun SettingsScreen(
                         TextButton(onClick = { onRemoveAuthMethod(method) }) {
                             Text(
                                 stringResource(id = R.string.remove),
-                                color = TextDanger
+                                color = AppTheme.danger
                             )
                         }
                     }
@@ -790,7 +787,7 @@ private fun SettingsScreen(
             TextButton(onClick = onAddAuthMethodClick) {
                 Text(
                     stringResource(id = R.string.add_sign_in_method),
-                    color = BlueMedium
+                    color = AppTheme.accentAlt
                 )
             }
 
@@ -1008,13 +1005,13 @@ private fun SettingsScreen(
                             Text(
                                 stringResource(id = R.string.kill_switch_exception_smtp_detail),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = BlueLight
+                                color = AppTheme.accentAlt
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 stringResource(id = R.string.kill_switch_exception_unrecognized_encrypted),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = BlueLight
+                                color = AppTheme.accentAlt
                             )
                         }
                     }
@@ -1212,19 +1209,23 @@ private fun SettingsScreen(
             }
 
             /**
-             * Navigation style. No label of its own: the row shows the current
-             * style's name, and its note says what it changes.
+             * Appearance: the light or the dark palette, or the system's own
+             * choice followed live. The row shows the current mode's name.
              */
+            URTextInputLabel(
+                text = stringResource(id = R.string.theme_mode),
+                modifier = Modifier.entrance(9),
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .bouncyClick { navStyleSheetPresented = true }
+                    .bouncyClick { themeSheetPresented = true }
                     .padding(vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    navStyleDisplayName(selectedNavStyle),
+                    themeModeDisplayName(selectedThemeMode),
                     style = MaterialTheme.typography.bodyMedium,
                     color = AppTheme.textPrimary
                 )
@@ -1236,21 +1237,53 @@ private fun SettingsScreen(
                 )
             }
             Text(
-                stringResource(id = R.string.nav_style_note),
+                stringResource(id = R.string.theme_mode_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = AppTheme.textMuted
             )
 
-            if (navStyleSheetPresented) {
-                NavStylePickerSheet(
-                    selected = selectedNavStyle,
-                    onSelected = { style ->
-                        NavStylePreferences.set(context, style)
-                        navStyleSheetPresented = false
+            if (themeSheetPresented) {
+                ThemeModePickerSheet(
+                    selected = selectedThemeMode,
+                    onSelected = { mode ->
+                        ThemePreferences.set(context, mode)
+                        themeSheetPresented = false
                     },
-                    onDismiss = { navStyleSheetPresented = false },
+                    onDismiss = { themeSheetPresented = false },
                 )
             }
+
+            /**
+             * Hotspot sharing: share the app's connection with the phones on
+             * this phone's hotspot (custom build).
+             */
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bouncyClick {
+                        navController.navigate(Route.Hotspot)
+                    }
+                    .padding(vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(id = R.string.hotspot_share),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.textPrimary
+                )
+
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = AppTheme.textMuted
+                )
+            }
+            Text(
+                stringResource(id = R.string.hotspot_share_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = AppTheme.textMuted
+            )
 
             // allow notifications
             URTextInputLabel(
@@ -1370,7 +1403,7 @@ private fun SettingsScreen(
                         Text(
                             stringResource(id = R.string.hidden_signature),
                             style = MaterialTheme.typography.labelMedium,
-                            color = Pink,
+                            color = AppTheme.accent,
                             modifier = Modifier.padding(top = 4.dp),
                         )
                     }
@@ -1392,7 +1425,7 @@ private fun SettingsScreen(
             Text(
                 stringResource(id = R.string.uses_ur_protocol),
                 style = MaterialTheme.typography.bodyMedium,
-                color = BlueMedium,
+                color = AppTheme.accentAlt,
                 modifier = Modifier.clickable {
                     uriHandler.openUri("https://ur.xyz")
                 }
@@ -1664,7 +1697,7 @@ private fun SettingsScreenPreview() {
             authCode = null,
             isCreatingAuthCode = false,
             setDisplayAuthCodeDialog = {},
-            provideIndicatorColor = Green,
+            provideIndicatorColor = AppTheme.success,
             authMethods = listOf("email"),
             onRemoveAuthMethod = {},
             onAddAuthMethodClick = {},
@@ -1737,7 +1770,7 @@ private fun SettingsScreenSupporterPreview() {
             authCode = null,
             isCreatingAuthCode = false,
             setDisplayAuthCodeDialog = {},
-            provideIndicatorColor = Green,
+            provideIndicatorColor = AppTheme.success,
             authMethods = listOf("email"),
             onRemoveAuthMethod = {},
             onAddAuthMethodClick = {},
@@ -1778,7 +1811,7 @@ private fun SettingsScreenNotificationsDisabledPreview() {
             authCode = null,
             isCreatingAuthCode = false,
             setDisplayAuthCodeDialog = {},
-            provideIndicatorColor = Green,
+            provideIndicatorColor = AppTheme.success,
             authMethods = listOf("email"),
             onRemoveAuthMethod = {},
             onAddAuthMethodClick = {},
@@ -1819,7 +1852,7 @@ private fun SettingsScreenNotificationsAllowedPreview() {
             authCode = null,
             isCreatingAuthCode = false,
             setDisplayAuthCodeDialog = {},
-            provideIndicatorColor = Green,
+            provideIndicatorColor = AppTheme.success,
             authMethods = listOf("email"),
             onRemoveAuthMethod = {},
             onAddAuthMethodClick = {},
@@ -1861,7 +1894,7 @@ private fun SettingsScreenDeleteAccountDialogPreview() {
             authCode = null,
             isCreatingAuthCode = false,
             setDisplayAuthCodeDialog = {},
-            provideIndicatorColor = Green,
+            provideIndicatorColor = AppTheme.success,
             authMethods = listOf("email"),
             onRemoveAuthMethod = {},
             onAddAuthMethodClick = {},

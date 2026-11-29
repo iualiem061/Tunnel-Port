@@ -72,6 +72,8 @@ sealed class Route {
     @Serializable object Widgets : Route()
     @Serializable object BlockedRegions: Route()
     @Serializable object Vless: Route()
+    // Settings -> Hotspot sharing: the share-the-connection screen (custom build)
+    @Serializable object Hotspot: Route()
     @Serializable object Developer: Route()
     @Serializable object Licenses: Route()
     @Serializable data class LicenseDetail(val index: Int): Route()

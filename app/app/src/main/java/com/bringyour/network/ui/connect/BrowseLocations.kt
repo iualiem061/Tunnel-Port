@@ -20,8 +20,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,7 +60,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.bringyour.network.ui.theme.AppTheme
-import com.bringyour.network.ui.theme.Pink
 
 @Composable
 fun BrowseLocations(
@@ -96,6 +95,9 @@ fun BrowseLocations(
     qualitySweepDone: Int = 0,
     qualitySweepTotal: Int = 0,
     networkRttMillis: Long? = null,
+    // the recommended smart pick (custom build), its state and its trigger
+    smartRecommendState: SmartRecommendState = SmartRecommendState.Idle,
+    onSmartRecommend: () -> Unit = {},
 ) {
 
     val scope = rememberCoroutineScope()
@@ -238,6 +240,8 @@ fun BrowseLocations(
                 locationQualities = locationQualities,
                 qualityKeyOf = qualityKeyOf,
                 onPickCity = onPickCity,
+                smartRecommendState = smartRecommendState,
+                onSmartRecommend = onSmartRecommend,
             )
         }
     }
@@ -245,8 +249,9 @@ fun BrowseLocations(
 
 /**
  * The button that measures every country's real quality (custom build): the
- * speedometer glyph turns pink and pulses while the sweep is away, and lands
- * with the app's bounce on a tap.
+ * network-check glyph (the system's own latency mark, a wifi pulse with a
+ * check) turns pink and pulses while the sweep is away, and lands with the
+ * app's bounce on a tap.
  */
 @Composable
 private fun LocationsQualityTestButton(
@@ -272,10 +277,10 @@ private fun LocationsQualityTestButton(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Filled.Speed,
+            imageVector = Icons.Filled.NetworkCheck,
             contentDescription = stringResource(id = R.string.quality_test_all),
             tint = if (running) {
-                Pink.copy(alpha = tintAlpha)
+                AppTheme.accent.copy(alpha = tintAlpha)
             } else {
                 AppTheme.textMuted
             },
@@ -314,7 +319,7 @@ private fun LocationsRefreshButton(
         Icon(
             imageVector = Icons.Filled.Refresh,
             contentDescription = stringResource(id = R.string.refresh_servers),
-            tint = if (isRefreshing) Pink else AppTheme.textMuted,
+            tint = if (isRefreshing) AppTheme.accent else AppTheme.textMuted,
             modifier = Modifier
                 .size(22.dp)
                 .graphicsLayer {

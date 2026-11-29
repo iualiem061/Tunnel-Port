@@ -54,6 +54,19 @@ fun BrowseLocationsScreen(
     // closes the sheet
     var pickerCountry by remember { mutableStateOf<com.bringyour.sdk.ConnectLocation?>(null) }
 
+    // the smart pick's ready answer connects the moment it lands: one chosen
+    // exit, the same partial-expand-and-back every other connect path takes
+    val smartState = locationsListViewModel.smartRecommendState
+    androidx.compose.runtime.LaunchedEffect(smartState) {
+        val ready = smartState as? SmartRecommendState.Ready ?: return@LaunchedEffect
+        connectViewModel.connect(ready.pinned)
+        scope.launch {
+            connectActionsSheetState.partialExpand()
+        }
+        navController.popBackStack()
+        locationsListViewModel.consumeSmartRecommend()
+    }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -129,6 +142,8 @@ fun BrowseLocationsScreen(
                 qualitySweepDone = locationsListViewModel.qualitySweepDone,
                 qualitySweepTotal = locationsListViewModel.qualitySweepTotal,
                 networkRttMillis = locationsListViewModel.networkRttMillis,
+                smartRecommendState = locationsListViewModel.smartRecommendState,
+                onSmartRecommend = { locationsListViewModel.smartRecommend() },
             )
         }
     }

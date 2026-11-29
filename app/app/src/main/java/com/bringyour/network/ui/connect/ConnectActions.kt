@@ -72,11 +72,7 @@ import com.bringyour.network.ui.stats.IpFamilyPoint
 import com.bringyour.network.ui.stats.DnsSettingsViewModel
 import com.bringyour.network.ui.stats.ThroughputViewModel
 import com.bringyour.network.ui.stats.dnsPresetName
-import com.bringyour.network.ui.theme.Green
 
-import com.bringyour.network.ui.theme.Pink
-import com.bringyour.network.ui.theme.Amber
-import com.bringyour.network.ui.theme.Red400
 
 import com.bringyour.network.ui.upgrade.PLAN_CHECKOUT_RIDES_TUNNEL
 import com.bringyour.sdk.ConnectLocation
@@ -549,7 +545,7 @@ internal fun ConnectActionNotices(
                 Text(
                     stringResource(id = R.string.data_info_why),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Pink,
+                    color = AppTheme.accent,
                     modifier = Modifier
                         .clickable(role = Role.Button) { showDataInfo() }
                         .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -647,7 +643,7 @@ internal fun ConnectActionNotices(
                     Text(
                         stringResource(id = R.string.cancel),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Pink,
+                        color = AppTheme.accent,
                         modifier = Modifier
                             .clickable(role = Role.Button) { cancelBalanceRecovery() }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -698,7 +694,7 @@ internal fun ConnectActionNotices(
             ) {
                 Text(
                     stringResource(id = R.string.private_dns_open_settings),
-                    color = Pink
+                    color = AppTheme.accent
                 )
             }
         }
@@ -937,7 +933,7 @@ fun OpenProviderListButton(
     }
 
     val iconTint = if (selectedLocation == null || selectedLocation.connectLocationId.bestAvailable) {
-        Red400
+        AppTheme.danger
     } else {
 
         val key =
@@ -1042,7 +1038,7 @@ fun OpenProviderListButton(
         ) {
             Text(
                 stringResource(id = R.string.change),
-                color = Pink
+                color = AppTheme.accent
             )
         }
     }
@@ -1069,7 +1065,7 @@ fun NetworkPeersStatusLine(
             modifier = Modifier
                 .size(8.dp)
                 .background(
-                    color = if (peerCount > 0) Green else Amber,
+                    color = if (peerCount > 0) AppTheme.success else AppTheme.warning,
                     shape = CircleShape
                 )
         )

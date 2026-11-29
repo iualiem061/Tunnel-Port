@@ -129,7 +129,7 @@ jobs:
         run: |
           set -e
           # the version this custom build ships
-          printf 'warp.version=2026.11.30\nwarp.version_code=2026113001\n' \
+          printf 'warp.version=2026.11.30\nwarp.version_code=2026113002\n' \
             > "$BRINGYOUR_HOME/android/app/local.properties"
           cat "$BRINGYOUR_HOME/android/app/local.properties"
 

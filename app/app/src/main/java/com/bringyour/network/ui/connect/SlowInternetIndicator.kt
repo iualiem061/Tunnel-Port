@@ -57,7 +57,6 @@ import com.bringyour.network.ui.components.tunnelClearDelayMillis
 import com.bringyour.network.ui.components.tunnelDepth
 import com.bringyour.network.ui.theme.Amber
 
-import com.bringyour.network.ui.theme.Green
 
 import kotlinx.coroutines.delay
 import com.bringyour.network.ui.theme.AppTheme
@@ -192,7 +191,7 @@ fun SlowInternetPill(
                             modifier = Modifier
                                 .size(16.dp)
                                 .alpha(checkAlpha)
-                                .background(Green),
+                                .background(AppTheme.success),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(

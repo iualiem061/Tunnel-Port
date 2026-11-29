@@ -25,10 +25,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -61,8 +60,6 @@ import com.bringyour.network.ui.components.countryDisplayName
 import com.bringyour.network.ui.components.rememberRoundedCountryFlag
 import com.bringyour.network.ui.components.entrance
 import com.bringyour.network.ui.theme.AppTheme
-import com.bringyour.network.ui.theme.BlueMedium
-import com.bringyour.network.ui.theme.Pink
 import com.bringyour.sdk.ConnectLocation
 import kotlinx.coroutines.launch
 
@@ -227,7 +224,7 @@ fun CityPickerSheet(
                 URButton(
                     onClick = { ensureChecked {} },
                     style = ButtonStyle.OUTLINE,
-                    borderColor = BlueMedium,
+                    borderColor = AppTheme.accentAlt,
                     enabled = checkState !is CityCheckState.Checking,
                     isProcessing = checkState is CityCheckState.Checking,
                     modifier = Modifier
@@ -236,9 +233,9 @@ fun CityPickerSheet(
                 ) { textStyle ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Filled.Speed,
+                            imageVector = Icons.Filled.NetworkCheck,
                             contentDescription = null,
-                            tint = BlueMedium,
+                            tint = AppTheme.accentAlt,
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -273,7 +270,7 @@ fun CityPickerSheet(
                     ) {
                         CircularProgressIndicator(
                             strokeWidth = 2.5.dp,
-                            color = Pink,
+                            color = AppTheme.accent,
                             modifier = Modifier.size(22.dp),
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -556,8 +553,9 @@ private fun CityRowUi(
     }
 }
 
-/** One exit IP of the check: the medal when it is the country's best, its
- *  measured speed, its address family, and a tap that connects to it alone. */
+/** One exit IP of the check: the recommended mark when it is the country's
+ *  best, its measured speed, its address family, and a tap that connects to
+ *  it alone. */
 @Composable
 private fun ProviderIpRow(
     provider: ProviderQuality,
@@ -576,12 +574,29 @@ private fun ProviderIpRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (isCountryBest) {
-            Icon(
-                imageVector = Icons.Filled.EmojiEvents,
-                contentDescription = stringResource(id = R.string.city_picker_best),
-                tint = Color(0xFFFFD54F),
-                modifier = Modifier.size(18.dp),
-            )
+            // the recommended mark: a bold pill in the accent, the network's
+            // own best of this country's check (custom build)
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(AppTheme.accent.copy(alpha = 0.14f))
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Bolt,
+                    contentDescription = stringResource(id = R.string.city_picker_recommended),
+                    tint = AppTheme.accent,
+                    modifier = Modifier.size(13.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    stringResource(id = R.string.city_picker_recommended),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = AppTheme.accent,
+                    maxLines = 1,
+                )
+            }
             Spacer(modifier = Modifier.width(8.dp))
         } else {
             Spacer(modifier = Modifier.width(26.dp))

@@ -104,6 +104,10 @@ object LocationQualityTester {
     // quickly, few enough to stay polite to the api
     const val SWEEP_CONCURRENCY = 6
 
+    // the smart pick asks the network for its own best exits anywhere: a
+    // short ranked list is all it needs to pin the one at the top
+    const val SMART_RECOMMEND_COUNT = 12
+
     /**
      * Asks the network for [count] providers of [location] ranked by its own
      * speed tests. Returns the providers in the network's order (best band
@@ -153,6 +157,67 @@ object LocationQualityTester {
         }
 
         providers.map { it to (android.os.SystemClock.elapsedRealtime() - started) }
+    }
+
+    /**
+     * Asks the network for its own best exits anywhere — the BestAvailable
+     * spec, ranked by the network's speed tests — and pins the connection to
+     * the single best one. Returns the pinned location with a display name,
+     * together with the real elapsed millis of the round trip.
+     */
+    suspend fun findBestAvailable(
+        device: DeviceLocal?,
+        count: Int,
+        requireModernProvider: Boolean = false,
+    ): Result<Pair<ConnectLocation, Long>> = withContext(Dispatchers.IO) {
+        val api: Api = device?.api ?: return@withContext Result.failure(IllegalStateException("no device"))
+        val started = android.os.SystemClock.elapsedRealtime()
+
+        val providers = suspendCancellableCoroutine { continuation ->
+            val args = FindProviders2Args()
+            val specs = ProviderSpecList()
+            val spec = ProviderSpec()
+            // the network's own pick: no location asked for, the best it has
+            spec.bestAvailable = true
+            specs.add(spec)
+            args.specs = specs
+            // gomobile binds go's int as long
+            args.count = count.toLong()
+            args.rankMode = Sdk.RankModeSpeed
+            if (requireModernProvider) {
+                args.requireModernProvider = true
+            }
+
+            api.findProviders2(args) { result, err ->
+                // copied off the gomobile objects here, off the sdk's thread
+                val copied: Result<List<ProviderQuality>> = runCatching {
+                    if (err != null) throw err
+                    val list = result?.providerStats
+                        ?: throw IllegalStateException("no providers in the answer")
+                    val n = list.len()
+                    (0 until n).mapNotNull { i -> providerQualityOf(list.get(i)) }
+                }
+                if (continuation.isActive) {
+                    continuation.resume(copied)
+                }
+            }
+        }
+
+        providers.fold(
+            onSuccess = { list ->
+                // the network's order is the ranking; the first admitted
+                // provider is the best exit it holds right now
+                val best = list.firstOrNull()
+                    ?: return@fold Result.failure<Pair<ConnectLocation, Long>>(IllegalStateException("no best provider"))
+                val fallbackName = best.country.ifBlank {
+                    best.countryCode.ifBlank { "UR" }
+                }
+                val pinned = pinnedLocation(best, fallbackName)
+                    ?: return@fold Result.failure<Pair<ConnectLocation, Long>>(IllegalStateException("unparsable provider id"))
+                Result.success(pinned to (android.os.SystemClock.elapsedRealtime() - started))
+            },
+            onFailure = { Result.failure(it) },
+        )
     }
 
     /** Reads one gomobile provider into a plain value; a row without a client id is dropped. */

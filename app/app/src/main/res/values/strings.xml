@@ -1886,4 +1886,59 @@
     <string name="relays_testing">…</string>
     <string name="relays_rtt_failed">—</string>
     <string name="relays_rtt_ms">%1$d ms</string>
+    <!-- Appearance: light mode, dark mode, or the system's choice (custom build) -->
+    <string name="theme_mode">Appearance</string>
+    <string name="theme_mode_note">Light, dark, or whatever the system is on</string>
+    <string name="theme_mode_system">Match the system</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <!-- Recommended locations and the smart pick (custom build) -->
+    <string name="recommended_section">Recommended</string>
+    <string name="smart_recommend_title">Smart pick</string>
+    <string name="smart_recommend_note">The network\'s best server right now, by its own real tests</string>
+    <string name="smart_recommend_checking">Checking the best server…</string>
+    <string name="smart_recommend_failed">The check failed; try again</string>
+    <string name="city_picker_recommended">Recommended</string>
+    <!-- IP check: the two reads (custom build) -->
+    <string name="ip_check_route_tunnel">Through the tunnel — your real IP</string>
+    <string name="ip_check_route_direct">Direct route (no VPN)</string>
+    <string name="ip_check_note_tunnel">This read traveled the tunnel itself, so it is the exact address the internet sees right now.</string>
+    <string name="ip_check_direct_title">IP without the VPN</string>
+    <string name="ip_check_direct_note">If the VPN were off, this would be your address.</string>
+    <!-- Hotspot sharing (custom build) -->
+    <string name="hotspot_share">Hotspot sharing</string>
+    <string name="hotspot_share_note">Share the VPN with the devices connected to this phone\'s hotspot</string>
+    <string name="hotspot_intro">Carries the phones on this phone\'s hotspot through the same tunnel this app is on — no root needed, just one proxy setting on the other device.</string>
+    <string name="hotspot_toggle">Share the VPN</string>
+    <string name="hotspot_toggle_note">A proxy server starts on this phone; the hotspot\'s devices use it</string>
+    <string name="hotspot_status_running">Running · port %1$d</string>
+    <string name="hotspot_status_stopped">Off</string>
+    <string name="hotspot_status_bind_failed">No port was free; turn it on again</string>
+    <string name="hotspot_active_connections">%1$d active connections</string>
+    <string name="hotspot_address_title">Proxy address</string>
+    <string name="hotspot_address_note">Type exactly this into the other device\'s proxy settings</string>
+    <string name="hotspot_address_unknown">The hotspot\'s address could not be found; try the usual 192.168.43.1, or read it in this phone\'s hotspot settings</string>
+    <string name="hotspot_protocols_note">Both SOCKS5 and HTTP answer on this one port</string>
+    <string name="hotspot_clients_title">Connected devices</string>
+    <string name="hotspot_clients_empty">No device is connected through the hotspot yet; turn the hotspot on and join it from the other device</string>
+    <string name="hotspot_clients_note">Refreshed every few seconds</string>
+    <string name="hotspot_guide_title">Connection guide</string>
+    <string name="hotspot_guide_intro">On the device that should share this connection:</string>
+    <string name="hotspot_guide_android_title">Android</string>
+    <string name="hotspot_step_android_1">Join this phone\'s hotspot, then in Settings open Wi-Fi, long-press the joined network and choose Modify network</string>
+    <string name="hotspot_step_android_2">Under Advanced, set Proxy to Manual and enter the host name and port: %1$s</string>
+    <string name="hotspot_step_android_3">Save; the browser and most apps ride the tunnel from that moment on</string>
+    <string name="hotspot_guide_ios_title">iPhone and iPad</string>
+    <string name="hotspot_step_ios_1">Join the hotspot, then in Settings open Wi-Fi and tap the (i) beside the joined network</string>
+    <string name="hotspot_step_ios_2">At the bottom, set HTTP Proxy to Manual and enter the server and port: %1$s</string>
+    <string name="hotspot_step_ios_3">Save; everything that honors the system proxy rides the tunnel</string>
+    <string name="hotspot_guide_windows_title">Windows</string>
+    <string name="hotspot_step_windows_1">Join the hotspot, then open Settings → Network &amp; Internet → Proxy</string>
+    <string name="hotspot_step_windows_2">Turn on Use a proxy server and enter the address and port: %1$s</string>
+    <string name="hotspot_step_windows_3">Save; the browser and Windows apps ride the tunnel</string>
+    <string name="hotspot_notes_title">Notes</string>
+    <string name="hotspot_note_vpn">This phone\'s VPN must be on for the other devices to ride the tunnel</string>
+    <string name="hotspot_note_apps">Apps that ignore the system proxy connect directly; for those, this same port can be set as a SOCKS5 proxy inside the app itself</string>
+    <string name="hotspot_note_battery">Sharing costs battery; turn it off when done</string>
+    <string name="hotspot_note_security">The proxy is meant for your own devices on your own hotspot; be careful in crowded places</string>
 </resources>

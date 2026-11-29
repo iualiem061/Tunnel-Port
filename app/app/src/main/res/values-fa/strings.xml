@@ -1535,4 +1535,59 @@
         <item quantity="one">%1$d ارائه‌دهنده · در حال ارائه</item>
         <item quantity="other">%1$d ارائه‌دهنده · در حال ارائه</item>
     </plurals>
+    <!-- Appearance: light mode, dark mode, or the system's choice (custom build) -->
+    <string name="theme_mode">ظاهر برنامه</string>
+    <string name="theme_mode_note">روشن، تیره، یا هماهنگ با سیستم</string>
+    <string name="theme_mode_system">هماهنگ با سیستم</string>
+    <string name="theme_mode_light">روشن</string>
+    <string name="theme_mode_dark">تیره</string>
+    <!-- Recommended locations and the smart pick (custom build) -->
+    <string name="recommended_section">پیشنهادی</string>
+    <string name="smart_recommend_title">انتخاب هوشمند</string>
+    <string name="smart_recommend_note">بهترین سرور فعلی شبکه، بر اساس تست واقعی کیفیت</string>
+    <string name="smart_recommend_checking">در حال بررسی بهترین سرور…</string>
+    <string name="smart_recommend_failed">بررسی ناموفق بود؛ دوباره امتحان کنید</string>
+    <string name="city_picker_recommended">پیشنهادی</string>
+    <!-- IP check: the two reads (custom build) -->
+    <string name="ip_check_route_tunnel">از مسیر تونل — آی‌پی واقعی شما</string>
+    <string name="ip_check_route_direct">مسیر مستقیم (بدون فیلترشکن)</string>
+    <string name="ip_check_note_tunnel">این خواندن از داخل تونل انجام شده و همان آدرسی است که اینترنت همین حالا از شما می‌بیند.</string>
+    <string name="ip_check_direct_title">آی‌پی بدون فیلترشکن</string>
+    <string name="ip_check_direct_note">اگر فیلترشکن خاموش بود، آدرس شما همین می‌شد.</string>
+    <!-- Hotspot sharing (custom build) -->
+    <string name="hotspot_share">اشتراک‌گذاری هات‌اسپات</string>
+    <string name="hotspot_share_note">اشتراک‌گذاری فیلترشکن با دستگاه‌های متصل به هات‌اسپات گوشی</string>
+    <string name="hotspot_intro">گوشی‌هایی که به هات‌اسپات این گوشی وصل می‌شوند را از همان تونل این برنامه عبور می‌دهد؛ بدون نیاز به روت، فقط با یک تنظیم پروکسی روی دستگاه مقصد.</string>
+    <string name="hotspot_toggle">اشتراک‌گذاری فیلترشکن</string>
+    <string name="hotspot_toggle_note">یک سرور پروکسی روی همین گوشی روشن می‌شود و دستگاه‌های هات‌اسپات از آن استفاده می‌کنند</string>
+    <string name="hotspot_status_running">فعال · پورت %1$d</string>
+    <string name="hotspot_status_stopped">خاموش</string>
+    <string name="hotspot_status_bind_failed">هیچ پورتی در دسترس نبود؛ دوباره روشن کنید</string>
+    <string name="hotspot_active_connections">%1$d اتصال فعال</string>
+    <string name="hotspot_address_title">آدرس پروکسی</string>
+    <string name="hotspot_address_note">دقیقاً همین را در تنظیمات پروکسی دستگاه مقصد وارد کنید</string>
+    <string name="hotspot_address_unknown">آدرس هات‌اسپات پیدا نشد؛ آدرس رایج ۱۹۲.۱۶۸.۴۳.۱ را امتحان کنید یا در تنظیمات هات‌اسپات همین گوشی ببینید</string>
+    <string name="hotspot_protocols_note">هر دو پروتکل SOCKS5 و HTTP روی همین یک پورت پاسخ می‌دهند</string>
+    <string name="hotspot_clients_title">دستگاه‌های متصل</string>
+    <string name="hotspot_clients_empty">هنوز دستگاهی از طریق هات‌اسپات متصل نشده؛ هات‌اسپات را روشن کنید و دستگاه مقصد را وصل کنید</string>
+    <string name="hotspot_clients_note">هر چند ثانیه یک‌بار به‌روز می‌شود</string>
+    <string name="hotspot_guide_title">راهنمای اتصال</string>
+    <string name="hotspot_guide_intro">روی دستگاهی که باید از این اتصال استفاده کند:</string>
+    <string name="hotspot_guide_android_title">اندروید</string>
+    <string name="hotspot_step_android_1">به هات‌اسپات این گوشی وصل شوید، بعد در تنظیمات به Wi-Fi بروید، روی شبکه متصل نگه دارید و «تغییر شبکه» را بزنید</string>
+    <string name="hotspot_step_android_2">در بخش پیشرفته، Proxy را روی «دستی» بگذارید و نام میزبان و پورت را وارد کنید: %1$s</string>
+    <string name="hotspot_step_android_3">ذخیره کنید؛ مرورگر و بیشتر اپ‌ها از همان لحظه از تونل عبور می‌کنند</string>
+    <string name="hotspot_guide_ios_title">آیفون و آیپد</string>
+    <string name="hotspot_step_ios_1">به هات‌اسپات وصل شوید، بعد در تنظیمات Wi-Fi روی علامت (i) کنار شبکه متصل بزنید</string>
+    <string name="hotspot_step_ios_2">پایین صفحه، «HTTP Proxy» را روی Manual بگذارید و سرور و پورت را وارد کنید: %1$s</string>
+    <string name="hotspot_step_ios_3">ذخیره کنید؛ هر چیزی که پروکسی سیستمی را رعایت کند از تونل عبور می‌کند</string>
+    <string name="hotspot_guide_windows_title">ویندوز</string>
+    <string name="hotspot_step_windows_1">به هات‌اسپات وصل شوید، بعد Settings → Network &amp; Internet → Proxy را باز کنید</string>
+    <string name="hotspot_step_windows_2">«Use a proxy server» را روشن کنید و آدرس و پورت را وارد کنید: %1$s</string>
+    <string name="hotspot_step_windows_3">Save بزنید؛ مرورگر و اپ‌های ویندوز از تونل عبور می‌کنند</string>
+    <string name="hotspot_notes_title">نکته‌ها</string>
+    <string name="hotspot_note_vpn">فیلترشکن همین گوشی باید روشن باشد تا دستگاه‌های دیگر از تونل عبور کنند</string>
+    <string name="hotspot_note_apps">اپ‌هایی که پروکسی سیستمی را نادیده می‌گیرند مستقیم وصل می‌شوند؛ برای همان‌ها می‌توانید همین پورت را داخل خود اپ به‌صورت SOCKS5 تنظیم کنید</string>
+    <string name="hotspot_note_battery">اشتراک‌گذاری باتری بیشتری مصرف می‌کند؛ بعد از استفاده خاموشش کنید</string>
+    <string name="hotspot_note_security">این پروکسی برای دستگاه‌های خودتان روی هات‌اسپات خودتان است؛ در مکان‌های شلوغ مراقب باشید</string>
 </resources>

@@ -97,3 +97,16 @@ val ReferralGoldLight = Color(0xFFFFD76A)
 val ReferralGoldPale = Color(0xFFFFE38A)
 // text on gold surfaces (the site's #241a05 ink)
 val ReferralGoldInk = Color(0xFF241A05)
+
+// The light palette's own constants (custom build): the paper ground the dark
+// theme's near-black mirrors, the ink that mirrors its white, and the deeper
+// warning stop that holds its contrast on white (the yellow ramp's light
+// stops were born for black grounds).
+val White = Color(0xFFFFFFFF)
+val LightBackground = Color(0xFFF4F4F6)
+val LightTintedBackground = Color(0xFFEDEDF0)
+val LightBorder = Color(0x1F000000)
+val LightInk = Color(0xFF17171B)
+val LightTextMuted = Color(0xFF6D6D76)
+val LightTextFaint = Color(0xFF9C9CA4)
+val LightWarning = Color(0xFF9A7B00)

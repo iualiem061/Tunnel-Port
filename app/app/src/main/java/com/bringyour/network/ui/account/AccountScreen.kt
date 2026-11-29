@@ -65,7 +65,6 @@ import com.bringyour.network.ui.shared.viewmodels.OverlayViewModel
 import com.bringyour.network.ui.shared.viewmodels.PostQuantumIdentityViewModel
 import com.bringyour.network.ui.shared.viewmodels.SubscriptionBalanceViewModel
 
-import com.bringyour.network.ui.theme.BlueMedium
 
 import com.bringyour.network.ui.theme.URNetworkTheme
 import kotlinx.coroutines.CoroutineScope

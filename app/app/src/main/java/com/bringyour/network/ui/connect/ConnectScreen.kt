@@ -69,7 +69,6 @@ import com.bringyour.network.ui.stats.AppSplitRulesPanel
 import com.bringyour.network.ui.stats.ConnectStatsTiles
 import com.bringyour.network.ui.stats.dnsPresetName
 
-import com.bringyour.network.ui.theme.Pink
 import com.bringyour.network.ui.theme.TopBarTitleTextStyle
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
@@ -346,7 +345,7 @@ fun ConnectScreen(
                 grid = connectViewModel.grid,
                 animatedSuccessPoints = connectViewModel.shuffledSuccessPoints,
                 shuffleSuccessPoints = connectViewModel.shuffleSuccessPoints,
-                getStateColor = connectViewModel.getStateColor,
+                getStateColor = rememberProviderStateColor(),
                 displayReconnectTunnel = connectViewModel.displayReconnectTunnel,
                 insufficientBalance = displayInsufficientBalance || dataLimitReached,
                 isPollingSubscriptionBalance = subscriptionBalanceViewModel.isPollingSubscriptionBalance,
@@ -796,7 +795,7 @@ fun ConnectScreen(
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = { setLocationPickerOpen(false) }) {
-                        Text(stringResource(id = R.string.close), color = Pink)
+                        Text(stringResource(id = R.string.close), color = AppTheme.accent)
                     }
                 }
                 BrowseLocations(
