@@ -176,7 +176,7 @@ The changes below were applied on top of upstream `main` (2026-11-24).
 23. **The build's hidden signature (v2026.11.30-1)** — the build carries
     «ادیت شده توسط aliem» as a hidden layer: seven taps on the version
     number in Settings reveal it once, a hidden string resource and a
-    hidden `.aliem` asset file carry it inside the package, and the
+    hidden `aliem.build` asset file carries it inside the package, and the
     manifest carries it as metadata nothing in the app displays.
 
 ## Build
