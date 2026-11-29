@@ -186,6 +186,26 @@ class LocationsListViewModel @Inject constructor(
         }
     }
 
+    // the automatic sweep runs once per process (custom build): the list
+    // reads "ordered by the real ping" the first time it opens, without a
+    // tap, and every later sweep is the user's own
+    private var autoQualitySweepDone = false
+
+    /**
+     * Starts the quality sweep on its own when the list first opens with
+     * countries and nothing measured yet (custom build), once per process:
+     * the locations order themselves by their real measured ping without the
+     * test button being found first.
+     */
+    fun autoTestLocationQualitiesIfNeeded() {
+        if (autoQualitySweepDone) return
+        if (qualitySweepRunning) return
+        if (locationQualities.isNotEmpty()) return
+        if (connectCountries.isEmpty()) return
+        autoQualitySweepDone = true
+        testAllLocationQualities()
+    }
+
     // one measured answer lands: the badge state and, with it, the network's
     // own round-trip time when the call was the first to answer
     private fun recordQuality(key: String, result: Result<Pair<List<ProviderQuality>, Long>>) {
@@ -193,7 +213,9 @@ class LocationsListViewModel @Inject constructor(
         Snapshot.withMutableSnapshot {
             if (measured != null) {
                 networkRttMillis = measured.second
-                locationQualities[key] = LocationQualityState.Measured(LocationQuality.of(measured.first))
+                locationQualities[key] = LocationQualityState.Measured(
+                    LocationQuality.of(measured.first, measured.second),
+                )
             } else {
                 locationQualities[key] = LocationQualityState.Failed
             }

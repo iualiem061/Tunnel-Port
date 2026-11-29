@@ -1837,6 +1837,7 @@
     <string name="quality_test_all">Test latency</string>
     <string name="quality_sweep_progress">Testing %1$d of %2$d…</string>
     <string name="locations_count_with_rtt">%1$d locations · network delay %2$d ms</string>
+    <string name="location_ping_ms">%1$d ms</string>
     <!-- Hidden build signature (custom build) -->
     <string name="hidden_signature">Edited by aliem</string>
     <string name="ip_check">IP check</string>

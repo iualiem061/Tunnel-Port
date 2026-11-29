@@ -1324,6 +1324,7 @@
     <string name="quality_test_all">بررسی تاخیر</string>
     <string name="quality_sweep_progress">بررسی %1$d از %2$d…</string>
     <string name="locations_count_with_rtt">%1$d لوکیشن · تاخیر شبکه %2$d میلی‌ثانیه</string>
+    <string name="location_ping_ms">%1$d ms</string>
     <!-- امضای پنهان نسخه (نسخه سفارشی) -->
     <string name="hidden_signature">ادیت شده توسط aliem</string>
     <string name="ip_check">بررسی IP</string>

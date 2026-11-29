@@ -1535,6 +1535,13 @@ class MainApplication : Application() {
             return
         }
         val recoveryDevice = device ?: return
+        // a physical path moved (returned after none, the default changed, a
+        // link stranded): while the connection is wanted and the connect
+        // window has already given out, the reconnect watchdog re-issues the
+        // connect at once instead of waiting out its backoff ladder (custom
+        // build); a healthy or still-working window is left to the transport
+        // recovery below
+        reconnectWatchdog?.networkReturned()
         val scheduled = tunnelRecoveryPolicy.requestTransportRecovery(
             nowMillis = SystemClock.elapsedRealtime(),
             reason = reason,

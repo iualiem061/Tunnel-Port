@@ -93,6 +93,11 @@ fun ProviderRow(
     qualityColor: Color = Color.Unspecified,
     // true while the location's check is away: the badge pulses
     qualityTesting: Boolean = false,
+    // the location's real measured round trip, as the row shows it (custom
+    // build): a small "123 ms" in the ping's own color, beside the badge —
+    // the number the list sorts by
+    pingLabel: String? = null,
+    pingColor: Color = Color.Unspecified,
     // opens the country's city-and-IP picker (custom build); the row's own
     // click keeps connecting to the whole scope
     onPickCity: (() -> Unit)? = null,
@@ -232,13 +237,24 @@ fun ProviderRow(
                             )
                         }
 
-                        if (qualityLabel != null || qualityTesting) {
+                        if (pingLabel != null || qualityLabel != null || qualityTesting) {
                             Spacer(modifier = Modifier.weight(1f))
-                            LocationQualityBadge(
-                                label = qualityLabel,
-                                color = qualityColor,
-                                testing = qualityTesting,
-                            )
+                            if (pingLabel != null) {
+                                Text(
+                                    pingLabel,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = pingColor,
+                                    maxLines = 1,
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                            }
+                            if (qualityLabel != null || qualityTesting) {
+                                LocationQualityBadge(
+                                    label = qualityLabel,
+                                    color = qualityColor,
+                                    testing = qualityTesting,
+                                )
+                            }
                         }
                     }
                 }

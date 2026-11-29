@@ -279,6 +279,38 @@ its own versioning. The changes below were applied on top of upstream
     toggle (Settings) and the sdk's own transport recovery, a tunnel that
     dies no longer waits for a manual retry.
 
+34. **Light-mode connect button corners (v2026.11.30-4)** — the big connect
+    button's corner mask (the four wedges that shape its squircle face)
+    was painted the dark theme's near-black `#101010` unconditionally, so
+    the light palette showed black corner wedges around the button's face.
+    The mask is now tinted with the running theme's background color: on
+    the dark palette it is the same `#101010` it always was, on the light
+    one the paper ground — the corners melt into the page on either theme.
+    No icon or artwork changed.
+
+35. **Faster, steadier reconnection (v2026.11.30-4)** — the reconnect
+    watchdog's backoff ladder now starts at 1 s (1, 3, 6, 12, 30, then
+    every 60 s), so a failed window gets its first retry almost at once;
+    and when a physical network path returns after there was none (or the
+    physical default changes, or a link strands) while the connection is
+    wanted and the window has already given out, the connect is re-issued
+    immediately, ladder reset — a tunnel that died while the phone was
+    offline comes back with the network instead of waiting out the
+    backoff's step. A window that is healthy or still working towards its
+    deadlines is left to the sdk's own transport recovery, so the core
+    connection machinery is untouched.
+
+36. **Locations ordered by their real ping (v2026.11.30-4)** — the quality
+    sweep's per-country round trip (the device-timed discovery answer) is
+    kept per location and shown on the row as a colored ping chip
+    («۱۲۳ ms»; green under 120 ms, amber under 220, red beyond), and the
+    countries section sorts by it as the answers land — measured rows rise
+    by their real round trip with the placement animation riding the
+    reorder, the unmeasured keep the network's order behind them. The
+    sweep also starts on its own the first time the list opens with
+    countries and nothing measured (once per process), so the list reads
+    "ordered by the real ping" without finding the test button first.
+
 ## Build
 
 The target flavor is **github** (the direct APK, no Play services):

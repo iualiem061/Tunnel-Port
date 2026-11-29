@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
@@ -242,10 +243,19 @@ fun ConnectButton(
 
         }
 
+        // the mask's four corner wedges must read as the page's ground, not
+        // as the near-black the dark theme happens to paint them: the light
+        // palette showed the mask's own #101010 corners around the button's
+        // face (owner report 2026-11-30), so the mask is tinted with the
+        // theme's background color -- on the dark palette that is the same
+        // #101010 it always was, and on the light one the paper ground, so
+        // the corners melt into the page on either theme
+        val maskGround = AppTheme.bg
         Image(
             painter = painterResource(id = R.drawable.connect_mask),
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            colorFilter = ColorFilter.tint(maskGround),
             modifier = Modifier
                 .size(512.dp)
                 .align(Alignment.Center)

@@ -54,6 +54,16 @@ fun BrowseLocationsScreen(
     // closes the sheet
     var pickerCountry by remember { mutableStateOf<com.bringyour.sdk.ConnectLocation?>(null) }
 
+    // the list's first open measures every country on its own (custom
+    // build), once per process, so the rows carry their real ping and order
+    // themselves by it without the test button being found first
+    val countryCount = locationsListViewModel.connectCountries.size
+    androidx.compose.runtime.LaunchedEffect(countryCount) {
+        if (countryCount > 0) {
+            locationsListViewModel.autoTestLocationQualitiesIfNeeded()
+        }
+    }
+
     // the smart pick's ready answer connects the moment it lands: one chosen
     // exit, the same partial-expand-and-back every other connect path takes
     val smartState = locationsListViewModel.smartRecommendState

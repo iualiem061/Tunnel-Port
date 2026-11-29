@@ -28,11 +28,14 @@ import com.bringyour.sdk.WindowStatus
  * location — a manually picked location and IP above all — else the best
  * available provider), on the app's serial connect queue.
  *
- * It backs off 3 s, 6 s, 12 s, 30 s and then every 60 s, so a network that
- * keeps failing is not hammered; the backoff starts over the moment the
- * window is healthy again (a provider added). Everything cancels and resets
- * when the user disconnects, and a reconnect never stacks on a command
- * already queued or on one still pending. Main thread only.
+ * It backs off 1 s, 3 s, 6 s, 12 s, 30 s and then every 60 s, so a network
+ * that keeps failing is not hammered; the backoff starts over the moment the
+ * window is healthy again (a provider added). A physical path returning
+ * after there was none ([networkReturned]) reconnects at once, ladder
+ * reset, instead of waiting out the step the failure was on. Everything
+ * cancels and resets when the user disconnects, and a reconnect never
+ * stacks on a command already queued or on one still pending. Main thread
+ * only.
  */
 internal class ReconnectWatchdog(
     private val deviceManager: DeviceManager,
@@ -45,7 +48,7 @@ internal class ReconnectWatchdog(
         private const val TAG = "ReconnectWatchdog"
 
         /** The reconnect backoff ladder; the last step repeats while the connection is wanted. */
-        internal val BACKOFF_MILLIS = longArrayOf(3_000L, 6_000L, 12_000L, 30_000L, 60_000L)
+        internal val BACKOFF_MILLIS = longArrayOf(1_000L, 3_000L, 6_000L, 12_000L, 30_000L, 60_000L)
     }
 
     private var watchedDevice: DeviceLocal? = null
@@ -152,6 +155,47 @@ internal class ReconnectWatchdog(
         pendingReconnect = runnable
         mainHandler.postDelayed(runnable, delay)
         Log.i(TAG, "[watchdog] the connect window failed; reconnect in ${delay}ms unless it recovers first")
+    }
+
+    /**
+     * A physical network path returned after there was none (custom build):
+     * while the connection is wanted and the connect window has given out,
+     * the connect is re-issued at once -- the ladder resets, whatever step
+     * the failure was waiting on -- so a tunnel that died while the phone was
+     * offline comes back with the network, not on the backoff's clock. A
+     * window that is healthy or still working is left to the sdk's own
+     * transport recovery (restarting a connecting window on every network
+     * flap would only delay it); the user's disconnect, a queued command or a
+     * pending reconnect each leave everything as it stands. Main thread.
+     */
+    fun networkReturned() {
+        if (android.os.Looper.myLooper() != mainHandler.looper) {
+            mainHandler.post { networkReturned() }
+            return
+        }
+        val device = watchedDevice ?: return
+        if (!device.connectEnabled) {
+            return
+        }
+        val window = device.windowStatus ?: return
+        if (!window.failed) {
+            // healthy, or still working towards its deadlines: the sdk's own
+            // recovery re-dials its transports on this same signal
+            return
+        }
+        if (connectCommands.pending(device.identity) != null) {
+            return
+        }
+        cancelPendingReconnect()
+        backoffIndex = 0
+        Log.i(
+            TAG,
+            "[watchdog] a network path returned while the connection is wanted " +
+                "and the window has failed: reconnecting now",
+        )
+        connectCommands.runOnDevice(SdkConnectDevice(device), connect = true)
+        // a failure right after this starts the ladder from its first step
+        backoffIndex = 1
     }
 
     private fun cancelPendingReconnect() {

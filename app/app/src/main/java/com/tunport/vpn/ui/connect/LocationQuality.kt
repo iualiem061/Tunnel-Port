@@ -47,7 +47,8 @@ data class ProviderQuality(
     val isBest: Boolean get() = tier <= 0
 }
 
-/** One measured location: the best of its providers and the network's own answer time. */
+/** One measured location: the best of its providers, the network's own
+ * answer time, and the real round trip this device paid to reach it. */
 data class LocationQuality(
     /** the best tier among the sampled providers (0 best) */
     val bestTier: Int,
@@ -55,9 +56,12 @@ data class LocationQuality(
     val bestMbps: Double?,
     /** how many providers the sample carried */
     val providerCount: Int,
+    /** the real round-trip milliseconds this device measured for the
+     * location's discovery answer (custom build): what the rows sort by */
+    val rttMillis: Long? = null,
 ) {
     companion object {
-        fun of(providers: List<ProviderQuality>): LocationQuality {
+        fun of(providers: List<ProviderQuality>, rttMillis: Long? = null): LocationQuality {
             val bestTier = providers.minOfOrNull { it.tier } ?: -1
             val bestMbps = providers
                 .filter { it.estimatedMbps != null }
@@ -66,6 +70,7 @@ data class LocationQuality(
                 bestTier = bestTier,
                 bestMbps = bestMbps,
                 providerCount = providers.size,
+                rttMillis = rttMillis,
             )
         }
     }
@@ -282,4 +287,15 @@ fun locationTierLabelKey(tier: Int): String = when {
     tier == 1 -> "good"
     tier == 2 -> "fair"
     else -> "congested"
+}
+
+/**
+ * The real round trip's bucket, as the ping chip colors it (custom build):
+ * 0 fast, 1 middling, 2 far. Pure, for tests; the rows map the bucket onto
+ * the theme's success / warning / danger tones.
+ */
+fun locationPingBucket(rttMillis: Long): Int = when {
+    rttMillis < 120L -> 0
+    rttMillis < 220L -> 1
+    else -> 2
 }
