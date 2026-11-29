@@ -59,17 +59,6 @@ import com.bringyour.network.ui.components.pressScale
 import com.bringyour.network.ui.shared.models.ConnectStatus
 import com.bringyour.network.ui.theme.AppTheme
 
-@Composable
-private fun colorForConnectStatus(status: ConnectStatus): Color = when (status) {
-    ConnectStatus.CONNECTED -> AppTheme.success
-    ConnectStatus.CONNECTING,
-    ConnectStatus.DESTINATION_SET,
-    -> AppTheme.warning
-    ConnectStatus.DISCONNECTED,
-    ConnectStatus.CONNECT_FAILED,
-    -> AppTheme.danger
-}
-
 /**
  * The ip check tab: the app's own connection state on one card, and the
  * public IP on another — the address and location the internet reads the

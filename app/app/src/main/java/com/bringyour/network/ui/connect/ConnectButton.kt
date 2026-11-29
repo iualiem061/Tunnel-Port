@@ -781,6 +781,10 @@ fun TapToConnectAnimation() {
         }
     }
 
+    // the ring's color is read here, in composition: the Canvas below is a
+    // draw phase, not a composable one
+    val ring = AppTheme.accentAlt
+
     Canvas(modifier = Modifier.size(82.dp)) {
         // Read the animation state only in the draw phase. The former nested
         // Box read two Animatable values in composition and changed layout
@@ -791,7 +795,6 @@ fun TapToConnectAnimation() {
             targetDiameter = targetSize,
             progress = progress.value,
         )
-        val ring = AppTheme.accentAlt
         drawCircle(
             color = ring.copy(alpha = frame.alpha),
             radius = (frame.diameter / 2f).dp.toPx(),
