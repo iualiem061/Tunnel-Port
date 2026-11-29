@@ -127,6 +127,9 @@ fun LocationsList(
         "congested" to stringResource(id = R.string.quality_congested),
     )
     val unknownQualityLabel = stringResource(id = R.string.quality_unknown)
+    // resolved here, in the composable: AppTheme reads a composition local,
+    // so the plain helper below takes the color, not the theme
+    val failedBadgeColor = AppTheme.textMuted
 
     // one row's badge parts off its measured state: the label and its color
     fun badgeParts(state: LocationQualityState): Pair<String?, Color> = when (state) {
@@ -137,7 +140,7 @@ fun LocationsList(
                 word = { key -> resolvedTierWords[key] ?: key },
             ) to locationTierColor(state.quality.bestTier)
         }
-        is LocationQualityState.Failed -> unknownQualityLabel to AppTheme.textMuted
+        is LocationQualityState.Failed -> unknownQualityLabel to failedBadgeColor
         else -> null to Color.Unspecified
     }
     val locationMenu: (Boolean, () -> Unit) -> List<ContextMenuItem> = { selected, connect ->

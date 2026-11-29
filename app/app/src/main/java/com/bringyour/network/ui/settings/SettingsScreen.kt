@@ -1355,9 +1355,7 @@ private fun SettingsScreen(
                         displayVersion(version),
                         style = MaterialTheme.typography.bodyMedium,
                         color = AppTheme.textPrimary,
-                        modifier = Modifier.clickable(
-                            role = Role.Text,
-                        ) {
+                        modifier = Modifier.clickable {
                             versionTaps += 1
                             if (versionTaps >= 7 && !signatureShown) {
                                 signatureShown = true

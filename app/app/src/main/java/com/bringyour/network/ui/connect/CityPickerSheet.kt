@@ -23,13 +23,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -92,6 +93,7 @@ private sealed interface CityCheckState {
  * a city's IP by hand — one tap connects to exactly that exit — or hands the
  * choice to the smart pick, which takes the best of the check.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CityPickerSheet(
     country: ConnectLocation,
@@ -544,7 +546,7 @@ private fun CityRowUi(
         }
         Icon(
             imageVector = if (expanded) {
-                Icons.AutoMirrored.Filled.KeyboardArrowDown
+                Icons.Filled.KeyboardArrowDown
             } else {
                 Icons.AutoMirrored.Filled.KeyboardArrowRight
             },
@@ -591,11 +593,12 @@ private fun ProviderIpRow(
             )
             Text(
                 shortId(provider.clientIdStr),
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    // a network id reads left to right, also on a Persian
+                    // interface (the app's convention for ids and codes)
+                    textDirection = TextDirection.Ltr,
+                ),
                 color = AppTheme.textMuted,
-                // a network id reads left to right, also on a Persian
-                // interface (the app's convention for ids and codes)
-                textDirection = TextDirection.Ltr,
             )
         }
         if (!provider.ipFamily.isBlank()) {
