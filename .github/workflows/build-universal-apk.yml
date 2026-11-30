@@ -41,10 +41,21 @@ jobs:
           git clone --filter=blob:none --no-checkout https://github.com/urnetwork/sdk.git sdk
           git -C sdk fetch --depth 1 origin 0715f58bfb79ac2a6b063a489f70c7c5b3b39363
           git -C sdk checkout FETCH_HEAD
-          git clone --depth 1 https://github.com/urnetwork/connect.git connect
-          git clone --depth 1 https://github.com/urnetwork/glog.git glog
-          git clone --depth 1 https://github.com/urnetwork/quic-go.git quic-go
-          git clone --depth 1 https://github.com/urnetwork/goidenticons.git goidenticons
+          # the siblings pinned to the commits the last good build carried:
+          # upstream moved connect's main under us once (an API the pinned
+          # gvisor does not carry yet), so every moving sibling is pinned now
+          git clone --filter=blob:none --no-checkout https://github.com/urnetwork/connect.git connect
+          git -C connect fetch --depth 1 origin 50fd14151ffd2ffb13d01a9c0b4e4358f603e434
+          git -C connect checkout FETCH_HEAD
+          git clone --filter=blob:none --no-checkout https://github.com/urnetwork/glog.git glog
+          git -C glog fetch --depth 1 origin e4773a4579a56a710f4a90b68580d2e82263b114
+          git -C glog checkout FETCH_HEAD
+          git clone --filter=blob:none --no-checkout https://github.com/urnetwork/quic-go.git quic-go
+          git -C quic-go fetch --depth 1 origin dea870c3e5e6f20e98f0ff2ba38c06d877d1e521
+          git -C quic-go checkout FETCH_HEAD
+          git clone --filter=blob:none --no-checkout https://github.com/urnetwork/goidenticons.git goidenticons
+          git -C goidenticons fetch --depth 1 origin 31288024c2457a39d37cad58d3749fd8f6df1aa6
+          git -C goidenticons checkout FETCH_HEAD
           # the gvisor fork at the pinned version the sdk's build module references
           git clone --filter=blob:none --no-checkout https://github.com/urnetwork/gvisor.git gvisor
           if git -C gvisor fetch --depth 1 origin 551b6e3f1252d776f947863e9a3f5b802833e588; then
