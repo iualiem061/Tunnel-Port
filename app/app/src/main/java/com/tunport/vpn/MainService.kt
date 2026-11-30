@@ -22,6 +22,12 @@ import android.util.Log
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import com.tunport.vpn.ui.components.countryFlagResourceId
 import com.tunport.vpn.ui.components.tunnelLevelDepths
 import com.tunport.vpn.ui.components.tunnelLevelIcon
@@ -143,6 +149,11 @@ import kotlin.math.roundToInt
     private var stopping: Boolean = false
     private val mainHandler by lazy(LazyThreadSafetyMode.NONE) { Handler(mainLooper) }
 
+    // applies the live-notification choices (Settings) while the service
+    // lives; the builder reads the prefs on every build anyway
+    private val livePrefsScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var livePrefsJob: Job? = null
+
     private var deviceOfflineSub: Sub? = null
     private var windowStatusChangeSub: Sub? = null
     /** Rebuilds the TUN when the kill switch (routeLocal) toggles. */
@@ -187,7 +198,12 @@ import kotlin.math.roundToInt
      * device. Lazily, like the handler: every access is on the main thread.
      */
     private val liveStats: VpnLiveStatsTracker by lazy {
-        VpnLiveStatsTracker(this, Handler(mainLooper)) { updateForegroundNotification() }
+        VpnLiveStatsTracker(this, Handler(mainLooper)) {
+            // the live speeds can be turned off in Settings (the battery
+            // answer): the notification then stops re-posting on readings
+            // entirely and keeps whatever it last said
+            if (NotificationPreferences.liveSpeeds.value) updateForegroundNotification()
+        }
     }
 
     // the connected location's flag as the notification's large icon, one
@@ -238,6 +254,16 @@ import kotlin.math.roundToInt
             (application as MainApplication).vpnServiceDidNotStart(this)
             stopSelf()
             false
+        }
+        // the live-notification choices (Settings) apply the moment they
+        // change: the collector only rebuilds the notification, and the
+        // builder reads the prefs itself. StateFlow emits the current value
+        // first, which is one harmless rebuild of what is already on screen.
+        NotificationPreferences.ensureLoaded(this)
+        livePrefsJob = livePrefsScope.launch {
+            NotificationPreferences.liveSpeeds.collect {
+                updateForegroundNotification()
+            }
         }
     }
 
@@ -1318,6 +1344,9 @@ import kotlin.math.roundToInt
         closeMonitorGeneration.incrementAndGet()
         detachDeviceBindings(closePacketFlow = true)
         liveStats.detach()
+        livePrefsJob?.cancel()
+        livePrefsJob = null
+        livePrefsScope.cancel()
         alwaysOnGuardPfd?.close()
         alwaysOnGuardPfd = null
 
@@ -1500,6 +1529,9 @@ import kotlin.math.roundToInt
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setSmallIcon(smallIcon)
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
+            // the whole live notification reads on the lock screen too -- the
+            // speeds and the chronometer are what a locked glance wants
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentText(content.text)
             .setContentTitle(content.title)
             .setContentIntent(contentPendingIntent)
@@ -1516,12 +1548,22 @@ import kotlin.math.roundToInt
         // While connecting, a segmented progress bar fills by the sdk's own
         // stages: the TUN, the window's providers, the window satisfied. The
         // flag large icon is the project's own flag art, never an emoji.
+        //
+        // The slow-internet content rides along UNDER the speeds, not instead
+        // of them: exactly when the connection feels slow is when the question
+        // "is data actually flowing?" needs its answer on the screen.
+        //
+        // The live speeds themselves can be turned off in Settings: the
+        // notification then keeps the plain status it always showed, stops
+        // re-posting on readings, and asks for no promotion.
+        NotificationPreferences.ensureLoaded(this)
+        val liveSpeedsOn = NotificationPreferences.liveSpeeds.value
         val connectedNow = messageOverride == null &&
             presentation?.status == VpnNotificationStatus.CONNECTED
         val slowNow = presentation?.slowInternet != null
         liveStats.setConnected(connectedNow)
-        val live = if (connectedNow && !slowNow) liveStats.stats else VpnLiveTunnelStats.Empty
-        if (connectedNow && !slowNow) {
+        if (connectedNow && liveSpeedsOn) {
+            val live = liveStats.stats
             val speeds = liveUpdateSpeedsLine(live)
             builder
                 .setContentText(speeds)
@@ -1533,12 +1575,23 @@ import kotlin.math.roundToInt
                 .setShowWhen(true)
                 .setWhen(liveStats.connectedAtWallMillis)
                 .setUsesChronometer(true)
-                .setShortCriticalText(liveUpdateChipText(live))
+                .setShortCriticalText(
+                    liveUpdateChipTextFor(
+                        NotificationPreferences.chipContent.value,
+                        live,
+                        liveStats.connectedAtWallMillis,
+                        System.currentTimeMillis(),
+                    )
+                )
                 .setRequestPromotedOngoing(true)
             // the connected location's flag (res/drawable/flag_<cc>), one
-            // rounded bitmap per code; no emoji anywhere in the notification
-            currentDevice?.connectLocation?.countryCode?.let { countryCode ->
-                countryFlagLargeIcon(countryCode)?.let { builder.setLargeIcon(it) }
+            // rounded bitmap per code; no emoji anywhere in the notification.
+            // While a slow-internet level icon is up it stays -- the level is
+            // the thing to read then; the speeds still ride the text.
+            if (!slowNow) {
+                currentDevice?.connectLocation?.countryCode?.let { countryCode ->
+                    countryFlagLargeIcon(countryCode)?.let { builder.setLargeIcon(it) }
+                }
             }
         } else if (messageOverride == null && presentation?.status == VpnNotificationStatus.CONNECTING) {
             val progress = connectingStageProgress(
@@ -1566,6 +1619,12 @@ import kotlin.math.roundToInt
                 .setShowWhen(false)
                 .setShortCriticalText(getString(R.string.connecting_status_indicator))
                 .setRequestPromotedOngoing(true)
+            // before Android 16 (Baklava) the ProgressStyle draws nothing of
+            // its own: the same progress as a plain determinate bar, so the
+            // stages are visible on every phone, not only the newest
+            if (Build.VERSION.SDK_INT < 36) {
+                builder.setProgress(100, progress, false)
+            }
         }
 
         if (messageOverride == null && presentation?.showDisconnect == true) {

@@ -67,6 +67,45 @@ internal fun formatLiveRate(bytesPerSecond: Long): String = formatLiveBytes(byte
 internal fun liveUpdateChipText(stats: VpnLiveTunnelStats): String =
     ltrIsolate("↓ ${formatLiveRate(stats.downBps)}")
 
+/**
+ * The session's duration as the chip prints it when the user picks it
+ * (Settings, the chip's content): "45s" under a minute, "12m" under an
+ * hour, "1h 23m" past it -- plain Latin, no locale formatting, so the chip
+ * stays short and the bidi algorithm never reorders it. Pure, for tests.
+ */
+internal fun liveChipDurationText(connectedAtWallMillis: Long, nowWallMillis: Long): String {
+    if (connectedAtWallMillis <= 0L) return "0s"
+    val seconds = ((nowWallMillis - connectedAtWallMillis) / 1000L).coerceAtLeast(0L)
+    return when {
+        seconds < 60L -> "${seconds}s"
+        seconds < 3600L -> "${seconds / 60L}m"
+        else -> {
+            val minutes = (seconds % 3600L) / 60L
+            if (minutes == 0L) "${seconds / 3600L}h" else "${seconds / 3600L}h $minutes m"
+        }
+    }
+}
+
+/** The session's transferred total as the chip prints it: down and up in one count. */
+internal fun liveChipDataText(stats: VpnLiveTunnelStats): String =
+    ltrIsolate(formatLiveBytes(stats.totalDownBytes + stats.totalUpBytes))
+
+/**
+ * The chip's text for the content the user picked (NotificationPreferences):
+ * the tunnel's download speed, the session's duration, or the data it
+ * moved. Pure, for tests.
+ */
+internal fun liveUpdateChipTextFor(
+    content: LiveChipContent,
+    stats: VpnLiveTunnelStats,
+    connectedAtWallMillis: Long,
+    nowWallMillis: Long,
+): String = when (content) {
+    LiveChipContent.SPEED -> liveUpdateChipText(stats)
+    LiveChipContent.DURATION -> ltrIsolate(liveChipDurationText(connectedAtWallMillis, nowWallMillis))
+    LiveChipContent.DATA -> liveChipDataText(stats)
+}
+
 /** "↓ 1.4 MB/s · ↑ 300 KB/s", the connected notification's text line. */
 internal fun liveUpdateSpeedsLine(stats: VpnLiveTunnelStats): String =
     ltrIsolate("↓ ${formatLiveRate(stats.downBps)} · ↑ ${formatLiveRate(stats.upBps)}")

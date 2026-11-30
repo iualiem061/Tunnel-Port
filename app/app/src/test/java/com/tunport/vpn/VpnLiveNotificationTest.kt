@@ -127,4 +127,48 @@ class VpnLiveNotificationTest {
         assertTrue(totals.contains("↓ 0 B"))
         assertTrue(totals.contains("↑ 0 B"))
     }
+
+    @Test
+    fun `the duration chip reads short and latin at every scale`() {
+        // not connected: nothing to count
+        assertEquals("0s", liveChipDurationText(0L, 1_000L))
+        // under a minute: seconds
+        assertEquals("45s", liveChipDurationText(0L, 45_000L))
+        // a minute to an hour: minutes
+        assertEquals("12m", liveChipDurationText(0L, 12 * 60_000L))
+        // past an hour: hours and minutes; whole hours stay whole
+        assertEquals("1h 23m", liveChipDurationText(0L, (3_600L + 23 * 60L) * 1_000L))
+        assertEquals("2h", liveChipDurationText(0L, 2 * 3_600_000L))
+        // a clock behind the start never reads negative
+        assertEquals("0s", liveChipDurationText(10_000L, 0L))
+    }
+
+    @Test
+    fun `the data chip folds down and up into one count`() {
+        val stats = VpnLiveTunnelStats(
+            downBps = 1_400_000,
+            upBps = 307_200,
+            totalDownBytes = 12_897_280,
+            totalUpBytes = 1_048_576,
+        )
+        // 12.3 MB + 1.0 MB = 13.9 MB
+        assertEquals(ltrIsolate("13.9 MB"), liveChipDataText(stats))
+    }
+
+    @Test
+    fun `the chip reads what the user picked`() {
+        val stats = VpnLiveTunnelStats(
+            downBps = 1_400_000,
+            upBps = 307_200,
+            totalDownBytes = 12_897_280,
+            totalUpBytes = 1_048_576,
+        )
+        val now = 100 * 60_000L
+        // speed: the download rate alone
+        assertEquals(liveUpdateChipText(stats), liveUpdateChipTextFor(LiveChipContent.SPEED, stats, 0L, now))
+        // duration: the session's length
+        assertEquals(ltrIsolate("1h 40m"), liveUpdateChipTextFor(LiveChipContent.DURATION, stats, 0L, now))
+        // data: the transferred total
+        assertEquals(liveChipDataText(stats), liveUpdateChipTextFor(LiveChipContent.DATA, stats, 0L, now))
+    }
 }

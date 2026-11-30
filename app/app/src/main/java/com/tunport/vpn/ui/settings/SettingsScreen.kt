@@ -87,6 +87,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.tunport.vpn.LoginActivity
 import com.tunport.vpn.MainApplication
+import com.tunport.vpn.NotificationPreferences
 import com.tunport.vpn.ui.account.AccountViewModel
 import com.tunport.vpn.ui.components.InfoIconWithOverlay
 import com.tunport.vpn.ui.components.SupportContact
@@ -596,6 +597,12 @@ private fun SettingsScreen(
     // the app's appearance: system light/dark, or one pinned for the app
     var themeSheetPresented by rememberSaveable { mutableStateOf(false) }
     val selectedThemeMode = currentThemeMode()
+
+    // the live notification's own choices (custom build): the live speeds on
+    // or off, and what the Live Updates chip reads
+    var chipContentSheetPresented by rememberSaveable { mutableStateOf(false) }
+    val liveSpeedsEnabled = currentLiveSpeeds()
+    val selectedChipContent = currentLiveChipContent()
 
     Scaffold(
         snackbarHost = {
@@ -1327,6 +1334,77 @@ private fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = AppTheme.textMuted
             )
+
+            /**
+             * The live notification (custom build): the tunnel's real speeds
+             * in the connected notification, and what the Live Updates chip
+             * (the status-bar pill, the Dynamic Island on Android 16) reads.
+             * Turning the speeds off is the battery answer -- the
+             * notification then stops refreshing on readings entirely.
+             */
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(id = R.string.live_speeds),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.textPrimary
+                )
+
+                URSwitch(
+                    checked = liveSpeedsEnabled,
+                    toggle = {
+                        NotificationPreferences.setLiveSpeeds(context, !liveSpeedsEnabled)
+                    },
+                )
+            }
+
+            Text(
+                stringResource(id = R.string.live_speeds_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = AppTheme.textMuted
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bouncyClick { chipContentSheetPresented = true }
+                    .padding(vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    liveChipContentDisplayName(selectedChipContent),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.textPrimary
+                )
+
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = AppTheme.textMuted
+                )
+            }
+            Text(
+                stringResource(id = R.string.live_chip_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = AppTheme.textMuted
+            )
+
+            if (chipContentSheetPresented) {
+                LiveChipContentPickerSheet(
+                    selected = selectedChipContent,
+                    onSelected = { content ->
+                        NotificationPreferences.setChipContent(context, content)
+                        chipContentSheetPresented = false
+                    },
+                    onDismiss = { chipContentSheetPresented = false },
+                )
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
 

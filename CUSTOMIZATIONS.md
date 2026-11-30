@@ -447,6 +447,48 @@ its own versioning. The changes below were applied on top of upstream
     rounded — **never an emoji flag** (an emoji renders as the wrong art or
     a letter pair on many shades). One bitmap is cached per country code;
     codes with no bundled art leave the icon unset.
+50. **The Live Updates chip actually promotes now (v2026.12.01-2)** — the
+    missing piece behind "my phone supports the Dynamic Island but nothing
+    shows": Android 16 **silently ignores `setRequestPromotedOngoing` for
+    an app that does not declare the
+    `android.permission.POST_PROMOTED_NOTIFICATIONS` permission** (ZedSecure's
+    manifest declares it; ours did not). The permission is declared in the
+    manifest now — a normal install-time permission, no runtime grant.
+    With it, the connected VPN notification's chip (the status-bar pill /
+    the Dynamic Island on Android 16+, the Now Bar on One UI 8) finally
+    appears. On Android 15 and older no app can draw an island — there the
+    live speeds, totals, chronometer and Disconnect stay in the shade — and
+    the connecting stages now draw a plain determinate bar there too
+    (`setProgress` alongside the ProgressStyle, which only Android 16
+    renders). The whole live notification is `VISIBILITY_PUBLIC`, so the
+    speeds and the chronometer read on the lock screen as well.
+51. **The speeds stay while the connection is slow (v2026.12.01-2)** — the
+    slow-internet notice used to REPLACE the live speeds; now it rides
+    under them in the expanded notification. Exactly when the connection
+    feels slow is when "is data actually flowing?" needs its answer on the
+    screen: the slow level keeps its icon and its words, and the ↓/↑ line
+    keeps counting. (This is also the honest diagnostic for a tunnel that
+    connects but moves nothing — a zero that never moves while the level
+    icon climbs says the problem is the exit, not the app.)
+52. **Live speeds on/off + the chip's content (v2026.12.01-2)** — two new
+    Settings rows under Notifications: **Live speeds in the notification**
+    (turn off for battery: the notification goes back to the plain status
+    it always showed, stops re-posting on readings and asks for no
+    promotion — applied the moment it is toggled, the service observes the
+    choice) and **Status chip content** — what the Live Updates chip reads:
+    the download speed (default), the session's duration ("1h 23m") or the
+    data it moved ("13.9 MB"), ported from ZedSecure's NotifChip. The words
+    and numbers are pure and unit-tested (VpnLiveNotificationTest).
+53. **Pinned locations (v2026.12.01-2)** — a country row's context menu
+    (right click / long press) gains **Pin to top**: the pinned countries
+    list in their own section at the very top of the locations list — above
+    the recommendations — with the same flat rows, measured badges and city
+    pickers, and a pinned country stands down from the alphabetical list so
+    nothing lists twice (under a search every answer still belongs to the
+    question). Unpin lets it go back. Pinned by ISO country code in its own
+    SharedPreferences (`LocationFavorites`), so the pins survive a
+    provider-list refresh and re-render everywhere the moment they change.
+    Pure and unit-tested (LocationFavoritesTest, LocationMenuActionsTest).
 
 ## Build
 

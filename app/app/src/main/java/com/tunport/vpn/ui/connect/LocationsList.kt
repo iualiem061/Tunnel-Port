@@ -24,6 +24,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import com.bringyour.sdk.ConnectLocation
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.tunport.vpn.R
+import com.tunport.vpn.LocationFavorites
 import com.tunport.vpn.ui.components.ContextMenuItem
 import com.tunport.vpn.ui.components.bouncyClick
 import com.tunport.vpn.ui.components.countryDisplayName
@@ -46,7 +51,20 @@ import com.tunport.vpn.ui.theme.AppTheme
 import com.bringyour.sdk.Sdk
 
 /** What a location row's context menu offers (adaptive app quality, Context_Menus). */
-enum class LocationMenuAction { Connect, Disconnect }
+enum class LocationMenuAction { Connect, Disconnect, Pin, Unpin }
+
+/**
+ * A row's pinning state (custom build): countries can be pinned to the top
+ * of the list; every other row's menu simply carries no pin action.
+ */
+enum class LocationPinState {
+    /** the row cannot be pinned (a peer, a city, the best-available pick) */
+    UNSUPPORTED,
+    /** a country the user has not pinned */
+    UNPINNED,
+    /** a country in the Pinned section */
+    PINNED,
+}
 
 /**
  * A row's own display name: a country row shows the country's name in the
@@ -66,14 +84,25 @@ fun locationDisplayName(location: ConnectLocation): String =
  * A location row's context menu, only the connect screen's own actions:
  * Disconnect on the location the connection is on while one is requested,
  * and Connect on every other row, which is what a click on the row does.
- * Pure, for tests.
+ * A country row adds its pin action: Pin to keep it at the top of the list,
+ * Unpin to let it go back (custom build). Pure, for tests.
  */
-fun locationMenuActions(selected: Boolean, connectRequested: Boolean): List<LocationMenuAction> =
-    if (selected && connectRequested) {
+fun locationMenuActions(
+    selected: Boolean,
+    connectRequested: Boolean,
+    pinState: LocationPinState = LocationPinState.UNSUPPORTED,
+): List<LocationMenuAction> {
+    val base = if (selected && connectRequested) {
         listOf(LocationMenuAction.Disconnect)
     } else {
         listOf(LocationMenuAction.Connect)
     }
+    return when (pinState) {
+        LocationPinState.UNSUPPORTED -> base
+        LocationPinState.UNPINNED -> base + LocationMenuAction.Pin
+        LocationPinState.PINNED -> base + LocationMenuAction.Unpin
+    }
+}
 
 /**
  * The tier's badge color: the network's own band, 0 best (custom build), in
@@ -188,6 +217,15 @@ fun LocationsList(
     val connectLabel = stringResource(id = R.string.connect)
     val disconnectLabel = stringResource(id = R.string.disconnect)
     val pickCityLabel = stringResource(id = R.string.city_picker_open)
+    // the pin words (custom build): a country row keeps itself at the top
+    val pinLabel = stringResource(id = R.string.pin_location)
+    val unpinLabel = stringResource(id = R.string.unpin_location)
+
+    // the pinned countries (custom build): loaded once, read as state, so a
+    // pin made anywhere re-renders this list the moment it lands
+    val appContext = LocalContext.current.applicationContext
+    remember { LocationFavorites.ensureLoaded(appContext) }
+    val favoriteCountries by LocationFavorites.favorites.collectAsState()
     // the tier words of the measured badges, resolved once for the list
     val resolvedTierWords = mapOf(
         "excellent" to stringResource(id = R.string.quality_excellent),
@@ -220,13 +258,45 @@ fun LocationsList(
     // per-location ping, which it is not
 
     val locationMenu: (Boolean, () -> Unit) -> List<ContextMenuItem> = { selected, connect ->
-        locationMenuActions(selected = selected, connectRequested = connectRequested).map { action ->
-            when (action) {
-                LocationMenuAction.Connect -> ContextMenuItem(label = connectLabel, onClick = connect)
-                LocationMenuAction.Disconnect -> ContextMenuItem(label = disconnectLabel, onClick = onDisconnect)
+        // rows without a country keep no pin action: the default menu's
+        // pin state is UNSUPPORTED, so Pin and Unpin never land here
+        locationMenuActions(selected = selected, connectRequested = connectRequested)
+            .mapNotNull { action ->
+                when (action) {
+                    LocationMenuAction.Connect -> ContextMenuItem(label = connectLabel, onClick = connect)
+                    LocationMenuAction.Disconnect -> ContextMenuItem(label = disconnectLabel, onClick = onDisconnect)
+                    LocationMenuAction.Pin, LocationMenuAction.Unpin -> null
+                }
             }
-        }
     }
+
+    // a country row's own menu (custom build): the pin action rides along,
+    // Pin to keep the country at the top, Unpin to let it go back
+    val countryMenu: (Boolean, Boolean, String?, () -> Unit) -> List<ContextMenuItem> =
+        { selected, pinned, countryCode, connect ->
+            val pinState = if (countryCode == null) {
+                LocationPinState.UNSUPPORTED
+            } else if (pinned) {
+                LocationPinState.PINNED
+            } else {
+                LocationPinState.UNPINNED
+            }
+            locationMenuActions(selected = selected, connectRequested = connectRequested, pinState = pinState)
+                .map { action ->
+                    when (action) {
+                        LocationMenuAction.Connect -> ContextMenuItem(label = connectLabel, onClick = connect)
+                        LocationMenuAction.Disconnect -> ContextMenuItem(label = disconnectLabel, onClick = onDisconnect)
+                        LocationMenuAction.Pin -> ContextMenuItem(
+                            label = pinLabel,
+                            onClick = { countryCode?.let { LocationFavorites.toggle(appContext, it) } },
+                        )
+                        LocationMenuAction.Unpin -> ContextMenuItem(
+                            label = unpinLabel,
+                            onClick = { countryCode?.let { LocationFavorites.toggle(appContext, it) } },
+                        )
+                    }
+                }
+        }
 
     if (
         connectCountries.isEmpty() &&
@@ -277,6 +347,55 @@ fun LocationsList(
                     onConnectPeer = onConnectPeer,
                     peerMenu = locationMenu,
                 )
+
+                // the pinned countries (custom build): their own section at
+                // the very top, above the recommendations -- the exits the
+                // user actually uses, always one tap away. Hidden while a
+                // search is asking its own question.
+                if (bestSearchMatches.isEmpty() && favoriteCountries.isNotEmpty()) {
+                    val pinnedCountries = LocationFavorites.pinnedOf(connectCountries) { it.countryCode }
+                    if (pinnedCountries.isNotEmpty()) {
+                        item {
+                            LocationsSectionHeader(stringResource(id = R.string.pinned_section))
+                        }
+
+                        itemsIndexed(
+                            pinnedCountries,
+                            key = { _, location ->
+                                "pinned:${location.connectLocationId?.toString().orEmpty()}"
+                            }
+                        ) { _, location ->
+                            val selected = selectedLocation?.connectLocationId == location.connectLocationId
+                            val qualityState = locationQualities[qualityKeyOf(location)]
+                            val (qualityLabel, qualityColor) = qualityState?.let { badgeParts(it) } ?: (null to Color.Unspecified)
+                            ProviderRow(
+            modifier = Modifier.animateItem(),
+                                location = locationDisplayName(location),
+                                providerCount = location.providerCount,
+                                imageResourceId = rememberRoundedCountryFlag(location.countryCode),
+                                rectFlag = true,
+                                onClick = {
+                                    onLocationSelect(location)
+                                },
+                                isSelected = selected,
+                                contextMenuItems = countryMenu(
+                                    selected,
+                                    LocationFavorites.isFavorite(location.countryCode),
+                                    location.countryCode,
+                                ) { onLocationSelect(location) },
+                                color = getLocationColor(location.countryCode),
+                                onFocusChanged = onFocusChanged,
+                                isStable = location.stable,
+                                isStrongPrivacy = location.strongPrivacy,
+                                qualityLabel = qualityLabel,
+                                qualityColor = qualityColor,
+                                qualityTesting = qualityState is LocationQualityState.Testing,
+                                onPickCity = { onPickCity(location) },
+                                pickCityLabel = pickCityLabel,
+                            )
+                        }
+                    }
+                }
 
                 if (bestSearchMatches.isNotEmpty()) {
                     item {
@@ -354,12 +473,18 @@ fun LocationsList(
                     // ranking as the sweep's answers land (custom build):
                     // measured rows rise by their tier band and speed, the
                     // unmeasured keep the network's own order behind them,
-                    // and the placement animation rides the reorder
+                    // and the placement animation rides the reorder. A
+                    // pinned country reads in its own section above; here it
+                    // stands down, so no country lists twice -- except under
+                    // a search, where every answer belongs to the question.
                     val sortedConnectCountries = locationsByMeasuredQuality(
                         locations = connectCountries,
                         qualities = locationQualities,
                         keyOf = qualityKeyOf,
-                    )
+                    ).filter { location ->
+                        bestSearchMatches.isNotEmpty() ||
+                            !LocationFavorites.isFavorite(location.countryCode)
+                    }
 
                     itemsIndexed(
                         sortedConnectCountries,
@@ -380,7 +505,11 @@ fun LocationsList(
                                 onLocationSelect(location)
                             },
                             isSelected = selected,
-                            contextMenuItems = locationMenu(selected) { onLocationSelect(location) },
+                            contextMenuItems = countryMenu(
+                                selected,
+                                LocationFavorites.isFavorite(location.countryCode),
+                                location.countryCode,
+                            ) { onLocationSelect(location) },
                             color = getLocationColor(location.countryCode),
                             onFocusChanged = onFocusChanged,
                             isStable = location.stable,
