@@ -1,9 +1,92 @@
-# TunPort VPN (android)
+<div align="center">
 
-**TunPort VPN** — *Your Private Gateway*. A rebranded, customized build of
-the URnetwork Android client (package `com.tunport.vpn`, brand TUNPORT,
-short identifier TPORT). See [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md) for
-everything this build changes; the upstream development notes follow below.
+# TUNPORT
+
+**TunPort VPN** for Android — *Your Private Gateway*
+
+دروازه خصوصی شما
+
+[![TunPort VPN](https://img.shields.io/github/v/release/iualiem061/Tunnel-Port?style=flat-square&label=TunPort%20VPN&color=FF6C58)](https://github.com/iualiem061/Tunnel-Port/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84?style=flat-square)](https://github.com/iualiem061/Tunnel-Port/releases/latest)
+[![Package](https://img.shields.io/badge/package-com.tunport.vpn-4A7EDB?style=flat-square)](https://github.com/iualiem061/Tunnel-Port/blob/main/CUSTOMIZATIONS.md)
+[![License](https://img.shields.io/badge/license-MPL--2.0-8A8F98?style=flat-square)](LICENSE)
+
+A fast, private tunnel for Android — one tap to an instant account, one tap to connect.
+
+</div>
+
+---
+
+## Features
+
+- **One-tap instant account** — no email, no forms, no third-party sign-in.
+- **No subscriptions** — every Pro / Plus / purchase surface is gone; the free
+  daily grant carries the build.
+- **Fast, stable tunnel** — WireGuard transport with VLESS / SOCKS5 / HTTPS
+  relay options; the Go core is pinned to the official release's exact
+  commits, so tunnel speed and stability match the original, byte for byte.
+- **Every location listed** — all countries, regions and cities show without a
+  search (SDK patch), with 260+ country flags.
+- **Live ping everywhere** — per-location round-trip measurement, ping-ordered
+  location list, automatic sweep on first open, quality badges.
+- **IP check tab** — a dedicated tab that shows the real exit IP and DNS
+  state at a glance.
+- **Hotspot sharing** — share the tunnel with other devices over the phone's
+  hotspot.
+- **Light and dark themes** — full theme system, with readable contrast in
+  both modes.
+- **21+ languages, Persian first** — the full UI is translated, including
+  Persian (فارسی) right-to-left layouts.
+- **Three navigation styles** — Classic suite, Morphing pill, floating
+  Capsule; pick in Settings → Navigation style.
+- **Quick reconnect** — a network watchdog redials the moment the network
+  returns; no waiting out a backoff ladder after a dropout.
+
+## Download
+
+Grab the latest signed APK from the
+[Releases](https://github.com/iualiem061/Tunnel-Port/releases/latest) page:
+
+| APK | For |
+| --- | --- |
+| `arm64-v8a` | most modern phones |
+| `armeabi-v7a` | older 32-bit devices |
+| `universal` | anything else — the safe pick |
+
+Install, open, tap **Create Instant Account**, connect. Installs as its own
+app (`com.tunport.vpn`) beside any other client.
+
+## Brand — the six names
+
+TunPort carries one identity, spelled consistently everywhere:
+
+| Aspect | Value |
+| --- | --- |
+| Official brand | **TUNPORT** |
+| App display name | **TunPort VPN** |
+| Conceptual name | **Tunnel Port** — this repository's name |
+| Slogan | *Your Private Gateway* |
+| Short id | **TPORT** |
+| Technical id | `tunport` — package `com.tunport.vpn` |
+
+## Documentation & CI
+
+- **[CUSTOMIZATIONS.md](CUSTOMIZATIONS.md)** — the complete, itemized list of
+  everything this build changes versus upstream.
+- **CI** — [build-universal-apk.yml](.github/workflows/build-universal-apk.yml)
+  builds the `github` flavor on every `v*` tag push (or manual dispatch),
+  pins the Go SDK and its siblings to the official release's commits, signs
+  with the repo's release keystore secrets and publishes the APKs to
+  Releases automatically.
+
+## Credits & license
+
+TunPort VPN derives from the
+[URnetwork](https://github.com/urnetwork) Android client by BringYour, Inc.,
+under [MPL-2.0](LICENSE). Custom build, rebrand and brand identity: **TPORT**
+([iualiem061](https://github.com/iualiem061)).
+
+---
 
 ## Getting Started with Development
 
