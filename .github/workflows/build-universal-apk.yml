@@ -37,16 +37,21 @@ jobs:
         run: |
           set -e
           cd "$BRINGYOUR_HOME"
-          # the sdk commit the android app's main was tested against
+          # the sdk and siblings pinned to the exact state the official
+          # release v2026.11.28-1111074470 carries (published 2026-11-29):
+          # the ECH merge -- each network space owns an ECH store for the
+          # edge's names, so the platform's TLS handshakes hide their SNI
+          # from the filters between the device and the network -- the
+          # blocker network updates, and the int64 share-limit spelling.
+          # The core must be the original's, byte for byte where the source
+          # is the original's: tunnel speed and stability come from it.
           git clone --filter=blob:none --no-checkout https://github.com/urnetwork/sdk.git sdk
-          git -C sdk fetch --depth 1 origin 0715f58bfb79ac2a6b063a489f70c7c5b3b39363
+          git -C sdk fetch --depth 1 origin a3048a4e77717748b332e9be2196970ffa82debe
           git -C sdk checkout FETCH_HEAD
-          # the siblings pinned to the commits the last good build carried:
-          # upstream moved connect's main under us (an EnableCarrierPacing
-          # call the pinned gvisor does not carry yet), so every moving
-          # sibling is pinned to the last build that compiled clean
+          # the siblings at the commits they carried at that release: every
+          # moving repo pinned to its last commit before 2026-11-29 04:14 UTC
           git clone --filter=blob:none --no-checkout https://github.com/urnetwork/connect.git connect
-          git -C connect fetch --depth 1 origin 1520fafe560adc96264cf8e237ee886169a87eec
+          git -C connect fetch --depth 1 origin 7299210c98cad74e5aec01fd3295aef15532c616
           git -C connect checkout FETCH_HEAD
           git clone --filter=blob:none --no-checkout https://github.com/urnetwork/glog.git glog
           git -C glog fetch --depth 1 origin e4773a4579a56a710f4a90b68580d2e82263b114
@@ -57,15 +62,20 @@ jobs:
           git clone --filter=blob:none --no-checkout https://github.com/urnetwork/goidenticons.git goidenticons
           git -C goidenticons fetch --depth 1 origin 31288024c2457a39d37cad58d3749fd8f6df1aa6
           git -C goidenticons checkout FETCH_HEAD
-          # the gvisor fork at the pinned version the sdk's build module references
+          # the gvisor fork the official release carried (2026-11-28), not
+          # the older one: the newer connect calls into it
           git clone --filter=blob:none --no-checkout https://github.com/urnetwork/gvisor.git gvisor
-          if git -C gvisor fetch --depth 1 origin 551b6e3f1252d776f947863e9a3f5b802833e588; then
-            git -C gvisor checkout FETCH_HEAD
-          else
-            echo "pinned gvisor commit not found, using the go branch head"
-            git -C gvisor fetch --depth 1 origin go
-            git -C gvisor checkout FETCH_HEAD
-          fi
+          git -C gvisor fetch --depth 1 origin 9666f1a857f1042853a0a50da2e5e338832b7136
+          git -C gvisor checkout FETCH_HEAD
+          # the two siblings the ECH-era sdk's go.mod adds: the local proxy
+          # and the user wireguard transport, both replace-directive
+          # neighbours the build needs on disk
+          git clone --filter=blob:none --no-checkout https://github.com/urnetwork/proxy.git proxy
+          git -C proxy fetch --depth 1 origin 44b5d06a1b53fb333a7eb85a09b3302f6e57ac6c
+          git -C proxy checkout FETCH_HEAD
+          git clone --filter=blob:none --no-checkout https://github.com/urnetwork/userwireguard.git userwireguard
+          git -C userwireguard fetch --depth 1 origin 342f0aa665469b97e4e3373ff80b167920c015ce
+          git -C userwireguard checkout FETCH_HEAD
           du -sh ./* | sort -h
 
       - name: Patch the SDK to list every location without a search
@@ -141,7 +151,7 @@ jobs:
         run: |
           set -e
           # the version this custom build ships
-          printf 'warp.version=2026.11.30\nwarp.version_code=2026113005\n' \
+          printf 'warp.version=2026.11.30\nwarp.version_code=2026113006\n' \
             > "$BRINGYOUR_HOME/android/app/local.properties"
           cat "$BRINGYOUR_HOME/android/app/local.properties"
 

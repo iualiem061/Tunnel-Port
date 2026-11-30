@@ -94,15 +94,11 @@ fun ProviderRow(
     // where the row's entrance and placement animations ride in on
     modifier: Modifier = Modifier,
     // the measured quality of the location, as the badge reads it (custom
-    // build): a tier word in its color, on the rail under the ping
+    // build): a tier word in its color, on the row's rail
     qualityLabel: String? = null,
     qualityColor: Color = Color.Unspecified,
     // true while the location's check is away: the badge pulses
     qualityTesting: Boolean = false,
-    // the location's real measured round trip, as the rail shows it (custom
-    // build): the number the list sorts by, in the ping's own color
-    pingLabel: String? = null,
-    pingColor: Color = Color.Unspecified,
     // opens the country's city-and-IP picker (custom build); the row's own
     // click keeps connecting to the whole scope
     onPickCity: (() -> Unit)? = null,
@@ -113,7 +109,7 @@ fun ProviderRow(
     val interactionSource = remember { MutableInteractionSource() }
 
     // the rail shows itself when there is a measured answer to read
-    val railVisible = pingLabel != null || qualityLabel != null || qualityTesting
+    val railVisible = qualityLabel != null || qualityTesting
 
     ContextMenuBox(items = contextMenuItems) {
         Column(
@@ -252,32 +248,19 @@ fun ProviderRow(
                     }
                 }
 
-                // the measured rail (custom build): the real ping above, the
-                // tier badge under — both intrinsic, so neither ever clips;
-                // only a row with an answer carries one
+                // the measured rail (custom build): the tier badge, the
+                // network's own ranking of the location — intrinsic, so it
+                // never clips; only a row with an answer carries one
                 if (railVisible) {
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(
                         horizontalAlignment = Alignment.End,
                     ) {
-                        if (pingLabel != null) {
-                            Text(
-                                pingLabel,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = pingColor,
-                                maxLines = 1,
-                            )
-                        }
-                        if (qualityLabel != null || qualityTesting) {
-                            if (pingLabel != null) {
-                                Spacer(modifier = Modifier.height(3.dp))
-                            }
-                            LocationQualityBadge(
-                                label = qualityLabel,
-                                color = qualityColor,
-                                testing = qualityTesting,
-                            )
-                        }
+                        LocationQualityBadge(
+                            label = qualityLabel,
+                            color = qualityColor,
+                            testing = qualityTesting,
+                        )
                     }
                 }
 
@@ -458,8 +441,6 @@ private fun ProviderRowMeasuredPreview() {
             isStrongPrivacy = true,
             qualityLabel = "Busy",
             qualityColor = AppTheme.danger,
-            pingLabel = "300 ms",
-            pingColor = AppTheme.danger,
             onPickCity = {},
             pickCityLabel = "Choose a city",
         )

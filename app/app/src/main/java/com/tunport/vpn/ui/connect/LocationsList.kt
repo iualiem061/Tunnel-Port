@@ -101,38 +101,38 @@ fun locationTierLabel(tier: Int, bestMbps: Double?, word: (String) -> String): S
 
 /**
  * The list's order with the measured answers in (custom build): every
- * location that carries a real round trip sorts by it, fastest first, and
- * the ones not measured keep the network's own order behind them. Pure, for
+ * location the network ranked sorts by its own band — the tier its speed
+ * tests put it in, 0 best — then by the measured speed, and the ones not
+ * measured keep the network's own order behind them. The tier is the
+ * network's own ranking, the same signal it routes a speed window by, so
+ * the list's order is the network's idea of best, not a guess. Pure, for
  * tests; stable, so an unmeasured list is exactly what the network gave.
  */
-fun locationsByMeasuredPing(
+fun locationsByMeasuredQuality(
     locations: List<ConnectLocation>,
     qualities: Map<String, LocationQualityState>,
     keyOf: (ConnectLocation) -> String,
 ): List<ConnectLocation> {
-    val hasMeasuredPing = qualities.values.any {
-        it is LocationQualityState.Measured && it.quality.rttMillis != null
-    }
-    if (!hasMeasuredPing) {
+    val hasMeasured = qualities.values.any { it is LocationQualityState.Measured }
+    if (!hasMeasured) {
         return locations
     }
-    return locations.sortedBy { location ->
-        (qualities[keyOf(location)] as? LocationQualityState.Measured)
-            ?.quality
-            ?.rttMillis
-            ?: Long.MAX_VALUE
-    }
-}
-
-/**
- * The real round trip's color, as the ping chip reads it (custom build):
- * the theme's success / warning / danger tones by the measured bucket.
- */
-@Composable
-fun locationPingColor(rttMillis: Long): Color = when (locationPingBucket(rttMillis)) {
-    0 -> AppTheme.success
-    1 -> AppTheme.warning
-    else -> AppTheme.danger
+    return locations.sortedWith(
+        compareBy(
+            { location ->
+                (qualities[keyOf(location)] as? LocationQualityState.Measured)
+                    ?.quality
+                    ?.bestTier
+                    ?: Int.MAX_VALUE
+            },
+            { location ->
+                -((qualities[keyOf(location)] as? LocationQualityState.Measured)
+                    ?.quality
+                    ?.bestMbps
+                    ?: 0.0)
+            },
+        )
+    )
 }
 
 /**
@@ -215,13 +215,10 @@ fun LocationsList(
         else -> null to Color.Unspecified
     }
     // the real measured round trip of one row, when it carries one (custom
-    // build): the ping the list sorts by, as the row shows it
-    @Composable
-    fun pingParts(state: LocationQualityState?): Pair<String?, Color> {
-        val rtt = (state as? LocationQualityState.Measured)?.quality?.rttMillis
-            ?: return null to Color.Unspecified
-        return stringResource(id = R.string.location_ping_ms, rtt) to locationPingColor(rtt)
-    }
+    // build): the network's answer time this device paid, kept for the
+    // honest places it reads — the header and the city picker — never as a
+    // per-location ping, which it is not
+
     val locationMenu: (Boolean, () -> Unit) -> List<ContextMenuItem> = { selected, connect ->
         locationMenuActions(selected = selected, connectRequested = connectRequested).map { action ->
             when (action) {
@@ -353,12 +350,12 @@ fun LocationsList(
                         LocationsSectionHeader(stringResource(id = R.string.countries))
                     }
 
-                    // the countries order themselves by their real measured
-                    // ping as the sweep's answers land (custom build): measured
-                    // rows rise by their round trip, the unmeasured keep the
-                    // network's own order behind them, and the placement
-                    // animation rides the reorder
-                    val sortedConnectCountries = locationsByMeasuredPing(
+                    // the countries order themselves by the network's own
+                    // ranking as the sweep's answers land (custom build):
+                    // measured rows rise by their tier band and speed, the
+                    // unmeasured keep the network's own order behind them,
+                    // and the placement animation rides the reorder
+                    val sortedConnectCountries = locationsByMeasuredQuality(
                         locations = connectCountries,
                         qualities = locationQualities,
                         keyOf = qualityKeyOf,
@@ -373,7 +370,6 @@ fun LocationsList(
                         val selected = selectedLocation?.connectLocationId == location.connectLocationId
                         val qualityState = locationQualities[qualityKeyOf(location)]
                         val (qualityLabel, qualityColor) = qualityState?.let { badgeParts(it) } ?: (null to Color.Unspecified)
-                        val (pingLabel, pingColor) = pingParts(qualityState)
                         ProviderRow(
             modifier = Modifier.animateItem(),
                             location = locationDisplayName(location),
@@ -392,8 +388,6 @@ fun LocationsList(
                             qualityLabel = qualityLabel,
                             qualityColor = qualityColor,
                             qualityTesting = qualityState is LocationQualityState.Testing,
-                            pingLabel = pingLabel,
-                            pingColor = pingColor,
                             onPickCity = { onPickCity(location) },
                             pickCityLabel = pickCityLabel,
                         )
@@ -445,7 +439,6 @@ fun LocationsList(
                         val selected = selectedLocation?.connectLocationId == location.connectLocationId
                         val qualityState = locationQualities[qualityKeyOf(location)]
                         val (qualityLabel, qualityColor) = qualityState?.let { badgeParts(it) } ?: (null to Color.Unspecified)
-                        val (cityPingLabel, cityPingColor) = pingParts(qualityState)
                         ProviderRow(
             modifier = Modifier.animateItem(),
                             location = location.name,
@@ -464,8 +457,6 @@ fun LocationsList(
                             qualityLabel = qualityLabel,
                             qualityColor = qualityColor,
                             qualityTesting = qualityState is LocationQualityState.Testing,
-                            pingLabel = cityPingLabel,
-                            pingColor = cityPingColor,
                         )
                     }
                 }

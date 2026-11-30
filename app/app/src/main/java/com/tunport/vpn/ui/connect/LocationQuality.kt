@@ -288,14 +288,3 @@ fun locationTierLabelKey(tier: Int): String = when {
     tier == 2 -> "fair"
     else -> "congested"
 }
-
-/**
- * The real round trip's bucket, as the ping chip colors it (custom build):
- * 0 fast, 1 middling, 2 far. Pure, for tests; the rows map the bucket onto
- * the theme's success / warning / danger tones.
- */
-fun locationPingBucket(rttMillis: Long): Int = when {
-    rttMillis < 120L -> 0
-    rttMillis < 220L -> 1
-    else -> 2
-}

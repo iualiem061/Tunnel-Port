@@ -25,6 +25,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -35,6 +36,12 @@ import javax.inject.Inject
 class LocationsListViewModel @Inject constructor(
     private val deviceManager: DeviceManager
 ): ViewModel(), DefaultLifecycleObserver {
+
+    companion object {
+        /** How long a sweep worker sleeps between connect checks, while a
+         * connection is being established (custom build). */
+        private const val SWEEP_CONNECT_YIELD_MILLIS = 500L
+    }
 
     private var locationsVc: LocationsViewController? = null
     private var filteredLocationsSub: com.bringyour.sdk.Sub? = null
@@ -175,6 +182,13 @@ class LocationsListViewModel @Inject constructor(
             countries.forEach { country ->
                 launch {
                     qualitySemaphore.withPermit {
+                        // the sweep never competes with the user's own connect
+                        // (custom build): while a connection is being
+                        // established — wanted, no provider added yet, not
+                        // failed — every worker of the sweep waits, so the
+                        // connect's own requests have the session to
+                        // themselves; a connected or idle window resumes it
+                        awaitWhileConnecting()
                         val key = locationQualityKey(country)
                         locationQualities[key] = LocationQualityState.Testing
                         recordQuality(key, findProvidersFor(country, LocationQualityTester.SWEEP_SAMPLE_COUNT))
@@ -186,8 +200,26 @@ class LocationsListViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Waits while a connection is being established (custom build): the
+     * device wants a connection and the connect window holds no provider
+     * yet and has not failed. Returns at once when the window is idle,
+     * connected or failed — a failed window is the watchdog's to reconnect,
+     * not the sweep's to wait on.
+     */
+    private suspend fun awaitWhileConnecting() {
+        while (true) {
+            val device = deviceManager.device ?: return
+            if (!device.connectEnabled) return
+            val window = device.windowStatus ?: return
+            val establishing = window.providerStateAdded <= 0L && !window.failed
+            if (!establishing) return
+            delay(SWEEP_CONNECT_YIELD_MILLIS)
+        }
+    }
+
     // the automatic sweep runs once per process (custom build): the list
-    // reads "ordered by the real ping" the first time it opens, without a
+    // carries the network's own ranking the first time it opens, without a
     // tap, and every later sweep is the user's own
     private var autoQualitySweepDone = false
 

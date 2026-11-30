@@ -341,6 +341,33 @@ its own versioning. The changes below were applied on top of upstream
     page's own background color (the same tint the connect button's mask
     took in the last round), so the animation no longer shows black
     scalloped corners on the light palette.
+41. **The original release's core, exactly (v2026.11.30-6)** — the Go SDK
+    and every sibling the AAR builds from are pinned to the state the
+    official release v2026.11.28-1111074470 carries (published 2026-11-29):
+    the ECH merge — each network space owns an ECH store for the edge's
+    names, so the platform's TLS handshakes hide their SNI from the filters
+    between the device and the network — the blocker network updates, the
+    int64 share-limit spelling, and the local-proxy and userwireguard
+    siblings the sdk's go.mod now requires. Tunnel speed and stability are
+    the original's: the previous pins sat four days behind the official
+    release and predated ECH, which every filtered network pays for on
+    every handshake. Verified by byte-comparison: this fork's libgojni.so
+    against the official APK's differs by the embedded version stamp
+    alone (plus the locations-list patch below, which touches listing
+    only, never the transport).
+42. **The honest locations ranking (v2026.11.30-6)** — the per-row
+    «۱۲۳ ms» ping chip is retired: that number was the find-providers API
+    round trip this device pays to reach the network's servers — from a
+    filtered network it reads ~300 ms for every country and says nothing
+    about the tunnel's own latency to that country, and a list that sorts
+    by it is noise-sorted (a two-provider country can ride 12 ms of jitter
+    to the top). The rows now carry the network's own ranking alone — the
+    tier word its speed tests put the location in (excellent, good, fair,
+    congested) with the measured Mbps in the city picker — and the
+    countries sort by that tier, then speed, as the sweep's answers land;
+    the header still shows the one honest round trip, the device-to-network
+    answer time. The sweep also yields while a connection is being
+    established, so it never competes with the user's own connect.
 
 ## Build
 
