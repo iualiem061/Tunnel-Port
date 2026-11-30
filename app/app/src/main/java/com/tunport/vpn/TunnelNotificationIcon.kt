@@ -1,11 +1,16 @@
 package com.tunport.vpn
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.drawable.BitmapDrawable
 import androidx.compose.ui.graphics.toArgb
 import com.tunport.vpn.ui.components.tunnelSquares
 import com.tunport.vpn.ui.theme.Amber
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** The large icon's size: the notification templates' right icon. */
@@ -20,6 +25,47 @@ private const val TUNNEL_LARGE_ICON_TILE_COLOR = 0xFF161616.toInt()
 /** The tile's corner radius and the tunnel's size, relative to the tile: 12 and 32 of 44 on the canvas. */
 private const val TUNNEL_LARGE_ICON_CORNER = 12f / 44f
 private const val TUNNEL_LARGE_ICON_TUNNEL = 32f / 44f
+
+/** The flag large icon's corner radius, relative to its side (8 of 44 on the canvas). */
+private const val FLAG_LARGE_ICON_CORNER = 8f / 44f
+
+/**
+ * The connected location's flag as the notification's large icon: the
+ * project's own flag art (res/drawable/flag_&lt;cc&gt;), center-cropped to the
+ * square and given rounded corners, as the app's rounded-rectangle flag
+ * treatment does. The notification shows a real image, never an emoji: an
+ * emoji flag is a font glyph the shade may render as the wrong art or as
+ * letter pair (the regional-indicator pairs on many Samsung shades).
+ *
+ * [source] is the decoded flag drawable's bitmap; null when it did not decode
+ * (the caller then leaves the notification's large icon unset).
+ */
+internal fun countryFlagLargeIconBitmap(sizePx: Int, source: Bitmap): Bitmap {
+    val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val size = sizePx.toFloat()
+    val corner = size * FLAG_LARGE_ICON_CORNER
+    // the mask: the rounded square the flag fills
+    val mask = Paint(Paint.ANTI_ALIAS_FLAG)
+    canvas.drawRoundRect(0f, 0f, size, size, corner, corner, mask)
+    // the flag, center-cropped to cover the square (flags ship at their true
+    // aspect ratio; stretching one would slant its emblem)
+    val scale = max(size / source.width, size / source.height)
+    val dstW = (source.width * scale).roundToInt().coerceAtLeast(1)
+    val dstH = (source.height * scale).roundToInt().coerceAtLeast(1)
+    val crop = Bitmap.createScaledBitmap(source, dstW, dstH, true)
+    val left = (sizePx - dstW) / 2f
+    val top = (sizePx - dstH) / 2f
+    val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+    }
+    canvas.drawBitmap(crop, left, top, fill)
+    return bitmap
+}
+
+/** Decodes the flag drawable [resId] as a bitmap, null when it is not bitmap art. */
+internal fun countryFlagSourceBitmap(context: Context, resId: Int): Bitmap? =
+    (context.getDrawable(resId) as? BitmapDrawable)?.bitmap
 
 /**
  * The VPN notification's large icon while the connection is slow

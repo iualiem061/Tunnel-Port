@@ -418,6 +418,35 @@ its own versioning. The changes below were applied on top of upstream
     or direct while it stands off) told beside the title. The arithmetic is
     pure and unit-tested (TunnelSpeedTestTest); the burst reports its bytes
     as they land, and a tap while one runs never stacks another.
+48. **Live Updates notification (v2026.11.30-8)** — the VPN's foreground
+    notification became a live one, ported from ZedSecure's live
+    notification (CluvexStudio/ZedSecure `VpnNotifications.kt` /
+    `ZedVpnService.kt`) onto TunPort's own real state, without touching the
+    service's structure: while **connected** it shows the tunnel's real
+    download and upload speeds (↓/↑), the session's transferred totals and
+    its duration — the chronometer ticks with no re-post — and asks the
+    platform to promote it as a **Live Update** (`setRequestPromotedOngoing`,
+    the status-bar chip / the Dynamic Island on Android 16, via
+    `setShortCriticalText`); while **connecting** a segmented progress bar
+    (NotificationCompat.ProgressStyle; a plain bar before Android 16)
+    fills by the sdk's own stages — the TUN, the window's providers, the
+    window satisfied. The Disconnect action is unchanged. The numbers come
+    from the sdk's packet counters (`DeviceLocal.getPacketStats()`, remote
+    ingress/egress — the same feed the dashboard widgets read;
+    `VpnLiveStatsTracker`), not from TrafficStats guesses. Every speed line
+    is bidi-isolated so the Persian interface keeps "1.4 MB/s" in order.
+    **Battery**: no polling of its own (the sdk's rate-limited listener
+    drives it), the shade's refresh stops while the screen is off (a
+    SCREEN_ON broadcast takes one fresh sample), unchanged readings never
+    re-post (a dedupe key over the printed numbers) and posts are at most
+    one per second. The words and numbers are pure and unit-tested
+    (VpnLiveNotificationTest).
+49. **Country flag as the notification's icon (v2026.11.30-8)** — the
+    connected notification's large icon is the selected location's flag:
+    the project's own `res/drawable/flag_<cc>` art, center-cropped and
+    rounded — **never an emoji flag** (an emoji renders as the wrong art or
+    a letter pair on many shades). One bitmap is cached per country code;
+    codes with no bundled art leave the icon unset.
 
 ## Build
 

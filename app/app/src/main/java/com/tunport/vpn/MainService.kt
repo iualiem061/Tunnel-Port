@@ -22,11 +22,14 @@ import android.util.Log
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.tunport.vpn.ui.components.countryFlagResourceId
 import com.tunport.vpn.ui.components.tunnelLevelDepths
 import com.tunport.vpn.ui.components.tunnelLevelIcon
 import com.tunport.vpn.ui.connect.transportDelayUi
 import com.tunport.vpn.ui.connection_region.CantReachPrompt
 import com.tunport.vpn.ui.theme.Amber
+import com.tunport.vpn.ui.theme.Blue500
+import com.tunport.vpn.ui.theme.Green
 import com.tunport.vpn.utils.sdkStringListToList
 import com.bringyour.sdk.DeviceLocal
 import com.bringyour.sdk.Sdk
@@ -175,6 +178,22 @@ import kotlin.math.roundToInt
     private val slowInternetCheck = Runnable { updateSlowInternetNotice() }
     // the slow content's large icons by level, 0 for back to normal, made once
     private val tunnelLargeIcons = arrayOfNulls<Bitmap>(tunnelLevelDepths.size + 1)
+
+    /**
+     * The live notification's feed (VpnLiveStatsTracker): the tunnel's real
+     * speeds and session totals, folded from the sdk's packet counters by the
+     * sdk's own rate-limited listener -- the same feed the dashboard widgets
+     * read. A screen-off shade skips its refreshes, and it detaches with the
+     * device. Lazily, like the handler: every access is on the main thread.
+     */
+    private val liveStats: VpnLiveStatsTracker by lazy {
+        VpnLiveStatsTracker(this, Handler(mainLooper)) { updateForegroundNotification() }
+    }
+
+    // the connected location's flag as the notification's large icon, one
+    // bitmap per country code (only one location is connected at a time)
+    private var flagLargeIconCode: String? = null
+    private var flagLargeIconBitmap: Bitmap? = null
 
     // Committed only after Builder.establish() succeeds. A failed seamless
     // handover must remain visibly unapplied so the next listener/recovery
@@ -381,6 +400,7 @@ import kotlin.math.roundToInt
 
         detachDeviceBindings(closePacketFlow = false)
         boundDevice = currentDevice
+        liveStats.attach(currentDevice)
         providerCount = currentDevice.windowStatus?.providerStateAdded ?: 0L
         connected = 0 < providerCount
 
@@ -1007,6 +1027,8 @@ import kotlin.math.roundToInt
         if (app.service?.get() !== this || !establishAlwaysOnGuard()) return false
         app.device?.tunnelStarted = false
         detachDeviceBindings(closePacketFlow = true)
+        // the device is being replaced or logged out: its counters end here
+        liveStats.detach()
         return true
     }
 
@@ -1038,6 +1060,10 @@ import kotlin.math.roundToInt
         mainHandler.removeCallbacks(slowInternetCheck)
         slowInternetNotice = SlowInternetNotice()
         (application as MainApplication).widgetSnapshotWriter?.publishSlowInternet(null)
+        // the live stats tracker stays attached through a rebind of the same
+        // device (attach keeps its session state): only the paths the device
+        // truly goes away on -- stop, and the always-on guard without a
+        // device -- detach it
         boundDevice = null
         providerCount = 0
         windowMinSatisfied = false
@@ -1291,6 +1317,7 @@ import kotlin.math.roundToInt
         cancelTunnelRetry()
         closeMonitorGeneration.incrementAndGet()
         detachDeviceBindings(closePacketFlow = true)
+        liveStats.detach()
         alwaysOnGuardPfd?.close()
         alwaysOnGuardPfd = null
 
@@ -1412,6 +1439,7 @@ import kotlin.math.roundToInt
 
         val presentation: VpnNotificationPresentation?
         val content: VpnNotificationText
+        val currentDevice = boundDevice
         if (messageOverride != null) {
             // before the service reads the device: the app's name and the message
             presentation = null
@@ -1421,7 +1449,6 @@ import kotlin.math.roundToInt
                 bigText = messageOverride,
             )
         } else {
-            val currentDevice = boundDevice
             val location = currentDevice?.connectLocation
             presentation = vpnNotificationPresentation(
                 connectRequested = currentDevice?.connectEnabled == true,
@@ -1480,6 +1507,67 @@ import kotlin.math.roundToInt
         largeIcon?.let { builder.setLargeIcon(it) }
         accentColor?.let { builder.setColor(it) }
 
+        // Live Updates (ZedSecure's live notification, on TunPort's own state):
+        // while connected the notification carries the tunnel's real download
+        // and upload speeds (the sdk's packet counters, VpnLiveStatsTracker),
+        // the session's totals, and its duration -- the chronometer ticks
+        // without a post -- and asks the platform to promote it as a Live
+        // Update (the status-bar pill, the Dynamic Island on Android 16).
+        // While connecting, a segmented progress bar fills by the sdk's own
+        // stages: the TUN, the window's providers, the window satisfied. The
+        // flag large icon is the project's own flag art, never an emoji.
+        val connectedNow = messageOverride == null &&
+            presentation?.status == VpnNotificationStatus.CONNECTED
+        val slowNow = presentation?.slowInternet != null
+        liveStats.setConnected(connectedNow)
+        val live = if (connectedNow && !slowNow) liveStats.stats else VpnLiveTunnelStats.Empty
+        if (connectedNow && !slowNow) {
+            val speeds = liveUpdateSpeedsLine(live)
+            builder
+                .setContentText(speeds)
+                .setStyle(
+                    NotificationCompat.BigTextStyle().bigText(
+                        speeds + "\n" + liveUpdateTotalsLine(live) + "\n" + content.text
+                    ),
+                )
+                .setShowWhen(true)
+                .setWhen(liveStats.connectedAtWallMillis)
+                .setUsesChronometer(true)
+                .setShortCriticalText(liveUpdateChipText(live))
+                .setRequestPromotedOngoing(true)
+            // the connected location's flag (res/drawable/flag_<cc>), one
+            // rounded bitmap per code; no emoji anywhere in the notification
+            currentDevice?.connectLocation?.countryCode?.let { countryCode ->
+                countryFlagLargeIcon(countryCode)?.let { builder.setLargeIcon(it) }
+            }
+        } else if (messageOverride == null && presentation?.status == VpnNotificationStatus.CONNECTING) {
+            val progress = connectingStageProgress(
+                connectRequested = currentDevice?.connectEnabled == true,
+                tunnelStarted = currentDevice?.tunnelStarted == true,
+                providerCount = providerCount.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt(),
+                minSatisfied = windowMinSatisfied,
+            ) * CONNECTING_SEGMENT_PROGRESS
+            val style = NotificationCompat.ProgressStyle()
+            for (i in 0 until CONNECTING_STAGE_COUNT) {
+                style.addProgressSegment(
+                    NotificationCompat.ProgressStyle.Segment(CONNECTING_SEGMENT_PROGRESS)
+                        .setColor(Blue500.toArgb()),
+                )
+            }
+            for (i in 1 until CONNECTING_STAGE_COUNT) {
+                style.addProgressPoint(
+                    NotificationCompat.ProgressStyle.Point(i * CONNECTING_SEGMENT_PROGRESS)
+                        .setColor(Green.toArgb()),
+                )
+            }
+            style.setProgress(progress)
+            builder
+                .setStyle(style)
+                .setShowWhen(false)
+                .setShortCriticalText(getString(R.string.connecting_status_indicator))
+                .setRequestPromotedOngoing(true)
+        }
+
         if (messageOverride == null && presentation?.showDisconnect == true) {
             val disconnectIntent = Intent(
                 this,
@@ -1499,6 +1587,21 @@ import kotlin.math.roundToInt
         }
 
         return builder.build()
+    }
+
+    /** The connected location's flag as the large icon, one bitmap per code. Main thread. */
+    private fun countryFlagLargeIcon(countryCode: String): Bitmap? {
+        val code = countryCode.trim().lowercase().takeIf { it.isNotEmpty() } ?: return null
+        if (code == flagLargeIconCode) return flagLargeIconBitmap
+        val resId = countryFlagResourceId(this, code) ?: return null
+        val source = countryFlagSourceBitmap(this, resId) ?: return null
+        val bitmap = countryFlagLargeIconBitmap(
+            sizePx = (TUNNEL_LARGE_ICON_DP * resources.displayMetrics.density).roundToInt(),
+            source = source,
+        )
+        flagLargeIconCode = code
+        flagLargeIconBitmap = bitmap
+        return bitmap
     }
 
     /** The slow content's large icon at [level], 0 for back to normal, made once per level. Main thread. */
