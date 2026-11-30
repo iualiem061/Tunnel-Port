@@ -348,13 +348,16 @@ its own versioning. The changes below were applied on top of upstream
     names, so the platform's TLS handshakes hide their SNI from the filters
     between the device and the network — the blocker network updates, the
     int64 share-limit spelling, and the local-proxy and userwireguard
-    siblings the sdk's go.mod now requires. Tunnel speed and stability are
-    the original's: the previous pins sat four days behind the official
-    release and predated ECH, which every filtered network pays for on
-    every handshake. Verified by byte-comparison: this fork's libgojni.so
-    against the official APK's differs by the embedded version stamp
-    alone (plus the locations-list patch below, which touches listing
-    only, never the transport).
+    siblings the sdk's go.mod now requires. The previous pins sat four days
+    behind the official release and predated ECH, which every filtered
+    network pays for on every handshake. Verified against the official
+    APK's own libgojni.so: the ECH store is present, the dependency count
+    matches (190), the compiled function set is identical (9300 names,
+    none added or removed), the gvisor netstack's compiled packages are
+    byte-identical (none of the upstream gvisor changes in that window
+    touch the packages the sdk builds), and the whole .text section sits
+    within 464 bytes of the official's 21.2 MB — the locations-list patch
+    and the version stamp's width. The transport is the original's.
 42. **The honest locations ranking (v2026.11.30-6)** — the per-row
     «۱۲۳ ms» ping chip is retired: that number was the find-providers API
     round trip this device pays to reach the network's servers — from a
