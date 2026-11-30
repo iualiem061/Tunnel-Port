@@ -20,7 +20,10 @@ import com.tunport.vpn.ui.components.URButton
 
 import com.tunport.vpn.ui.theme.Green100
 import com.tunport.vpn.ui.theme.TunPortTheme
-import com.tunport.vpn.ui.theme.AppTheme
+import com.tunport.vpn.ui.theme.Black
+
+/** the fixed ink of the fixed-color card: near-black on either palette (custom build) */
+private val CardInk = Black
 
 /**
  * Post-purchase overlay.
@@ -56,39 +59,39 @@ fun PlanUpgradedOverlay(
                 Text(
                     stringResource(id = R.string.you_re_premium),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = AppTheme.bg
+                    color = CardInk
                 )
                 PlanAccountNameLine(
                     name = planAccountName,
                     modifier = Modifier.padding(top = 8.dp),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = AppTheme.bg,
+                    color = CardInk,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
                     stringResource(id = R.string.thanks_for_building_the_new_internet_with_us),
                     style = MaterialTheme.typography.headlineLarge,
-                    color = AppTheme.bg
+                    color = CardInk
                 )
             } else {
                 Text(
                     stringResource(id = R.string.payment_received_title),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = AppTheme.bg
+                    color = CardInk
                 )
                 PlanAccountNameLine(
                     name = planAccountName,
                     modifier = Modifier.padding(top = 8.dp),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = AppTheme.bg,
+                    color = CardInk,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
                     stringResource(id = R.string.payment_confirmation_processing),
                     style = MaterialTheme.typography.headlineLarge,
-                    color = AppTheme.bg
+                    color = CardInk
                 )
             }
 
@@ -99,7 +102,7 @@ fun PlanUpgradedOverlay(
                     onDismiss()
                 },
                 style = ButtonStyle.OUTLINE,
-                borderColor = AppTheme.bg
+                borderColor = CardInk
             ) { buttonTextStyle ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -108,7 +111,7 @@ fun PlanUpgradedOverlay(
                     Text(
                         stringResource(id = R.string.close),
                         style = buttonTextStyle,
-                        color = AppTheme.bg
+                        color = CardInk
                     )
                 }
             }

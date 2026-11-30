@@ -20,6 +20,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.tunport.vpn.R
 import com.tunport.vpn.ui.theme.AppTheme
+import com.tunport.vpn.ui.theme.Black
 
 @Composable
 fun OverlayContent(
@@ -49,7 +50,11 @@ fun OverlayContent(
             Icon(
                 painter = painterResource(id = R.drawable.globe_filled),
                 contentDescription = null,
-                tint = AppTheme.bg
+                // the card's own fixed ink: the celebration cards keep their
+                // fixed yellow on either palette, so the mark on them stays the
+                // fixed near-black instead of the theme's page ground, which
+                // turns near-white and vanishes on the light palette
+                tint = Black
             )
 
             Spacer(modifier = Modifier.height(24.dp))

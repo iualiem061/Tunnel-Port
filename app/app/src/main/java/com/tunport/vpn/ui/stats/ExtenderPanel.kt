@@ -27,10 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.tunport.vpn.R
 import com.tunport.vpn.ui.connect.EXTENDER_RING_STROKE_DP
 import com.tunport.vpn.ui.connect.extenderColorArgb
-import com.tunport.vpn.ui.theme.Green
-import com.tunport.vpn.ui.theme.Red
 
-import com.tunport.vpn.ui.theme.Yellow
 import com.tunport.vpn.ui.theme.AppTheme
 
 /**
@@ -92,11 +89,16 @@ fun ExtenderGossipUi.labelResId(): Int = when (this) {
     ExtenderGossipUi.DISCONNECTED -> R.string.disconnected
 }
 
-/** The status dot color of a gossip state: green, yellow, red (K4). */
+/**
+ * The status dot color of a gossip state (K4), in the running theme's own
+ * tones: the pale constants washed out on the light palette, so the dot
+ * resolves through the theme and holds its contrast on either one.
+ */
+@Composable
 fun ExtenderGossipUi.dotColor(): Color = when (this) {
-    ExtenderGossipUi.CONNECTED -> Green
-    ExtenderGossipUi.CONNECTING -> Yellow
-    ExtenderGossipUi.DISCONNECTED -> Red
+    ExtenderGossipUi.CONNECTED -> AppTheme.success
+    ExtenderGossipUi.CONNECTING -> AppTheme.warning
+    ExtenderGossipUi.DISCONNECTED -> AppTheme.danger
 }
 
 /**
@@ -204,8 +206,11 @@ fun ExtenderPanel(
                 modifier = Modifier.width(LABEL_WIDTH),
             )
 
+            // the dot's color resolves here, in composition: the Canvas below
+            // is a draw phase, not a composable one
+            val gossipDotColor = panel.gossip.dotColor()
             Canvas(modifier = Modifier.size(STATUS_DOT_SIZE)) {
-                drawCircle(color = panel.gossip.dotColor(), radius = size.minDimension / 2f)
+                drawCircle(color = gossipDotColor, radius = size.minDimension / 2f)
             }
 
             Spacer(modifier = Modifier.width(6.dp))

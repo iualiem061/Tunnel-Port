@@ -46,8 +46,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.tunport.vpn.ui.POST_LOGIN_WELCOME_ENTER_TAG
 
+import com.tunport.vpn.ui.theme.Black
 import com.tunport.vpn.ui.theme.Yellow
-import com.tunport.vpn.ui.theme.AppTheme
+
+/**
+ * The ink every word and stroke on the pale-yellow celebration cards reads
+ * in: the card keeps its own fixed yellow on either palette, so its ink is a
+ * fixed near-black too — the dark theme's page ground, which the card has
+ * always carried, and a proper contrast on the light one (custom build).
+ */
+private val YellowCardInk = Black
 
 @Composable
 fun WelcomeAnimatedMainOverlay(
@@ -143,12 +151,12 @@ fun WelcomeAnimatedMainOverlay(
                         Text(
                             stringResource(id = R.string.nicely_done),
                             style = MaterialTheme.typography.headlineMedium,
-                            color = AppTheme.bg
+                            color = YellowCardInk
                         )
                         Text(
                             stringResource(id = R.string.step_in),
                             style = MaterialTheme.typography.headlineLarge,
-                            color = AppTheme.bg
+                            color = YellowCardInk
                         )
                         Spacer(modifier = Modifier.height(48.dp))
 
@@ -157,7 +165,7 @@ fun WelcomeAnimatedMainOverlay(
                                 close()
                             },
                             style = ButtonStyle.OUTLINE,
-                            borderColor = AppTheme.bg,
+                            borderColor = YellowCardInk,
                             modifier = Modifier.testTag(POST_LOGIN_WELCOME_ENTER_TAG),
                         ) { buttonTextStyle ->
                             Row(
@@ -168,7 +176,7 @@ fun WelcomeAnimatedMainOverlay(
                                 Text(
                                     stringResource(id = R.string.enter),
                                     style = buttonTextStyle,
-                                    color = AppTheme.bg
+                                    color = YellowCardInk
                                 )
                             }
                         }

@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.tunport.vpn.R
 
 import com.tunport.vpn.ui.theme.TunPortTheme
-import com.tunport.vpn.ui.theme.Yellow
 import com.tunport.vpn.ui.theme.AppTheme
 
 @Composable
@@ -44,7 +43,9 @@ fun FetchLocationsError(
         Icon(
             imageVector = Icons.Filled.Warning,
             contentDescription = null,
-            tint = Yellow
+            // the theme's warning tone, not the pale dark-theme constant: it
+            // keeps its contrast on the light palette too
+            tint = AppTheme.warning
         )
 
         Spacer(modifier = Modifier.width(16.dp))

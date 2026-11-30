@@ -60,10 +60,16 @@ import com.tunport.vpn.ui.theme.TunPortTheme
 
 /**
  * One location row, laid out as a roomy two-line card (custom build): the
- * flag on the left spans both lines, the name reads alone on the first line,
- * and the whole second line carries the meta — the server count, the scope's
- * marks, the measured-quality badge — so nothing crowds the name and every
- * row reads the same rhythm top to bottom.
+ * flag on the left spans both lines, the name reads alone on the first line
+ * with the selected check snug beside it, and the second line carries the
+ * meta — the server count and the scope's marks.
+ *
+ * The measured answer gets its own rail at the row's end (custom build): the
+ * real ping above, the tier badge under it, both sized by their own content
+ * and right-aligned — so the words never clip on a narrow phone. The layout
+ * rule that keeps every page honest: whatever must stay whole carries no
+ * weight, and whatever may flex does — the name and the count ellipsize, the
+ * rail, the marks and the city button never do.
  *
  * The selected row is told by its border and its check; the check icon keeps
  * the row's one focus stop for the keyboard.
@@ -88,14 +94,13 @@ fun ProviderRow(
     // where the row's entrance and placement animations ride in on
     modifier: Modifier = Modifier,
     // the measured quality of the location, as the badge reads it (custom
-    // build): a tier word in its color, riding beside the check icon
+    // build): a tier word in its color, on the rail under the ping
     qualityLabel: String? = null,
     qualityColor: Color = Color.Unspecified,
     // true while the location's check is away: the badge pulses
     qualityTesting: Boolean = false,
-    // the location's real measured round trip, as the row shows it (custom
-    // build): a small "123 ms" in the ping's own color, beside the badge —
-    // the number the list sorts by
+    // the location's real measured round trip, as the rail shows it (custom
+    // build): the number the list sorts by, in the ping's own color
     pingLabel: String? = null,
     pingColor: Color = Color.Unspecified,
     // opens the country's city-and-IP picker (custom build); the row's own
@@ -106,6 +111,9 @@ fun ProviderRow(
 
     var isFocused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
+
+    // the rail shows itself when there is a measured answer to read
+    val railVisible = pingLabel != null || qualityLabel != null || qualityTesting
 
     ContextMenuBox(items = contextMenuItems) {
         Column(
@@ -174,10 +182,11 @@ fun ProviderRow(
 
                 Spacer(modifier = Modifier.width(12.dp))
 
+                // the words: name and count, the row's flexing side
                 Column(
                     modifier = Modifier.weight(1f),
                 ) {
-                    // line one: the name, alone
+                    // line one: the name, with the check snug beside it
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -185,7 +194,10 @@ fun ProviderRow(
                             location,
                             style = MaterialTheme.typography.bodyLarge,
                             overflow = TextOverflow.Ellipsis,
-                            maxLines = 1,
+                            // a name longer than the room it has wraps to a
+                            // second line before it ever clips — nothing is
+                            // cut, the row simply grows
+                            maxLines = 2,
                             modifier = Modifier
                                 .padding(end = 8.dp)
                                 .weight(1f, fill = false),
@@ -200,10 +212,10 @@ fun ProviderRow(
                         }
                     }
 
-                    // line two: the meta, one quiet run
+                    // line two: the count and the scope's marks, one quiet run
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (providerCount != null && providerCount > 0) {
                             Text(
@@ -216,6 +228,7 @@ fun ProviderRow(
                                 color = AppTheme.textMuted,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
                         }
 
@@ -236,36 +249,48 @@ fun ProviderRow(
                                 modifier = Modifier.size(14.dp),
                             )
                         }
+                    }
+                }
 
-                        if (pingLabel != null || qualityLabel != null || qualityTesting) {
-                            Spacer(modifier = Modifier.weight(1f))
+                // the measured rail (custom build): the real ping above, the
+                // tier badge under — both intrinsic, so neither ever clips;
+                // only a row with an answer carries one
+                if (railVisible) {
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(
+                        horizontalAlignment = Alignment.End,
+                    ) {
+                        if (pingLabel != null) {
+                            Text(
+                                pingLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = pingColor,
+                                maxLines = 1,
+                            )
+                        }
+                        if (qualityLabel != null || qualityTesting) {
                             if (pingLabel != null) {
-                                Text(
-                                    pingLabel,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = pingColor,
-                                    maxLines = 1,
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
+                                Spacer(modifier = Modifier.height(3.dp))
                             }
-                            if (qualityLabel != null || qualityTesting) {
-                                LocationQualityBadge(
-                                    label = qualityLabel,
-                                    color = qualityColor,
-                                    testing = qualityTesting,
-                                )
-                            }
+                            LocationQualityBadge(
+                                label = qualityLabel,
+                                color = qualityColor,
+                                testing = qualityTesting,
+                            )
                         }
                     }
                 }
 
-                // the country's city-and-IP picker, at the row's end
+                // the country's city-and-IP picker, at the row's end: a real
+                // round button — its own tinted ground and centered glyph,
+                // reading as a button on either palette
                 if (onPickCity != null) {
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
                     Box(
                         modifier = Modifier
                             .size(38.dp)
                             .clip(RoundedCornerShape(50))
+                            .background(AppTheme.accentAlt.copy(alpha = 0.12f))
                             .bouncyClick { onPickCity() },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -273,7 +298,7 @@ fun ProviderRow(
                             imageVector = Icons.Filled.LocationCity,
                             contentDescription = pickCityLabel.ifBlank { null },
                             tint = AppTheme.accentAlt,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(19.dp),
                         )
                     }
                 }
@@ -415,6 +440,28 @@ private fun ProviderRowUnstablePreview() {
             isSelected = false,
             isStable = false,
             isStrongPrivacy = false
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ProviderRowMeasuredPreview() {
+    TunPortTheme {
+        ProviderRow(
+            location = "United Arab Emirates",
+            providerCount = 14,
+            onClick = {},
+            color = Color.Gray,
+            isSelected = true,
+            isStable = false,
+            isStrongPrivacy = true,
+            qualityLabel = "Busy",
+            qualityColor = AppTheme.danger,
+            pingLabel = "300 ms",
+            pingColor = AppTheme.danger,
+            onPickCity = {},
+            pickCityLabel = "Choose a city",
         )
     }
 }

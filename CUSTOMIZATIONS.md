@@ -310,6 +310,37 @@ its own versioning. The changes below were applied on top of upstream
     sweep also starts on its own the first time the list opens with
     countries and nothing measured (once per process), so the list reads
     "ordered by the real ping" without finding the test button first.
+37. **The original launcher icon back (v2026.11.30-5)** — the launch icon is
+    the upstream artwork again: the adaptive foreground and background, the
+    legacy launcher bitmaps, the TV banner and the Play-store art are all
+    restored from upstream, with only the Android 13+ monochrome layer
+    regenerated as that same art's silhouette so themed icons keep working.
+    No other artwork changed: the in-app paintings, masks and marks are the
+    ones the app always had.
+38. **No compressed words, on any page (v2026.11.30-5)** — a layout rule the
+    row now embodies on purpose: whatever must stay whole (the measured
+    rail, the badges, the marks, the city button) carries no weight, and
+    whatever may flex does. On the location row the ping and the tier badge
+    moved into their own right rail sized by their content — the tier word
+    reads whole instead of clipping to «Bus» or «E» — while the country
+    name and the provider count flex and wrap before they ever clip. The
+    city picker's button gained its own round tinted ground so it reads as
+    a button on either palette, and the smart-pick note wraps instead of
+    being cut mid-sentence.
+39. **The yellow that survived daylight (v2026.11.30-5)** — every pale
+    dark-theme yellow is now theme-aware or carries fixed ink: the
+    seed-phrase warning, the insecure-endpoint and API-key warnings and the
+    locations error icon read the theme's deep light-mode amber; the
+    celebration cards (Nicely done, transfer submitted, onboarding) keep
+    their fixed yellow but their words, strokes and globe now read in the
+    fixed near-black ink, so they hold contrast on the light palette too.
+    The provide-indicator dots, the extender gossip dot and the connect
+    celebration's pale-yellow point resolve through the theme the same way.
+40. **The welcome reveal's corners (v2026.11.30-5)** — the artwork reveal
+    animation after a fresh account paints its mask's corner wedges in the
+    page's own background color (the same tint the connect button's mask
+    took in the last round), so the animation no longer shows black
+    scalloped corners on the light palette.
 
 ## Build
 

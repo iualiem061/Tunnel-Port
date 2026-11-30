@@ -17,8 +17,11 @@ import com.tunport.vpn.ui.components.ButtonStyle
 import com.tunport.vpn.ui.components.URButton
 
 import com.tunport.vpn.ui.theme.TunPortTheme
+import com.tunport.vpn.ui.theme.Black
 import com.tunport.vpn.ui.theme.Yellow
-import com.tunport.vpn.ui.theme.AppTheme
+
+/** the fixed ink of the fixed pale-yellow card, either palette */
+private val YellowCardInk = Black
 
 /**
  * This overlay is deprecated
@@ -38,7 +41,7 @@ fun TransferSubmittedOverlay(
             Text(
                 stringResource(id = R.string.transfer_submitted),
                 style = MaterialTheme.typography.headlineLarge,
-                color = AppTheme.bg
+                color = YellowCardInk
             )
     
             Spacer(modifier = Modifier.height(24.dp))
@@ -46,7 +49,7 @@ fun TransferSubmittedOverlay(
             Text(
                 stringResource(id = R.string.transfer_submitted_details),
                 style = MaterialTheme.typography.bodyLarge,
-                color = AppTheme.bg
+                color = YellowCardInk
             )
 
             Spacer(modifier = Modifier.height(128.dp))
@@ -56,7 +59,7 @@ fun TransferSubmittedOverlay(
                     onDismiss()
                 },
                 style = ButtonStyle.OUTLINE,
-                borderColor = AppTheme.bg
+                borderColor = YellowCardInk
             ) { buttonTextStyle ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -65,7 +68,7 @@ fun TransferSubmittedOverlay(
                     Text(
                         stringResource(id = R.string.close),
                         style = buttonTextStyle,
-                        color = AppTheme.bg
+                        color = YellowCardInk
                     )
                 }
             }

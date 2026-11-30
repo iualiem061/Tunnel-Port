@@ -36,7 +36,6 @@ import com.tunport.vpn.ui.components.openSupportUri
 import com.tunport.vpn.ui.components.supportLinkSpans
 import com.tunport.vpn.ui.theme.Pink
 
-import com.tunport.vpn.ui.theme.Yellow
 import com.tunport.vpn.ui.theme.AppTheme
 
 @Composable

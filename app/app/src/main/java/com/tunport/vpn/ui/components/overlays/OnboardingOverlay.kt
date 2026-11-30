@@ -27,8 +27,16 @@ import com.tunport.vpn.ui.components.ButtonStyle
 import com.tunport.vpn.ui.components.URButton
 
 import com.tunport.vpn.ui.theme.TunPortTheme
+import com.tunport.vpn.ui.theme.Black
 import com.tunport.vpn.ui.theme.Yellow
-import com.tunport.vpn.ui.theme.AppTheme
+
+/**
+ * The ink of the words on the fixed pale-yellow card: the card never changes
+ * with the theme, so its ink is the fixed near-black the dark palette's page
+ * ground always was — proper contrast on the light palette too (custom
+ * build).
+ */
+private val YellowCardInk = Black
 
 @Composable
 fun OnboardingOverlay() {
@@ -60,7 +68,7 @@ fun OnboardingOverlay() {
                 Text(
                     stringResource(id = R.string.nicely_done),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = AppTheme.bg
+                    color = YellowCardInk
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -68,7 +76,7 @@ fun OnboardingOverlay() {
                 Text(
                     stringResource(id = R.string.step_in),
                     style = MaterialTheme.typography.headlineLarge,
-                    color = AppTheme.bg
+                    color = YellowCardInk
                 )
 
                 Spacer(modifier = Modifier.height(128.dp))
@@ -79,7 +87,7 @@ fun OnboardingOverlay() {
                         // todo - animate out
                     },
                     style = ButtonStyle.OUTLINE,
-                    borderColor = AppTheme.bg
+                    borderColor = YellowCardInk
                 ) { buttonTextStyle ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -88,7 +96,7 @@ fun OnboardingOverlay() {
                         Text(
                             stringResource(id = R.string.enter),
                             style = buttonTextStyle,
-                            color = AppTheme.bg
+                            color = YellowCardInk
                         )
                     }
                 }

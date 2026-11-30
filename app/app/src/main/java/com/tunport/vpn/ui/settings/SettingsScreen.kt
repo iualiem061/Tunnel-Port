@@ -117,6 +117,8 @@ import com.tunport.vpn.ui.Route
 import com.tunport.vpn.ui.components.ButtonStyle
 import com.tunport.vpn.ui.components.URButton
 import com.tunport.vpn.ui.shared.models.ProvideControlMode
+import com.tunport.vpn.ui.shared.models.provideIndicatorDotColor
+import com.tunport.vpn.ui.shared.models.provideIndicatorRingColor
 import com.tunport.vpn.ui.shared.models.ProvidePowerMode
 import com.tunport.vpn.ui.shared.viewmodels.OverlayViewModel
 import com.tunport.vpn.ui.shared.viewmodels.Plan
@@ -294,8 +296,14 @@ fun SettingsScreen(
         authCode = authCode,
         isCreatingAuthCode = settingsViewModel.isCreatingAuthCode.collectAsState().value,
         setDisplayAuthCodeDialog = settingsViewModel.setIsPresentingAuthCodeDialog,
-        provideIndicatorColor = settingsViewModel.provideIndicatorColor,
-        provideIndicatorRingColor = settingsViewModel.provideIndicatorRingColor,
+        provideIndicatorColor = provideIndicatorDotColor(
+            settingsViewModel.provideMode.collectAsState().value,
+            settingsViewModel.providePaused.collectAsState().value,
+        ),
+        provideIndicatorRingColor = provideIndicatorRingColor(
+            settingsViewModel.provideMode.collectAsState().value,
+            settingsViewModel.providePaused.collectAsState().value,
+        ),
         authMethods = authMethods,
         onRemoveAuthMethod = { method -> pendingRemoveMethod = method },
         onAddAuthMethodClick = { presentAddAuthSheet = true },

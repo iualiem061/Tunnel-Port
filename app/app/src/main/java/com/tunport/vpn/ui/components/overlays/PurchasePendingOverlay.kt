@@ -18,7 +18,10 @@ import com.tunport.vpn.ui.components.URButton
 
 import com.tunport.vpn.ui.theme.Pink
 import com.tunport.vpn.ui.theme.TunPortTheme
-import com.tunport.vpn.ui.theme.AppTheme
+import com.tunport.vpn.ui.theme.Black
+
+/** the fixed ink of the fixed-color card: near-black on either palette (custom build) */
+private val CardInk = Black
 
 /**
  * Shown when Google Play accepted a purchase but has not completed it -- it is waiting
@@ -48,13 +51,13 @@ fun PurchasePendingOverlay(
             Text(
                 stringResource(id = R.string.purchase_pending_title),
                 style = MaterialTheme.typography.headlineMedium,
-                color = AppTheme.bg
+                color = CardInk
             )
 
             Text(
                 stringResource(id = R.string.purchase_pending_body),
                 style = MaterialTheme.typography.headlineLarge,
-                color = AppTheme.bg
+                color = CardInk
             )
             Spacer(modifier = Modifier.height(128.dp))
             URButton(
@@ -62,7 +65,7 @@ fun PurchasePendingOverlay(
                     onDismiss()
                 },
                 style = ButtonStyle.OUTLINE,
-                borderColor = AppTheme.bg
+                borderColor = CardInk
             ) { buttonTextStyle ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -71,7 +74,7 @@ fun PurchasePendingOverlay(
                     Text(
                         stringResource(id = R.string.got_it),
                         style = buttonTextStyle,
-                        color = AppTheme.bg
+                        color = CardInk
                     )
                 }
             }

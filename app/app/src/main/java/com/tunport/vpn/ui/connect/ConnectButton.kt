@@ -59,7 +59,9 @@ import com.tunport.vpn.R
 import com.tunport.vpn.ui.components.focusRing
 import com.tunport.vpn.ui.shared.models.ConnectStatus
 
+import com.tunport.vpn.ui.theme.Green
 import com.tunport.vpn.ui.theme.Red
+import com.tunport.vpn.ui.theme.Yellow
 
 import com.tunport.vpn.ui.theme.TunPortTheme
 import com.tunport.vpn.ui.theme.ppNeueBitBold
@@ -358,6 +360,14 @@ fun GridCanvas(
     val padding = CONNECT_GRID_POINT_PADDING_PX
     var currentStatus by remember { mutableStateOf<ConnectStatus?>(null) }
     val animatedPoints = remember { mutableStateMapOf<Id, AnimatedProviderGridPoint>() }
+
+    // the celebration dots' baked constants read through the running theme
+    // (custom build): resolved here in composition, consumed by the Canvas's
+    // draw phase below, so the pale yellow dot keeps its contrast on the
+    // light palette's face too
+    val successPointWarning = AppTheme.warning
+    val successPointSuccess = AppTheme.success
+    val successPointDanger = AppTheme.danger
 
     LaunchedEffect(updatedStatus) {
 
@@ -703,10 +713,20 @@ fun GridCanvas(
                         )
                     }
 
-                    // the overlaying big dots on connection success
+                    // the overlaying big dots on connection success. Their
+                    // colors are baked against the dark palette's constants,
+                    // so the pale yellow one washes out on the light palette's
+                    // face: each dot reads through the theme's own tone here,
+                    // resolved in composition (this Canvas is a draw phase)
                     animatedSuccessPoints.forEach { point ->
+                        val themed = when (point.color) {
+                            Yellow -> successPointWarning
+                            Green -> successPointSuccess
+                            Red -> successPointDanger
+                            else -> point.color
+                        }
                         drawCircle(
-                            color = point.color,
+                            color = themed,
                             radius = point.radius,
                             center = point.center.value
                         )

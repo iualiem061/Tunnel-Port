@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
@@ -22,11 +21,8 @@ import com.tunport.vpn.ForegroundDeviceControllerOwner
 import com.tunport.vpn.ProvidePauseState
 import com.tunport.vpn.TAG
 import com.tunport.vpn.ui.shared.models.ProvideControlMode
-import com.tunport.vpn.ui.shared.models.provideIndicatorDotColorFor
-import com.tunport.vpn.ui.shared.models.provideIndicatorRingColorFor
 import com.tunport.vpn.ui.shared.models.ProvideNetworkMode
 import com.tunport.vpn.ui.shared.models.ProvidePowerMode
-import com.tunport.vpn.ui.theme.Green
 import com.tunport.vpn.ui.theme.Red
 import com.tunport.vpn.ui.theme.Yellow
 import com.bringyour.sdk.AccountPreferencesViewController
@@ -601,16 +597,6 @@ class SettingsViewModel @Inject constructor(
         }
         sub?.let { subs.add(it) }
     }
-
-    // the indicator encodes the live effective provide tier (apple parity):
-    // Network provide (incl. Auto while idle) = solid green dot; Public
-    // provide = green dot + outer green ring (yellow while paused, which
-    // stops public only); not providing = red dot, no ring
-    val provideIndicatorColor: Color
-        get() = provideIndicatorDotColorFor(provideMode.value, providePaused.value)
-
-    val provideIndicatorRingColor: Color?
-        get() = provideIndicatorRingColorFor(provideMode.value, providePaused.value)
 
     init {
         provideControlMode = deviceManager.provideControlMode

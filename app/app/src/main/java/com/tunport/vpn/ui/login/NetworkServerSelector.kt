@@ -49,7 +49,6 @@ import com.tunport.vpn.ui.components.URTextInput
 import com.tunport.vpn.ui.settings.VlessSettingsDialog
 import com.tunport.vpn.ui.theme.BlueMedium
 
-import com.tunport.vpn.ui.theme.Yellow
 import com.bringyour.sdk.Sdk
 import com.tunport.vpn.ui.theme.AppTheme
 
@@ -417,7 +416,9 @@ private fun NetworkApiDialog(
                 Text(
                     text = stringResource(id = R.string.network_api_insecure_warning),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Yellow
+                    // the theme's warning tone holds its contrast on the light
+                    // palette too (the pale constant washed out on it)
+                    color = AppTheme.warning
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }

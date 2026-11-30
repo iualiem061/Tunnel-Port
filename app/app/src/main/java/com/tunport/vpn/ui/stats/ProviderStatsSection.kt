@@ -27,6 +27,8 @@ import com.tunport.vpn.R
 import com.tunport.vpn.ui.Route
 import com.tunport.vpn.ui.components.ProvideModeRow
 import com.tunport.vpn.ui.shared.models.ProvideControlMode
+import com.tunport.vpn.ui.shared.models.provideIndicatorDotColor
+import com.tunport.vpn.ui.shared.models.provideIndicatorRingColor
 import com.tunport.vpn.ui.theme.Red
 import com.tunport.vpn.ui.theme.MutedCoral
 import com.tunport.vpn.ui.theme.AppTheme
@@ -90,8 +92,16 @@ fun ProviderStatsSection(
         // section's tap.
         ProvideModeRow(
             mode = throughputViewModel.provideControlMode,
-            dotColor = throughputViewModel.provideIndicatorColor,
-            ringColor = throughputViewModel.provideIndicatorRingColor,
+            // the theme's own tones for the dots: the pale constants washed
+            // out on the light palette (custom build)
+            dotColor = provideIndicatorDotColor(
+                throughputViewModel.provideMode,
+                throughputViewModel.providePaused,
+            ),
+            ringColor = provideIndicatorRingColor(
+                throughputViewModel.provideMode,
+                throughputViewModel.providePaused,
+            ),
             onClick = { navController.navigate(Route.Settings) }
         )
 

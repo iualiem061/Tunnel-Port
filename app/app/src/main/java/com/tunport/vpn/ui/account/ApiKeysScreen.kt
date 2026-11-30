@@ -98,7 +98,6 @@ import com.tunport.vpn.ui.theme.Pink
 import com.tunport.vpn.ui.theme.Red
 
 import com.tunport.vpn.ui.theme.TopBarTitleTextStyle
-import com.tunport.vpn.ui.theme.Yellow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.tunport.vpn.ui.theme.AppTheme
@@ -700,7 +699,9 @@ private fun ApiKeysCreatedDialog(
                 Text(
                     stringResource(id = R.string.api_keys_created_warning),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Yellow
+                    // the theme's warning tone holds its contrast on the light
+                    // palette too (the pale constant washed out on it)
+                    color = AppTheme.warning
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))

@@ -18,7 +18,10 @@ import com.tunport.vpn.ui.components.URButton
 
 import com.tunport.vpn.ui.theme.Pink
 import com.tunport.vpn.ui.theme.TunPortTheme
-import com.tunport.vpn.ui.theme.AppTheme
+import com.tunport.vpn.ui.theme.Black
+
+/** the fixed ink of the fixed-color card: near-black on either palette (custom build) */
+private val CardInk = Black
 
 @Composable
 fun FeedbackSubmittedOverlay(
@@ -36,13 +39,13 @@ fun FeedbackSubmittedOverlay(
             Text(
                 stringResource(id = R.string.feedback_submitted),
                 style = MaterialTheme.typography.headlineMedium,
-                color = AppTheme.bg
+                color = CardInk
             )
 
             Text(
                 stringResource(id = R.string.thanks_for_the_feedback),
                 style = MaterialTheme.typography.headlineLarge,
-                color = AppTheme.bg
+                color = CardInk
             )
             Spacer(modifier = Modifier.height(128.dp))
             URButton(
@@ -50,7 +53,7 @@ fun FeedbackSubmittedOverlay(
                     onDismiss()
                 },
                 style = ButtonStyle.OUTLINE,
-                borderColor = AppTheme.bg
+                borderColor = CardInk
             ) { buttonTextStyle ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -59,7 +62,7 @@ fun FeedbackSubmittedOverlay(
                     Text(
                         stringResource(id = R.string.close),
                         style = buttonTextStyle,
-                        color = AppTheme.bg
+                        color = CardInk
                     )
                 }
             }

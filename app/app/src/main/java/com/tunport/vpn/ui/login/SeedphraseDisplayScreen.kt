@@ -59,8 +59,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.size
 
-import com.tunport.vpn.ui.theme.Yellow
 import com.tunport.vpn.ui.theme.AppTheme
+// no static Yellow import anymore: the warning text reads the theme's own
+// warning tone, which keeps its contrast on the light palette too
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -149,7 +150,10 @@ fun SeedphraseDisplayScreen(
                     stringResource(id = R.string.seedphrase_only_time),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                     textAlign = TextAlign.Center,
-                    color = Yellow,
+                    // the theme's warning tone: bright on the dark palette, a
+                    // deep amber on the light one, so the security warning is
+                    // never washed out
+                    color = AppTheme.warning,
                     modifier = Modifier.fillMaxWidth()
                 )
 

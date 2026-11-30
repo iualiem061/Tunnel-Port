@@ -34,6 +34,7 @@ import com.tunport.vpn.ui.components.referral.rememberReducedMotion
 import com.tunport.vpn.ui.theme.Pink
 import com.tunport.vpn.ui.theme.ProGold
 import com.tunport.vpn.ui.theme.ProGoldLight
+import com.tunport.vpn.ui.theme.ReferralGoldInk
 import com.tunport.vpn.ui.theme.TopBarTitleTextStyle
 import com.tunport.vpn.ui.theme.AppTheme
 
@@ -132,7 +133,10 @@ fun BestValuePill(
     ) {
         Text(
             stringResource(id = R.string.best_value),
-            color = AppTheme.bg,
+            // the fixed ink the site itself uses on gold surfaces: the pill's
+            // gradient is the same on either palette, so the theme's page
+            // ground (near-white on the light one) would wash the word out
+            color = ReferralGoldInk,
             style = TopBarTitleTextStyle
         )
     }

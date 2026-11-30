@@ -12,11 +12,8 @@ import androidx.lifecycle.viewModelScope
 import com.tunport.vpn.DeviceManager
 import com.tunport.vpn.ProvidePauseReason
 import com.tunport.vpn.ProvidePauseState
-import androidx.compose.ui.graphics.Color
 import com.tunport.vpn.ui.shared.models.ProvideControlMode
 import com.tunport.vpn.ui.shared.models.ProvideNetworkMode
-import com.tunport.vpn.ui.shared.models.provideIndicatorDotColorFor
-import com.tunport.vpn.ui.shared.models.provideIndicatorRingColorFor
 import com.bringyour.sdk.Sdk
 import com.tunport.vpn.ForegroundDeviceControllerOwner
 import com.bringyour.sdk.ContractViewController
@@ -250,10 +247,6 @@ class ThroughputViewModel @Inject constructor(
      */
     var providePauseReason by mutableStateOf(ProvidePauseReason.NONE)
         private set
-    val provideIndicatorColor: Color
-        get() = provideIndicatorDotColorFor(provideMode, providePaused)
-    val provideIndicatorRingColor: Color?
-        get() = provideIndicatorRingColorFor(provideMode, providePaused)
 
     /**
      * Why the provider may get no traffic, from the live provide state and

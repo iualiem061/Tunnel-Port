@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -163,7 +164,12 @@ fun WelcomeAnimatedOverlayLogin() {
                     modifier = Modifier
                         .size(baseImageSize)
                         .scale(scale)
-                        .align(Alignment.Center)
+                        .align(Alignment.Center),
+                    // the mask's own corner wedges are painted a fixed near-black:
+                    // tint them to the page's background so they melt into the
+                    // bars on either palette (the connect button's mask fix,
+                    // applied to this reveal animation too)
+                    colorFilter = ColorFilter.tint(AppTheme.bg),
                 )
 
             }

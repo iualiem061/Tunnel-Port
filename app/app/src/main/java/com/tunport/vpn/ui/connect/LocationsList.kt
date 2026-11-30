@@ -200,16 +200,16 @@ fun LocationsList(
     // so the plain helper below takes the color, not the theme
     val failedBadgeColor = AppTheme.textMuted
 
-    // one row's badge parts off its measured state: the label and its color
-    // (composable: the tier color reads the running theme)
+    // one row's badge parts off its measured state: the tier word alone and
+    // its color (composable: the tier color reads the running theme). The
+    // word rides the row's measured rail, so it stays short — the full
+    // «word · speed» badge is the city picker's, where there is room for it
     @Composable
     fun badgeParts(state: LocationQualityState): Pair<String?, Color> = when (state) {
         is LocationQualityState.Measured -> {
-            locationTierLabel(
-                tier = state.quality.bestTier,
-                bestMbps = state.quality.bestMbps,
-                word = { key -> resolvedTierWords[key] ?: key },
-            ) to locationTierColor(state.quality.bestTier)
+            val word = resolvedTierWords[locationTierLabelKey(state.quality.bestTier)]
+                ?: locationTierLabelKey(state.quality.bestTier)
+            word to locationTierColor(state.quality.bestTier)
         }
         is LocationQualityState.Failed -> unknownQualityLabel to failedBadgeColor
         else -> null to Color.Unspecified
@@ -557,7 +557,7 @@ private fun SmartRecommendRow(
                 Text(
                     stringResource(id = R.string.smart_recommend_title),
                     style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
                 Text(
@@ -571,7 +571,9 @@ private fun SmartRecommendRow(
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = AppTheme.textMuted,
-                    maxLines = 1,
+                    // the note wraps to a second line on a narrow phone
+                    // instead of being cut mid-sentence — nothing compressed
+                    maxLines = 2,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
