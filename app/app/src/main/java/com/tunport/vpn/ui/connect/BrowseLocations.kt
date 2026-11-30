@@ -251,24 +251,14 @@ fun BrowseLocations(
  * The button that measures every country's real quality (custom build): the
  * network-check glyph (the system's own latency mark, a wifi pulse with a
  * check) turns pink and pulses while the sweep is away, and lands with the
- * app's bounce on a tap.
+ * app's bounce on a tap. The pulse transition only exists while the sweep
+ * runs — an idle screen animates nothing (battery).
  */
 @Composable
 private fun LocationsQualityTestButton(
     running: Boolean,
     onTest: () -> Unit,
 ) {
-    val pulse = rememberInfiniteTransition(label = "qualityTestPulse")
-    val tintAlpha by pulse.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 700),
-            RepeatMode.Reverse,
-        ),
-        label = "qualityTestTint",
-    )
-
     Box(
         modifier = Modifier
             .size(40.dp)
@@ -276,39 +266,45 @@ private fun LocationsQualityTestButton(
             .bouncyClick { onTest() },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = Icons.Filled.NetworkCheck,
-            contentDescription = stringResource(id = R.string.quality_test_all),
-            tint = if (running) {
-                AppTheme.accent.copy(alpha = tintAlpha)
-            } else {
-                AppTheme.textMuted
-            },
-            modifier = Modifier.size(22.dp),
-        )
+        if (running) {
+            val pulse = rememberInfiniteTransition(label = "qualityTestPulse")
+            val tintAlpha by pulse.animateFloat(
+                initialValue = 0.45f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 700),
+                    RepeatMode.Reverse,
+                ),
+                label = "qualityTestTint",
+            )
+            Icon(
+                imageVector = Icons.Filled.NetworkCheck,
+                contentDescription = stringResource(id = R.string.quality_test_all),
+                tint = AppTheme.accent.copy(alpha = tintAlpha),
+                modifier = Modifier.size(22.dp),
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Filled.NetworkCheck,
+                contentDescription = stringResource(id = R.string.quality_test_all),
+                tint = AppTheme.textMuted,
+                modifier = Modifier.size(22.dp),
+            )
+        }
     }
 }
 
 /**
  * The button that asks the network for its locations again: a quiet refresh
  * glyph that spins while a fetch is away, tinted to the app's accent, and
- * lands with the app's bounce on a tap.
+ * lands with the app's bounce on a tap. The spin transition only exists
+ * while a fetch runs — an idle screen animates nothing (battery).
  */
 @Composable
 private fun LocationsRefreshButton(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
 ) {
-    val spin = rememberInfiniteTransition(label = "locationsRefreshSpin")
-    val angle by spin.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 900, easing = LinearEasing),
-        ),
-        label = "locationsRefreshAngle",
-    )
-
     Box(
         modifier = Modifier
             .size(40.dp)
@@ -316,16 +312,34 @@ private fun LocationsRefreshButton(
             .bouncyClick { onRefresh() },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = Icons.Filled.Refresh,
-            contentDescription = stringResource(id = R.string.refresh_servers),
-            tint = if (isRefreshing) AppTheme.accent else AppTheme.textMuted,
-            modifier = Modifier
-                .size(22.dp)
-                .graphicsLayer {
-                    rotationZ = if (isRefreshing) angle else 0f
-                },
-        )
+        if (isRefreshing) {
+            val spin = rememberInfiniteTransition(label = "locationsRefreshSpin")
+            val angle by spin.animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 900, easing = LinearEasing),
+                ),
+                label = "locationsRefreshAngle",
+            )
+            Icon(
+                imageVector = Icons.Filled.Refresh,
+                contentDescription = stringResource(id = R.string.refresh_servers),
+                tint = AppTheme.accent,
+                modifier = Modifier
+                    .size(22.dp)
+                    .graphicsLayer {
+                        rotationZ = angle
+                    },
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Filled.Refresh,
+                contentDescription = stringResource(id = R.string.refresh_servers),
+                tint = AppTheme.textMuted,
+                modifier = Modifier.size(22.dp),
+            )
+        }
     }
 }
 

@@ -32,7 +32,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,7 +53,9 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.tunport.vpn.R
+import com.tunport.vpn.ui.components.ButtonStyle
 import com.tunport.vpn.ui.components.PulseDot
+import com.tunport.vpn.ui.components.URButton
 import com.tunport.vpn.ui.components.RoundedFlag
 import com.tunport.vpn.ui.components.countryDisplayName
 import com.tunport.vpn.ui.components.rememberRoundedCountryFlag
@@ -84,6 +89,7 @@ fun IpCheckScreen(
     val state by viewModel.state.collectAsState()
     val connectStatus by connectViewModel.connectStatus.collectAsState()
     val selectedLocation = connectViewModel.selectedLocation
+    val speedTestState by viewModel.speedTestState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -376,6 +382,175 @@ fun IpCheckScreen(
                                     color = AppTheme.textFaint,
                                 )
                             }
+                        }
+                    }
+                }
+            }
+
+            // ---- the tunnel speed test card (custom build): the tunnel's
+            // real download speed, one bounded burst
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        AppTheme.bgElevated,
+                        RoundedCornerShape(16.dp),
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = AppTheme.border,
+                        shape = RoundedCornerShape(16.dp),
+                    )
+                    .padding(16.dp)
+                    .animateContentSize(
+                        animationSpec = spring(
+                            dampingRatio = 0.9f,
+                            stiffness = Spring.StiffnessMediumLow,
+                        )
+                    )
+                    .entrance(4)
+            ) {
+                Column {
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(id = R.string.speed_test_title),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppTheme.textMuted,
+                        )
+
+                        // the route the last burst traveled, when it answered
+                        val doneState = speedTestState as? SpeedTestState.Done
+                        if (doneState != null) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(
+                                        if (doneState.throughTunnel) {
+                                            AppTheme.success.copy(alpha = 0.14f)
+                                        } else {
+                                            AppTheme.textFaint.copy(alpha = 0.14f)
+                                        }
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                            ) {
+                                Text(
+                                    stringResource(
+                                        id = if (doneState.throughTunnel) {
+                                            R.string.speed_test_route_tunnel
+                                        } else {
+                                            R.string.speed_test_route_direct
+                                        }
+                                    ),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (doneState.throughTunnel) AppTheme.success else AppTheme.textMuted,
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    when (val speedTest = speedTestState) {
+                        is SpeedTestState.Running -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = AppTheme.accent,
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text(
+                                    stringResource(
+                                        id = R.string.speed_test_running,
+                                        SpeedTestMath.megabytesLabel(speedTest.bytesRead),
+                                    ),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = AppTheme.textPrimary,
+                                )
+                            }
+                        }
+
+                        is SpeedTestState.Done -> {
+                            Text(
+                                stringResource(
+                                    id = R.string.speed_test_mbps,
+                                    speedTest.outcome.mbps,
+                                ),
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    textDirection = TextDirection.Ltr,
+                                ),
+                                color = AppTheme.textPrimary,
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                "${SpeedTestMath.megabytesLabel(speedTest.outcome.bytes)} · " +
+                                        SpeedTestMath.secondsLabel(speedTest.outcome.elapsedMillis),
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    textDirection = TextDirection.Ltr,
+                                ),
+                                color = AppTheme.textMuted,
+                            )
+                        }
+
+                        is SpeedTestState.Failed -> {
+                            Text(
+                                stringResource(id = R.string.speed_test_failed),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = AppTheme.textPrimary,
+                            )
+                        }
+
+                        else -> Unit
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        stringResource(id = R.string.speed_test_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AppTheme.textFaint,
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    URButton(
+                        onClick = { viewModel.runSpeedTest() },
+                        style = ButtonStyle.OUTLINE,
+                        borderColor = AppTheme.accentAlt,
+                    ) { textStyle ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Speed,
+                                contentDescription = null,
+                                tint = AppTheme.accentAlt,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                stringResource(
+                                    id = if (speedTestState is SpeedTestState.Done || speedTestState is SpeedTestState.Failed) {
+                                        R.string.speed_test_again
+                                    } else {
+                                        R.string.speed_test_run
+                                    }
+                                ),
+                                style = textStyle.copy(fontSize = textStyle.fontSize * 0.72f),
+                                color = AppTheme.textPrimary,
+                                maxLines = 1,
+                            )
                         }
                     }
                 }

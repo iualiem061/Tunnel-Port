@@ -122,7 +122,9 @@ fun Modifier.entrance(
 /**
  * A status dot that breathes: a slow, quiet pulse of alpha and size, the
  * way a live indicator reads as alive without pulling attention. [pulsing]
- * turns it into a plain solid dot (a settled state).
+ * turns it into a plain solid dot (a settled state) — and the pulse
+ * transition only exists while it breathes, so a settled dot animates
+ * nothing (battery).
  */
 @Composable
 fun PulseDot(
@@ -130,37 +132,43 @@ fun PulseDot(
     size: Dp = 10.dp,
     pulsing: Boolean = true,
 ) {
-    val transition = rememberInfiniteTransition(label = "pulseDot")
-    val alpha by transition.animateFloat(
-        initialValue = 0.55f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 850),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "pulseAlpha",
-    )
-    val scale by transition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1.12f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 850),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "pulseScale",
-    )
-    Box(
-        modifier = Modifier
-            .size(size)
-            .graphicsLayer {
-                val a = if (pulsing) alpha else 1f
-                val s = if (pulsing) scale else 1f
-                this.alpha = a
-                scaleX = s
-                scaleY = s
-            }
-            .background(color, CircleShape),
-    )
+    if (pulsing) {
+        val transition = rememberInfiniteTransition(label = "pulseDot")
+        val alpha by transition.animateFloat(
+            initialValue = 0.55f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 850),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "pulseAlpha",
+        )
+        val scale by transition.animateFloat(
+            initialValue = 0.85f,
+            targetValue = 1.12f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 850),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "pulseScale",
+        )
+        Box(
+            modifier = Modifier
+                .size(size)
+                .graphicsLayer {
+                    this.alpha = alpha
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .background(color, CircleShape),
+        )
+    } else {
+        Box(
+            modifier = Modifier
+                .size(size)
+                .background(color, CircleShape),
+        )
+    }
 }
 
 /**

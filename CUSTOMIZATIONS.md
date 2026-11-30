@@ -372,6 +372,53 @@ its own versioning. The changes below were applied on top of upstream
     answer time. The sweep also yields while a connection is being
     established, so it never competes with the user's own connect.
 
+43. **The locations list is flat again (v2026.11.30-7)** — the rows went
+    card-shaped somewhere along the way (a rounded elevated ground, a border,
+    gaps between boxes); they are the original flat rows again, exactly the
+    list's own look: transparent ground, a quiet tint only while focused,
+    the original 64 dp row height with the original 16 dp gutter, no border,
+    no card. Everything the custom build added stays — the rect flag, the
+    tier badge rail, the city-and-IP picker button, the two-line wrap that
+    never clips a long name — and the smart-pick row reads the same flat
+    way.
+44. **Nothing overlaps, nothing staggers (v2026.11.30-7)** — the city
+    picker's two buttons drew their loading spinner ON TOP of their own
+    words (URButton's processing overlay parks a ring at the label's end);
+    while the check runs the spinner now takes the icon's own slot — a clean
+    swap in place, the words untouched. The exit-IP rows are a proper table
+    now: the name leads every row at the same edge with the recommended
+    mark beside it on the same line, the address under it, the family pill
+    and the speed badge at the row's end — the best IP no longer pushes its
+    column sideways — and the rows stack with one standard step between
+    them.
+45. **Battery: idle screens animate nothing (v2026.11.30-7)** — three
+    infinite animations ran unconditionally while their screens were merely
+    visible: the quality-test button's pulse and the refresh button's spin
+    animated their values even when nothing was running, and PulseDot (the
+    ip check's and the hotspot page's live dot) kept its transition alive
+    even in its settled non-pulsing state. Each now exists only while its
+    state is actually active — a settled screen draws zero animation frames.
+    The quality sweep also runs four countries at a time instead of six,
+    leaving the session headroom for the user's own connect and the radio
+    less simultaneous work.
+46. **The connect keeps the session to itself (v2026.11.30-7)** — every
+    quality query (the sweep, a row's test, the city picker's check, the
+    smart pick) now waits while a connection is being established, not just
+    the sweep: the gate moved into the one function they all call, so a
+    tapped connect never shares its window's first seconds with a burst of
+    ranked-providers requests. The header's network delay now reads the BEST
+    round trip the sweep paid rather than whichever straggler answered last,
+    so concurrent answers no longer inflate the number the page leads with.
+47. **Tunnel speed test (v2026.11.30-7)** — a new card on the ip check tab:
+    one tap downloads a bounded burst (at most 12 MB, at most 8 seconds,
+    whichever ends it first) through the SDK's own direct-socket packet
+    path — the same road the tunnel's traffic rides — and reads the
+    megabits-per-second the wall clock measured, with the megabytes and
+    seconds under it and the route the burst traveled (through the tunnel,
+    or direct while it stands off) told beside the title. The arithmetic is
+    pure and unit-tested (TunnelSpeedTestTest); the burst reports its bytes
+    as they land, and a tap while one runs never stacks another.
+
 ## Build
 
 The target flavor is **github** (the direct APK, no Play services):

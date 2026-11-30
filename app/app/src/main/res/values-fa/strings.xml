@@ -1555,6 +1555,16 @@
     <string name="ip_check_note_tunnel">این خواندن از داخل تونل انجام شده و همان آدرسی است که اینترنت همین حالا از شما می‌بیند.</string>
     <string name="ip_check_direct_title">آی‌پی بدون فیلترشکن</string>
     <string name="ip_check_direct_note">اگر فیلترشکن خاموش بود، آدرس شما همین می‌شد.</string>
+    <!-- Tunnel speed test (custom build) -->
+    <string name="speed_test_title">تست سرعت تانل</string>
+    <string name="speed_test_note">یک دریافت کوتاه از مسیر تانل، سرعت واقعی آن را می‌سنجد — حداکثر ۱۲ مگابایت داده، حداکثر ۸ ثانیه.</string>
+    <string name="speed_test_run">اجرای تست سرعت</string>
+    <string name="speed_test_again">تست دوباره</string>
+    <string name="speed_test_running">در حال دریافت… %1$s</string>
+    <string name="speed_test_mbps">%1$.1f Mbps</string>
+    <string name="speed_test_route_tunnel">از مسیر تانل</string>
+    <string name="speed_test_route_direct">مستقیم، بدون تانل</string>
+    <string name="speed_test_failed">تست انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
     <!-- Hotspot sharing (custom build) -->
     <string name="hotspot_share">اشتراک‌گذاری هات‌اسپات</string>
     <string name="hotspot_share_note">اشتراک‌گذاری فیلترشکن با دستگاه‌های متصل به هات‌اسپات گوشی</string>

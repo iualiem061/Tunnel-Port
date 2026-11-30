@@ -58,6 +58,17 @@ sealed interface IpCheckState {
     data object Unavailable : IpCheckState
 }
 
+/**
+ * The tunnel speed test's state (custom build): quiet, a burst running with
+ * its bytes landing, one finished read, or refused.
+ */
+sealed interface SpeedTestState {
+    data object Idle : SpeedTestState
+    data class Running(val bytesRead: Long) : SpeedTestState
+    data class Done(val outcome: SpeedTestOutcome, val throughTunnel: Boolean) : SpeedTestState
+    data object Failed : SpeedTestState
+}
+
 @HiltViewModel
 class IpCheckViewModel @Inject constructor(
     private val deviceManager: DeviceManager,
@@ -71,6 +82,11 @@ class IpCheckViewModel @Inject constructor(
     private val _state = MutableStateFlow<IpCheckState>(IpCheckState.Loading)
     val state: StateFlow<IpCheckState> = _state.asStateFlow()
 
+    // the tunnel speed test (custom build): one bounded burst, its progress
+    // and its answer
+    private val _speedTestState = MutableStateFlow<SpeedTestState>(SpeedTestState.Idle)
+    val speedTestState: StateFlow<SpeedTestState> = _speedTestState.asStateFlow()
+
     init {
         refresh()
     }
@@ -80,6 +96,33 @@ class IpCheckViewModel @Inject constructor(
         _state.value = IpCheckState.Loading
         viewModelScope.launch(Dispatchers.IO) {
             _state.value = readIpCheckInfo() ?: IpCheckState.Unavailable
+        }
+    }
+
+    /**
+     * Runs the speed test: a bounded download burst through the device's
+     * own packet path — the tunnel while it stands, the ordinary line while
+     * it does not — with the bytes landing as progress. A burst already
+     * running is not stacked on.
+     */
+    fun runSpeedTest() {
+        if (_speedTestState.value is SpeedTestState.Running) return
+        val device = deviceManager.device
+        if (device == null) {
+            _speedTestState.value = SpeedTestState.Failed
+            return
+        }
+        // the route the burst travels: the tunnel carries it while the
+        // connection stands
+        val throughTunnel = device.connectEnabled
+        _speedTestState.value = SpeedTestState.Running(0L)
+        viewModelScope.launch(Dispatchers.IO) {
+            val outcome = runTunnelSpeedTest(device) { bytes ->
+                _speedTestState.value = SpeedTestState.Running(bytes)
+            }
+            _speedTestState.value = outcome?.let {
+                SpeedTestState.Done(it, throughTunnel)
+            } ?: SpeedTestState.Failed
         }
     }
 

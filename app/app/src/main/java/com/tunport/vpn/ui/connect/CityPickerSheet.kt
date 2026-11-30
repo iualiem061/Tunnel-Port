@@ -185,7 +185,9 @@ fun CityPickerSheet(
             )
 
             // the two ways to choose: the smart pick takes the check's best,
-            // the check fills the rows so the user can pick by hand
+            // the check fills the rows so the user can pick by hand. While
+            // the check runs the spinner takes the icon's own slot — a clean
+            // swap in place, never an overlay over the words (custom build).
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -205,18 +207,25 @@ fun CityPickerSheet(
                         }
                     },
                     style = ButtonStyle.PRIMARY,
-                    enabled = checkState !is CityCheckState.Checking,
-                    isProcessing = checkState is CityCheckState.Checking,
                     modifier = Modifier
                         .weight(1f)
                         .entrance(0),
                 ) { textStyle ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Filled.Bolt,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
+                        if (checkState is CityCheckState.Checking) {
+                            CircularProgressIndicator(
+                                strokeWidth = 2.dp,
+                                color = Color.White,
+                                trackColor = Color.Transparent,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.Bolt,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(stringResource(id = R.string.city_picker_smart), style = textStyle, maxLines = 1)
                     }
@@ -225,19 +234,26 @@ fun CityPickerSheet(
                     onClick = { ensureChecked {} },
                     style = ButtonStyle.OUTLINE,
                     borderColor = AppTheme.accentAlt,
-                    enabled = checkState !is CityCheckState.Checking,
-                    isProcessing = checkState is CityCheckState.Checking,
                     modifier = Modifier
                         .weight(1f)
                         .entrance(1),
                 ) { textStyle ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Filled.NetworkCheck,
-                            contentDescription = null,
-                            tint = AppTheme.accentAlt,
-                            modifier = Modifier.size(18.dp),
-                        )
+                        if (checkState is CityCheckState.Checking) {
+                            CircularProgressIndicator(
+                                strokeWidth = 2.dp,
+                                color = AppTheme.accentAlt,
+                                trackColor = Color.Transparent,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Filled.NetworkCheck,
+                                contentDescription = null,
+                                tint = AppTheme.accentAlt,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             stringResource(id = R.string.city_picker_check_best),
@@ -362,7 +378,12 @@ fun CityPickerSheet(
                                     enter = fadeIn() + expandVertically(),
                                     exit = fadeOut() + shrinkVertically(),
                                 ) {
-                                    Column {
+                                    // the exit IPs stack with one standard
+                                    // step between them — a quiet table, the
+                                    // same rhythm on every row
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
                                         row.providers.forEachIndexed { providerIndex, provider ->
                                             ProviderIpRow(
                                                 provider = provider,
@@ -553,9 +574,14 @@ private fun CityRowUi(
     }
 }
 
-/** One exit IP of the check: the recommended mark when it is the country's
- *  best, its measured speed, its address family, and a tap that connects to
- *  it alone. */
+/** One exit IP of the check, one clean row of the sheet's table (custom
+ *  build): every row reads the same way — the name alone on the first line
+ *  with the recommended mark beside it when the network scored this IP the
+ *  country's best, the address under it, and the address family and the
+ *  measured speed at the row's end. The leading column is the same width
+ *  on every row, so the names, the addresses and the pills line up in
+ *  columns down the sheet — nothing staggers, nothing clips. A tap connects
+ *  to exactly this exit. */
 @Composable
 private fun ProviderIpRow(
     provider: ProviderQuality,
@@ -573,39 +599,49 @@ private fun ProviderIpRow(
             .entrance(index.coerceAtMost(6)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (isCountryBest) {
-            // the recommended mark: a bold pill in the accent, the network's
-            // own best of this country's check (custom build)
+        Column(
+            modifier = Modifier.weight(1f),
+        ) {
+            // the name line: the row's own name, and the recommended mark
+            // beside it — same line, same baseline, every row
             Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(AppTheme.accent.copy(alpha = 0.14f))
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Bolt,
-                    contentDescription = stringResource(id = R.string.city_picker_recommended),
-                    tint = AppTheme.accent,
-                    modifier = Modifier.size(13.dp),
-                )
-                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    stringResource(id = R.string.city_picker_recommended),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AppTheme.accent,
+                    stringResource(id = R.string.city_picker_ip_row, index + 1),
+                    style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
+                if (isCountryBest) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    // the recommended mark: a bold pill in the accent, the
+                    // network's own best of this country's check
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(AppTheme.accent.copy(alpha = 0.14f))
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Bolt,
+                            contentDescription = stringResource(id = R.string.city_picker_recommended),
+                            tint = AppTheme.accent,
+                            modifier = Modifier.size(13.dp),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            stringResource(id = R.string.city_picker_recommended),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = AppTheme.accent,
+                            maxLines = 1,
+                        )
+                    }
+                }
             }
-            Spacer(modifier = Modifier.width(8.dp))
-        } else {
-            Spacer(modifier = Modifier.width(26.dp))
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                stringResource(id = R.string.city_picker_ip_row, index + 1),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 shortId(provider.clientIdStr),
                 style = MaterialTheme.typography.labelSmall.copy(
@@ -614,6 +650,8 @@ private fun ProviderIpRow(
                     textDirection = TextDirection.Ltr,
                 ),
                 color = AppTheme.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         if (!provider.ipFamily.isBlank()) {

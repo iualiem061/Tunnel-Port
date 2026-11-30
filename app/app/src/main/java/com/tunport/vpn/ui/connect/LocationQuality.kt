@@ -106,8 +106,9 @@ object LocationQualityTester {
     const val SWEEP_SAMPLE_COUNT = 4
 
     // how many countries the sweep asks at once: enough to finish a list
-    // quickly, few enough to stay polite to the api
-    const val SWEEP_CONCURRENCY = 6
+    // quickly, few enough to stay polite to the api and to leave the session
+    // headroom for the user's own connect (custom build, 6 -> 4)
+    const val SWEEP_CONCURRENCY = 4
 
     // the smart pick asks the network for its own best exits anywhere: a
     // short ranked list is all it needs to pin the one at the top

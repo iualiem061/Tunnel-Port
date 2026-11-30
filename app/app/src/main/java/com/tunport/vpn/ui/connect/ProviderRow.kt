@@ -6,7 +6,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -59,20 +59,21 @@ import com.tunport.vpn.ui.theme.AppTheme
 import com.tunport.vpn.ui.theme.TunPortTheme
 
 /**
- * One location row, laid out as a roomy two-line card (custom build): the
- * flag on the left spans both lines, the name reads alone on the first line
- * with the selected check snug beside it, and the second line carries the
- * meta — the server count and the scope's marks.
+ * One location row, flat on the page like the original list (custom
+ * build): no card, no border, no rounded ground — the flag on the left
+ * spans both lines, the name reads alone on the first line with the
+ * selected check snug beside it, and the second line carries the meta —
+ * the server count and the scope's marks.
  *
- * The measured answer gets its own rail at the row's end (custom build): the
- * real ping above, the tier badge under it, both sized by their own content
- * and right-aligned — so the words never clip on a narrow phone. The layout
+ * The measured answer keeps its own rail at the row's end: the tier badge
+ * under the network's own ranking, sized by its own content and
+ * right-aligned — so the words never clip on a narrow phone. The layout
  * rule that keeps every page honest: whatever must stay whole carries no
- * weight, and whatever may flex does — the name and the count ellipsize, the
- * rail, the marks and the city button never do.
+ * weight, and whatever may flex does — the name and the count ellipsize,
+ * the rail, the marks and the city button never do.
  *
- * The selected row is told by its border and its check; the check icon keeps
- * the row's one focus stop for the keyboard.
+ * The selected row is told by its check alone, as the original list told
+ * it; the check icon keeps the row's one focus stop for the keyboard.
  */
 @Composable()
 fun ProviderRow(
@@ -112,178 +113,159 @@ fun ProviderRow(
     val railVisible = qualityLabel != null || qualityTesting
 
     ContextMenuBox(items = contextMenuItems) {
-        Column(
+        Row(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .focusRing()
+                // the click is the row's one focus stop, so Tab and the arrows
+                // land where Enter and Space choose the location
+                .onFocusChanged {
+                    isFocused = it.isFocused
+                    onFocusChanged()
+                }
+                .pointerHoverIcon(PointerIcon.Hand)
+                .pressScale(interactionSource, scaleDown = 0.98f)
+                .clickable(
+                    interactionSource = interactionSource,
+                ) {
+                    onClick(1)
+                }
+                // the check mark shows the selected row; screen readers hear it
+                .semantics { if (isSelected) selected = true }
+                // flat, like the original list: a transparent ground with a
+                // quiet tint only while focused — no card, no border
+                .background(if (isFocused) AppTheme.bgTinted else Color.Transparent)
+                .heightIn(min = 64.dp)
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRing()
-                    // the click is the row's one focus stop, so Tab and the arrows
-                    // land where Enter and Space choose the location
-                    .onFocusChanged {
-                        isFocused = it.isFocused
-                        onFocusChanged()
-                    }
-                    .pointerHoverIcon(PointerIcon.Hand)
-                    .pressScale(interactionSource, scaleDown = 0.98f)
-                    .clickable(
-                        interactionSource = interactionSource,
-                    ) {
-                        onClick(1)
-                    }
-                    // the check mark shows the selected row; screen readers hear it
-                    .semantics { if (isSelected) selected = true }
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        when {
-                            isFocused -> AppTheme.bgTinted
-                            isSelected -> AppTheme.bgElevated
-                            else -> AppTheme.bgElevated
-                        }
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = when {
-                            isSelected -> AppTheme.accentAlt
-                            isFocused -> AppTheme.textMuted
-                            else -> AppTheme.border
-                        },
-                        shape = RoundedCornerShape(16.dp),
-                    )
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            // the flag spans the row's two lines
+            Box(
+                modifier = Modifier.size(40.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                // the flag spans the row's two lines
+                if (rectFlag && imageResourceId != null) {
+                    // the country's own flag, full art, true proportions
+                    RoundedFlag(
+                        imageResourceId = imageResourceId,
+                        height = 30.dp,
+                    )
+                } else {
+                    CircleImage(
+                        size = 40.dp,
+                        imageResourceId = imageResourceId,
+                        backgroundColor = color,
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            // the words: name and count, the row's flexing side
+            Column(
+                modifier = Modifier.weight(1f),
+            ) {
+                // line one: the name, with the check snug beside it
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        location,
+                        style = MaterialTheme.typography.bodyLarge,
+                        overflow = TextOverflow.Ellipsis,
+                        // a name longer than the room it has wraps to a
+                        // second line before it ever clips — nothing is
+                        // cut, the row simply grows
+                        maxLines = 2,
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .weight(1f, fill = false),
+                    )
+                    if (isSelected) {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = AppTheme.accentAlt,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+
+                // line two: the count and the scope's marks, one quiet run
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (providerCount != null && providerCount > 0) {
+                        Text(
+                            pluralStringResource(
+                                id = R.plurals.provider_count,
+                                count = providerCount,
+                                providerCount,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppTheme.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
+
+                    if (displayIcons && !isStable) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.unstable),
+                            contentDescription = stringResource(id = R.string.unstable_connection),
+                            tint = AppTheme.warning,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+
+                    if (displayIcons && isStrongPrivacy) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.privacy_glasses),
+                            contentDescription = stringResource(id = R.string.strong_privacy_laws),
+                            tint = AppTheme.success,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                }
+            }
+
+            // the measured rail (custom build): the tier badge, the
+            // network's own ranking of the location — intrinsic, so it
+            // never clips; only a row with an answer carries one
+            if (railVisible) {
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    LocationQualityBadge(
+                        label = qualityLabel,
+                        color = qualityColor,
+                        testing = qualityTesting,
+                    )
+                }
+            }
+
+            // the country's city-and-IP picker, at the row's end: a real
+            // round button — its own tinted ground and centered glyph,
+            // reading as a button on either palette
+            if (onPickCity != null) {
+                Spacer(modifier = Modifier.width(12.dp))
                 Box(
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(AppTheme.accentAlt.copy(alpha = 0.12f))
+                        .bouncyClick { onPickCity() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (rectFlag && imageResourceId != null) {
-                        // the country's own flag, full art, true proportions
-                        RoundedFlag(
-                            imageResourceId = imageResourceId,
-                            height = 30.dp,
-                        )
-                    } else {
-                        CircleImage(
-                            size = 40.dp,
-                            imageResourceId = imageResourceId,
-                            backgroundColor = color,
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                // the words: name and count, the row's flexing side
-                Column(
-                    modifier = Modifier.weight(1f),
-                ) {
-                    // line one: the name, with the check snug beside it
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            location,
-                            style = MaterialTheme.typography.bodyLarge,
-                            overflow = TextOverflow.Ellipsis,
-                            // a name longer than the room it has wraps to a
-                            // second line before it ever clips — nothing is
-                            // cut, the row simply grows
-                            maxLines = 2,
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .weight(1f, fill = false),
-                        )
-                        if (isSelected) {
-                            Icon(
-                                imageVector = Icons.Filled.Check,
-                                contentDescription = null,
-                                tint = AppTheme.accentAlt,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-
-                    // line two: the count and the scope's marks, one quiet run
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (providerCount != null && providerCount > 0) {
-                            Text(
-                                pluralStringResource(
-                                    id = R.plurals.provider_count,
-                                    count = providerCount,
-                                    providerCount,
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = AppTheme.textMuted,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                        }
-
-                        if (displayIcons && !isStable) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.unstable),
-                                contentDescription = stringResource(id = R.string.unstable_connection),
-                                tint = AppTheme.warning,
-                                modifier = Modifier.size(14.dp),
-                            )
-                        }
-
-                        if (displayIcons && isStrongPrivacy) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.privacy_glasses),
-                                contentDescription = stringResource(id = R.string.strong_privacy_laws),
-                                tint = AppTheme.success,
-                                modifier = Modifier.size(14.dp),
-                            )
-                        }
-                    }
-                }
-
-                // the measured rail (custom build): the tier badge, the
-                // network's own ranking of the location — intrinsic, so it
-                // never clips; only a row with an answer carries one
-                if (railVisible) {
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column(
-                        horizontalAlignment = Alignment.End,
-                    ) {
-                        LocationQualityBadge(
-                            label = qualityLabel,
-                            color = qualityColor,
-                            testing = qualityTesting,
-                        )
-                    }
-                }
-
-                // the country's city-and-IP picker, at the row's end: a real
-                // round button — its own tinted ground and centered glyph,
-                // reading as a button on either palette
-                if (onPickCity != null) {
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(AppTheme.accentAlt.copy(alpha = 0.12f))
-                            .bouncyClick { onPickCity() },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.LocationCity,
-                            contentDescription = pickCityLabel.ifBlank { null },
-                            tint = AppTheme.accentAlt,
-                            modifier = Modifier.size(19.dp),
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Filled.LocationCity,
+                        contentDescription = pickCityLabel.ifBlank { null },
+                        tint = AppTheme.accentAlt,
+                        modifier = Modifier.size(19.dp),
+                    )
                 }
             }
         }

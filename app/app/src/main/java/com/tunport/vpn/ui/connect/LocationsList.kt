@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material3.CircularProgressIndicator
@@ -501,10 +501,11 @@ fun LocationsList(
 }
 
 /**
- * The recommended smart pick's row (custom build): a bolt in the accent's
- * circle, the title alone on its line, the note under it, and the spinner
- * taking the trailing place while the check runs. A tap asks the network
- * which exit is the best right now and connects to exactly it.
+ * The recommended smart pick's row (custom build), flat like every other row
+ * of the list: a bolt in the accent's circle, the title alone on its line,
+ * the note under it, and the spinner taking the trailing place while the
+ * check runs. A tap asks the network which exit is the best right now and
+ * connects to exactly it.
  */
 @Composable
 private fun SmartRecommendRow(
@@ -514,69 +515,62 @@ private fun SmartRecommendRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .heightIn(min = 64.dp)
+            .bouncyClick { onClick() }
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .bouncyClick { onClick() }
-                .background(AppTheme.bgElevated)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(AppTheme.accent.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(AppTheme.accent.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Bolt,
-                    contentDescription = null,
-                    tint = AppTheme.accent,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+            Icon(
+                imageVector = Icons.Filled.Bolt,
+                contentDescription = null,
+                tint = AppTheme.accent,
+                modifier = Modifier.size(22.dp),
+            )
+        }
 
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Column(
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(
+                stringResource(id = R.string.smart_recommend_title),
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+            Text(
+                when (state) {
+                    is SmartRecommendState.Checking ->
+                        stringResource(id = R.string.smart_recommend_checking)
+                    is SmartRecommendState.Failed ->
+                        stringResource(id = R.string.smart_recommend_failed)
+                    else ->
+                        stringResource(id = R.string.smart_recommend_note)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppTheme.textMuted,
+                // the note wraps to a second line on a narrow phone
+                // instead of being cut mid-sentence — nothing compressed
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        }
+
+        if (state is SmartRecommendState.Checking) {
             Spacer(modifier = Modifier.width(12.dp))
-
-            Column(
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(
-                    stringResource(id = R.string.smart_recommend_title),
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                )
-                Text(
-                    when (state) {
-                        is SmartRecommendState.Checking ->
-                            stringResource(id = R.string.smart_recommend_checking)
-                        is SmartRecommendState.Failed ->
-                            stringResource(id = R.string.smart_recommend_failed)
-                        else ->
-                            stringResource(id = R.string.smart_recommend_note)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppTheme.textMuted,
-                    // the note wraps to a second line on a narrow phone
-                    // instead of being cut mid-sentence — nothing compressed
-                    maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                )
-            }
-
-            if (state is SmartRecommendState.Checking) {
-                Spacer(modifier = Modifier.width(10.dp))
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                    color = AppTheme.accent,
-                )
-            }
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = AppTheme.accent,
+            )
         }
     }
 }

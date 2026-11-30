@@ -110,12 +110,15 @@ class LocationsListViewModel @Inject constructor(
     /**
      * Runs the smart pick: the network's own best exit anywhere, by its own
      * speed tests, as one pinned connect. The screen consumes the ready
-     * answer and connects.
+     * answer and connects. Waits first while a connection is being
+     * established, so the connect's own requests have the session to
+     * themselves (custom build).
      */
     fun smartRecommend() {
         if (smartRecommendState is SmartRecommendState.Checking) return
         smartRecommendState = SmartRecommendState.Checking
         viewModelScope.launch {
+            awaitWhileConnecting()
             val answer = LocationQualityTester.findBestAvailable(
                 device = deviceManager.device,
                 count = LocationQualityTester.SMART_RECOMMEND_COUNT,
@@ -142,17 +145,25 @@ class LocationsListViewModel @Inject constructor(
         location.connectLocationId?.locationId?.idStr
             ?: "${location.locationType}:${location.name}"
 
-    /** Asks the network which providers of [location] are the best right now. */
+    /**
+     * Asks the network which providers of [location] are the best right now.
+     * Waits first while a connection is being established (custom build), so
+     * every quality query — the sweep, a row's own test, the city picker's
+     * check, the smart pick — leaves the session to the connect's own
+     * requests until the window answers.
+     */
     suspend fun findProvidersFor(
         location: ConnectLocation,
         count: Int,
-    ): Result<Pair<List<ProviderQuality>, Long>> =
-        LocationQualityTester.findProviders(
+    ): Result<Pair<List<ProviderQuality>, Long>> {
+        awaitWhileConnecting()
+        return LocationQualityTester.findProviders(
             device = deviceManager.device,
             location = location,
             count = count,
             requireModernProvider = deviceManager.performanceProfile?.postQuantumEncryption ?: false,
         )
+    }
 
     /** Measures one location and lands its badge. */
     fun testLocationQuality(
@@ -182,13 +193,10 @@ class LocationsListViewModel @Inject constructor(
             countries.forEach { country ->
                 launch {
                     qualitySemaphore.withPermit {
-                        // the sweep never competes with the user's own connect
-                        // (custom build): while a connection is being
-                        // established — wanted, no provider added yet, not
-                        // failed — every worker of the sweep waits, so the
-                        // connect's own requests have the session to
-                        // themselves; a connected or idle window resumes it
-                        awaitWhileConnecting()
+                        // the gate lives inside findProvidersFor: a window
+                        // being established holds every worker back until it
+                        // answers, so the sweep never competes with the
+                        // user's own connect (custom build)
                         val key = locationQualityKey(country)
                         locationQualities[key] = LocationQualityState.Testing
                         recordQuality(key, findProvidersFor(country, LocationQualityTester.SWEEP_SAMPLE_COUNT))
@@ -239,12 +247,19 @@ class LocationsListViewModel @Inject constructor(
     }
 
     // one measured answer lands: the badge state and, with it, the network's
-    // own round-trip time when the call was the first to answer
+    // own round-trip time — the header keeps the BEST round trip the sweep
+    // has paid (the cleanest sample, not the last straggler a concurrent
+    // sweep answered slowest), which is the honest read of the answer time
+    // this device's network really carries
     private fun recordQuality(key: String, result: Result<Pair<List<ProviderQuality>, Long>>) {
         val measured = result.getOrNull()
         Snapshot.withMutableSnapshot {
             if (measured != null) {
-                networkRttMillis = measured.second
+                networkRttMillis = if (networkRttMillis == null) {
+                    measured.second
+                } else {
+                    minOf(networkRttMillis!!, measured.second)
+                }
                 locationQualities[key] = LocationQualityState.Measured(
                     LocationQuality.of(measured.first, measured.second),
                 )

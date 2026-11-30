@@ -1909,6 +1909,16 @@
     <string name="ip_check_note_tunnel">This read traveled the tunnel itself, so it is the exact address the internet sees right now.</string>
     <string name="ip_check_direct_title">IP without the VPN</string>
     <string name="ip_check_direct_note">If the VPN were off, this would be your address.</string>
+    <!-- Tunnel speed test (custom build) -->
+    <string name="speed_test_title">Tunnel speed test</string>
+    <string name="speed_test_note">A short download burst through the tunnel measures its real speed — at most 12 MB of data, at most 8 seconds.</string>
+    <string name="speed_test_run">Run speed test</string>
+    <string name="speed_test_again">Test again</string>
+    <string name="speed_test_running">Downloading… %1$s</string>
+    <string name="speed_test_mbps">%1$.1f Mbps</string>
+    <string name="speed_test_route_tunnel">Through the tunnel</string>
+    <string name="speed_test_route_direct">Direct, no tunnel</string>
+    <string name="speed_test_failed">The test could not run. Check the connection and try again.</string>
     <!-- Hotspot sharing (custom build) -->
     <string name="hotspot_share">Hotspot sharing</string>
     <string name="hotspot_share_note">Share the VPN with the devices connected to this phone\'s hotspot</string>
