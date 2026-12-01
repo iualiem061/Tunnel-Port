@@ -418,6 +418,18 @@ its own versioning. The changes below were applied on top of upstream
     or direct while it stands off) told beside the title. The arithmetic is
     pure and unit-tested (TunnelSpeedTestTest); the burst reports its bytes
     as they land, and a tap while one runs never stacks another.
+48. **Rolled back to v2026.11.30-7's code (v2026.12.03-1)** — at the
+    owner's request the entire Live Updates line is retired at once: this
+    release's code is exactly v2026.11.30-7's (verified tree-identical)
+    — the flat locations sheet, the tunnel speed test, the classic
+    notification (the status and the place, the slow-internet notice,
+    Disconnect) — re-released as version 2026.12.03 (code 2026120301) so
+    it installs over the 2026.12.01/2026.12.02 builds as an ordinary
+    update, with the account and its data intact. Everything the
+    2026.12.01 line added — the live speeds and their re-posts, the
+    chip and its picker, the live-speeds toggle, the pinned locations,
+    the country flag in the notification, the offer percent — is gone
+    with it; those releases remain under their tags for the history.
 
 ## Build
 
