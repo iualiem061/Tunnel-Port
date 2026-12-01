@@ -22,7 +22,6 @@ import android.util.Log
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import com.tunport.vpn.ui.components.countryFlagResourceId
 import com.tunport.vpn.ui.components.tunnelLevelDepths
 import com.tunport.vpn.ui.components.tunnelLevelIcon
 import com.tunport.vpn.ui.connect.transportDelayUi
@@ -176,11 +175,6 @@ import kotlin.math.roundToInt
     private val slowInternetCheck = Runnable { updateSlowInternetNotice() }
     // the slow content's large icons by level, 0 for back to normal, made once
     private val tunnelLargeIcons = arrayOfNulls<Bitmap>(tunnelLevelDepths.size + 1)
-
-    // the connected location's flag as the notification's large icon, one
-    // bitmap per country code (only one location is connected at a time)
-    private var flagLargeIconCode: String? = null
-    private var flagLargeIconBitmap: Bitmap? = null
 
     // Committed only after Builder.establish() succeeds. A failed seamless
     // handover must remain visibly unapplied so the next listener/recovery
@@ -1418,7 +1412,6 @@ import kotlin.math.roundToInt
 
         val presentation: VpnNotificationPresentation?
         val content: VpnNotificationText
-        val currentDevice = boundDevice
         if (messageOverride != null) {
             // before the service reads the device: the app's name and the message
             presentation = null
@@ -1428,6 +1421,7 @@ import kotlin.math.roundToInt
                 bigText = messageOverride,
             )
         } else {
+            val currentDevice = boundDevice
             val location = currentDevice?.connectLocation
             presentation = vpnNotificationPresentation(
                 connectRequested = currentDevice?.connectEnabled == true,
@@ -1479,28 +1473,12 @@ import kotlin.math.roundToInt
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setSmallIcon(smallIcon)
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
-            // the notification reads on the lock screen too -- the status and
-            // the place are what a locked glance wants
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentText(content.text)
             .setContentTitle(content.title)
             .setContentIntent(contentPendingIntent)
             .setStyle(NotificationCompat.BigTextStyle().bigText(content.bigText))
         largeIcon?.let { builder.setLargeIcon(it) }
         accentColor?.let { builder.setColor(it) }
-
-        // the connected location's flag as the notification's large icon
-        // (res/drawable/flag_<cc>), one rounded bitmap per code; no emoji
-        // anywhere in the notification. While a slow-internet level icon is up
-        // it stays -- the level is the thing to read then.
-        if (messageOverride == null &&
-            presentation?.status == VpnNotificationStatus.CONNECTED &&
-            presentation?.slowInternet == null
-        ) {
-            currentDevice?.connectLocation?.countryCode?.let { countryCode ->
-                countryFlagLargeIcon(countryCode)?.let { builder.setLargeIcon(it) }
-            }
-        }
 
         if (messageOverride == null && presentation?.showDisconnect == true) {
             val disconnectIntent = Intent(
@@ -1521,21 +1499,6 @@ import kotlin.math.roundToInt
         }
 
         return builder.build()
-    }
-
-    /** The connected location's flag as the large icon, one bitmap per code. Main thread. */
-    private fun countryFlagLargeIcon(countryCode: String): Bitmap? {
-        val code = countryCode.trim().lowercase().takeIf { it.isNotEmpty() } ?: return null
-        if (code == flagLargeIconCode) return flagLargeIconBitmap
-        val resId = countryFlagResourceId(this, code) ?: return null
-        val source = countryFlagSourceBitmap(this, resId) ?: return null
-        val bitmap = countryFlagLargeIconBitmap(
-            sizePx = (TUNNEL_LARGE_ICON_DP * resources.displayMetrics.density).roundToInt(),
-            source = source,
-        )
-        flagLargeIconCode = code
-        flagLargeIconBitmap = bitmap
-        return bitmap
     }
 
     /** The slow content's large icon at [level], 0 for back to normal, made once per level. Main thread. */

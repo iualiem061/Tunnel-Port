@@ -418,32 +418,6 @@ its own versioning. The changes below were applied on top of upstream
     or direct while it stands off) told beside the title. The arithmetic is
     pure and unit-tested (TunnelSpeedTestTest); the burst reports its bytes
     as they land, and a tap while one runs never stacks another.
-48. **Live Updates / Dynamic Island removed (v2026.12.02-1)** — the whole
-    Live Updates feature is gone at the owner's request: no
-    `setRequestPromotedOngoing`, no `setShortCriticalText` chip, no
-    `ProgressStyle` stages, no chronometer, no `VpnLiveStatsTracker`
-    re-posts, no `NotificationPreferences` toggle and no
-    `POST_PROMOTED_NOTIFICATIONS` permission. The foreground notification
-    is the classic one again — the status and the place, the country flag
-    as the large icon, the slow-internet notice and the Disconnect action
-    — posted once per state change, never on a timer, which is also the
-    battery-friendliest shape the notification has ever had.
-49. **Country flag as the notification's icon (v2026.11.30-8)** — the
-    connected notification's large icon is the selected location's flag:
-    the project's own `res/drawable/flag_<cc>` art, center-cropped and
-    rounded — **never an emoji flag** (an emoji renders as the wrong art or
-    a letter pair on many shades). One bitmap is cached per country code;
-    codes with no bundled art leave the icon unset.
-50. **Pinned locations (v2026.12.01-2)** — a country row's context menu
-    (right click / long press) gains **Pin to top**: the pinned countries
-    list in their own section at the very top of the locations list — above
-    the recommendations — with the same flat rows, measured badges and city
-    pickers, and a pinned country stands down from the alphabetical list so
-    nothing lists twice (under a search every answer still belongs to the
-    question). Unpin lets it go back. Pinned by ISO country code in its own
-    SharedPreferences (`LocationFavorites`), so the pins survive a
-    provider-list refresh and re-render everywhere the moment they change.
-    Pure and unit-tested (LocationFavoritesTest, LocationMenuActionsTest).
 
 ## Build
 
