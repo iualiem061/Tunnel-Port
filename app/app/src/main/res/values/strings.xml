@@ -1889,15 +1889,6 @@
     <string name="theme_mode_system">Match the system</string>
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
-    <!-- The live notification (custom build): the live speeds and the Live
-         Updates chip's content -->
-    <string name="live_speeds">Live speeds in the notification</string>
-    <string name="live_speeds_note">The tunnel\'s real download and upload speeds while connected. Turn off to save battery.</string>
-    <string name="live_chip_content">Status chip content</string>
-    <string name="live_chip_note">What the Live Updates chip shows (the status-bar pill, the Dynamic Island)</string>
-    <string name="live_chip_speed">Download speed</string>
-    <string name="live_chip_duration">Connection duration</string>
-    <string name="live_chip_data">Data transferred</string>
     <!-- Pinned locations (custom build) -->
     <string name="pin_location">Pin to top</string>
     <string name="unpin_location">Unpin</string>

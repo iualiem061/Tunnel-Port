@@ -1535,15 +1535,6 @@
     <string name="theme_mode_system">هماهنگ با سیستم</string>
     <string name="theme_mode_light">روشن</string>
     <string name="theme_mode_dark">تیره</string>
-    <!-- The live notification (custom build): the live speeds and the Live
-         Updates chip's content -->
-    <string name="live_speeds">سرعت زنده در اعلان</string>
-    <string name="live_speeds_note">سرعت واقعی دانلود و آپلود تانل هنگام اتصال؛ برای صرفه‌جویی در باتری خاموشش کنید.</string>
-    <string name="live_chip_content">محتوای چیپ وضعیت</string>
-    <string name="live_chip_note">چیپ وضعیت در نوار اعلان چه چیزی نشان دهد (داینامیک آیلند)</string>
-    <string name="live_chip_speed">سرعت دانلود</string>
-    <string name="live_chip_duration">مدت اتصال</string>
-    <string name="live_chip_data">حجم منتقل‌شده</string>
     <!-- Pinned locations (custom build) -->
     <string name="pin_location">پین به بالای لیست</string>
     <string name="unpin_location">برداشتن پین</string>

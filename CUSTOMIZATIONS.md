@@ -418,68 +418,23 @@ its own versioning. The changes below were applied on top of upstream
     or direct while it stands off) told beside the title. The arithmetic is
     pure and unit-tested (TunnelSpeedTestTest); the burst reports its bytes
     as they land, and a tap while one runs never stacks another.
-48. **Live Updates notification (v2026.11.30-8)** — the VPN's foreground
-    notification became a live one, ported from ZedSecure's live
-    notification (CluvexStudio/ZedSecure `VpnNotifications.kt` /
-    `ZedVpnService.kt`) onto TunPort's own real state, without touching the
-    service's structure: while **connected** it shows the tunnel's real
-    download and upload speeds (↓/↑), the session's transferred totals and
-    its duration — the chronometer ticks with no re-post — and asks the
-    platform to promote it as a **Live Update** (`setRequestPromotedOngoing`,
-    the status-bar chip / the Dynamic Island on Android 16, via
-    `setShortCriticalText`); while **connecting** a segmented progress bar
-    (NotificationCompat.ProgressStyle; a plain bar before Android 16)
-    fills by the sdk's own stages — the TUN, the window's providers, the
-    window satisfied. The Disconnect action is unchanged. The numbers come
-    from the sdk's packet counters (`DeviceLocal.getPacketStats()`, remote
-    ingress/egress — the same feed the dashboard widgets read;
-    `VpnLiveStatsTracker`), not from TrafficStats guesses. Every speed line
-    is bidi-isolated so the Persian interface keeps "1.4 MB/s" in order.
-    **Battery**: no polling of its own (the sdk's rate-limited listener
-    drives it), the shade's refresh stops while the screen is off (a
-    SCREEN_ON broadcast takes one fresh sample), unchanged readings never
-    re-post (a dedupe key over the printed numbers) and posts are at most
-    one per second. The words and numbers are pure and unit-tested
-    (VpnLiveNotificationTest).
+48. **Live Updates / Dynamic Island removed (v2026.12.02-1)** — the whole
+    Live Updates feature is gone at the owner's request: no
+    `setRequestPromotedOngoing`, no `setShortCriticalText` chip, no
+    `ProgressStyle` stages, no chronometer, no `VpnLiveStatsTracker`
+    re-posts, no `NotificationPreferences` toggle and no
+    `POST_PROMOTED_NOTIFICATIONS` permission. The foreground notification
+    is the classic one again — the status and the place, the country flag
+    as the large icon, the slow-internet notice and the Disconnect action
+    — posted once per state change, never on a timer, which is also the
+    battery-friendliest shape the notification has ever had.
 49. **Country flag as the notification's icon (v2026.11.30-8)** — the
     connected notification's large icon is the selected location's flag:
     the project's own `res/drawable/flag_<cc>` art, center-cropped and
     rounded — **never an emoji flag** (an emoji renders as the wrong art or
     a letter pair on many shades). One bitmap is cached per country code;
     codes with no bundled art leave the icon unset.
-50. **The Live Updates chip actually promotes now (v2026.12.01-2)** — the
-    missing piece behind "my phone supports the Dynamic Island but nothing
-    shows": Android 16 **silently ignores `setRequestPromotedOngoing` for
-    an app that does not declare the
-    `android.permission.POST_PROMOTED_NOTIFICATIONS` permission** (ZedSecure's
-    manifest declares it; ours did not). The permission is declared in the
-    manifest now — a normal install-time permission, no runtime grant.
-    With it, the connected VPN notification's chip (the status-bar pill /
-    the Dynamic Island on Android 16+, the Now Bar on One UI 8) finally
-    appears. On Android 15 and older no app can draw an island — there the
-    live speeds, totals, chronometer and Disconnect stay in the shade — and
-    the connecting stages now draw a plain determinate bar there too
-    (`setProgress` alongside the ProgressStyle, which only Android 16
-    renders). The whole live notification is `VISIBILITY_PUBLIC`, so the
-    speeds and the chronometer read on the lock screen as well.
-51. **The speeds stay while the connection is slow (v2026.12.01-2)** — the
-    slow-internet notice used to REPLACE the live speeds; now it rides
-    under them in the expanded notification. Exactly when the connection
-    feels slow is when "is data actually flowing?" needs its answer on the
-    screen: the slow level keeps its icon and its words, and the ↓/↑ line
-    keeps counting. (This is also the honest diagnostic for a tunnel that
-    connects but moves nothing — a zero that never moves while the level
-    icon climbs says the problem is the exit, not the app.)
-52. **Live speeds on/off + the chip's content (v2026.12.01-2)** — two new
-    Settings rows under Notifications: **Live speeds in the notification**
-    (turn off for battery: the notification goes back to the plain status
-    it always showed, stops re-posting on readings and asks for no
-    promotion — applied the moment it is toggled, the service observes the
-    choice) and **Status chip content** — what the Live Updates chip reads:
-    the download speed (default), the session's duration ("1h 23m") or the
-    data it moved ("13.9 MB"), ported from ZedSecure's NotifChip. The words
-    and numbers are pure and unit-tested (VpnLiveNotificationTest).
-53. **Pinned locations (v2026.12.01-2)** — a country row's context menu
+50. **Pinned locations (v2026.12.01-2)** — a country row's context menu
     (right click / long press) gains **Pin to top**: the pinned countries
     list in their own section at the very top of the locations list — above
     the recommendations — with the same flat rows, measured badges and city

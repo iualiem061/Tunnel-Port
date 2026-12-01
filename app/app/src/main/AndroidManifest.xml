@@ -11,11 +11,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Live Updates (Android 16's promoted-ongoing chip, the Dynamic
-         Island): the platform silently ignores a promotion request from an
-         app that does not declare this, so the live chip never shows without
-         it. Normal install-time permission, no runtime grant needed. -->
-    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 <!--    <uses-permission android:name="android.permission.USE_FINGERPRINT" />-->
 <!--    <uses-permission android:name="android.permission.USE_BIOMETRIC" />-->
 
